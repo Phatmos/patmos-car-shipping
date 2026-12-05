@@ -423,3 +423,53 @@ html.patmos-dialog-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #how .patmos-step-progress, #how .patmos-step-truck { transition: none; }
 }
+
+.patmos-photo-estimator {
+  display: grid;
+  gap: 13px;
+  background: #0a2342;
+  color: #fff;
+  border-radius: 24px;
+  padding: clamp(15px, 3vw, 24px);
+  min-width: 0;
+}
+.patmos-photo-fields, .patmos-photo-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+}
+.patmos-photo-fields label, .patmos-photo-vehicle {
+  display: grid; gap: 4px; min-width: 0; padding: 9px 10px;
+  border-radius: 11px; color: #3e536d; background: #fff; font-size: 13px; font-weight: 800;
+}
+.patmos-photo-estimator select {
+  width: 100%; min-width: 0; padding: 4px 0; border: 0;
+  color: #0a2342; background: #fff; font: inherit; font-size: 16px;
+}
+.patmos-photo-preview {
+  display: grid; place-items: center; aspect-ratio: 2.35; overflow: hidden; border-radius: 13px;
+  border: 1px dashed #57799f; background: #12345b; font-size: 15px; font-weight: 700; text-align: center;
+}
+.patmos-photo-preview img { width: 100%; height: 100%; object-fit: contain; background: #f9fbfe; min-height: 0; }
+.patmos-photo-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.patmos-photo-file, .patmos-photo-actions button {
+  position: relative; display: inline-grid; place-items: center; min-height: 40px; box-sizing: border-box;
+  padding: 7px 10px; border: 1px solid #476688; border-radius: 9px; background: #193f68;
+  color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.patmos-photo-file input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.patmos-photo-file:focus-within { outline: 2px solid #ffb46e; outline-offset: 2px; }
+.patmos-photo-message { margin: 0; font-size: 13px; color: #d8e9fc; }
+.patmos-photo-message:empty { display: none; }
+.patmos-photo-estimate-button, .patmos-photo-result a {
+  border: 0; border-radius: 11px; padding: 11px; background: #fb8120;
+  color: #0a2342; font: inherit; font-weight: 800; cursor: pointer;
+}
+.patmos-photo-result {
+  display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #fff; color: #0a2342;
+}
+.patmos-photo-result p { margin: 0; font-size: 13px; color: #3e536d; }
+.patmos-photo-rates div { display: grid; gap: 5px; padding: 10px; border-radius: 10px; background: #eef5fc; }
+.patmos-photo-rates span { font-size: 12px; }
+.patmos-photo-rates strong { font-size: clamp(19px, 3vw, 29px); overflow-wrap: break-word; }
+.patmos-photo-result a { text-align: center; text-decoration: none; }

@@ -451,7 +451,7 @@ input,select,button{font:inherit}
 .pt-hdr img{height:34px!important}
 }
 </style>
-<link rel="stylesheet" href="assets/patmos.css?v=mobile-stage-stops">
+<link rel="stylesheet" href="assets/patmos.css?v=photo-estimate">
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -988,46 +988,43 @@ input,select,button{font:inherit}
 <section class="pt-sec" id="ai-quote" style="padding: 100px 24px; background: #FFFFFF">
   <div class="pt-ai" style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; align-items: center">
     <div style="display: flex; flex-direction: column; gap: 22px">
-      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 14px; border-radius: 999px; background: #0A2342; color: #FFFFFF; font-size: 14px; font-weight: 800; letter-spacing: .1em"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FB8120" stroke-width="2.4" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>PHOTO ESTIMATE DEMO</span>
+      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 14px; border-radius: 999px; background: #0A2342; color: #FFFFFF; font-size: 14px; font-weight: 800; letter-spacing: .1em"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FB8120" stroke-width="2.4" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg>PHOTO ESTIMATE</span>
       <h2 style="margin: 0; font-weight: 800; font-size: clamp(36px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.03em">Snap a photo of your car. <span style="position: relative; display: inline-block; color: #0161B0; white-space: nowrap">Get a price.<svg sc-camel-view-box="0 0 300 20" sc-camel-preserve-aspect-ratio="none" aria-hidden="true" style="position: absolute; left: 0; bottom: -12px; width: 100%; height: 16px"><path d="M4 13C90 4 210 3 296 9" fill="none" stroke="#FB8120" stroke-width="7" stroke-linecap="round"></path></svg></span></h2>
-      <p style="margin: 0; font-size: 19px; line-height: 1.6; color: #3F526C">Choose a route, add a photo and select your vehicle to see a sample estimate.</p>
+      <p style="margin: 0; font-size: 19px; line-height: 1.6; color: #3F526C">Choose your route and vehicle type for a sample estimate. You can add a photo for reference.</p>
       <div style="display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; gap: 14px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0A2342; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">1</span><span style="font-size: 18px; font-weight: 700">Pick where from and where to</span></div>
-        <div style="display: flex; gap: 14px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0A2342; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">2</span><span style="font-size: 18px; font-weight: 700">Take a photo of your car</span></div>
+        <div style="display: flex; gap: 14px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0A2342; color: #FFFFFF; display: grid; place-items: center; font-weight: 800">2</span><span style="font-size: 18px; font-weight: 700">Add a photo if you have one</span></div>
         <div style="display: flex; gap: 14px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FB8120; color: #0A2342; display: grid; place-items: center; font-weight: 800">3</span><span style="font-size: 18px; font-weight: 700">See your price in seconds</span></div>
       </div>
     </div>
-    <div class="dax-photo-panel" style="background: #0A2342; border-radius: 30px; padding: 26px; color: #FFFFFF; box-shadow: 0 40px 80px rgba(10,35,66,.25); display: flex; flex-direction: column; gap: 14px">
+    <div class="dax-photo-panel patmos-photo-estimator">
       <img class="dax-bob dax-photo-perch" src="assets/dax-mascot.webp" alt="" loading="lazy">
-      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
-        <label style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: #FFFFFF; border-radius: 14px; color: #3F526C; font-size: 13px; font-weight: 700">From<sc-raw-select sc-camel-on-change="{{aiFromSet}}" value="{{aiFrom}}" style="border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 800; color: #0A2342; padding: 0; cursor: pointer"><sc-for list="{{stateOptions}}" as="so" hint-placeholder-count="50"><option value="{{so.ab}}">{{so.name}}</option></sc-for></sc-raw-select></label>
-        <label style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: #FFFFFF; border-radius: 14px; color: #3F526C; font-size: 13px; font-weight: 700">To<sc-raw-select sc-camel-on-change="{{aiToSet}}" value="{{aiTo}}" style="border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 800; color: #0A2342; padding: 0; cursor: pointer"><sc-for list="{{stateOptions}}" as="so" hint-placeholder-count="50"><option value="{{so.ab}}">{{so.name}}</option></sc-for></sc-raw-select></label>
+      <div class="patmos-photo-fields">
+        <label>Pickup state<sc-raw-select sc-camel-on-change="{{aiFromSet}}" value="{{aiFrom}}"><sc-for list="{{aiStates}}" as="st"><option value="{{st.id}}">{{st.name}}</option></sc-for></sc-raw-select></label>
+        <label>Delivery state<sc-raw-select sc-camel-on-change="{{aiToSet}}" value="{{aiTo}}"><sc-for list="{{aiStates}}" as="st"><option value="{{st.id}}">{{st.name}}</option></sc-for></sc-raw-select></label>
       </div>
-      <label style="position: relative; display: block; height: 260px; border-radius: 22px; overflow: hidden; cursor: pointer; background: #12305A; border: 2px dashed {{aiBd}}">
-        <input type="file" accept="image/*" capture="environment" sc-camel-on-change="{{aiFile}}" aria-label="Take or upload a photo of your car" style="position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 3">
-        <sc-if value="{{aiHasImg}}" hint-placeholder-val="{{ false }}"><img src="{{aiImg}}" alt="Your car" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
-        <sc-if value="{{aiEmpty}}" hint-placeholder-val="{{ true }}">
-          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px">
-            <span style="width: 74px; height: 74px; border-radius: 22px; background: #FB8120; display: grid; place-items: center"><svg width="36" height="36" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A2342" stroke-width="2" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"></path></svg></span>
-            <strong style="font-size: 20px">Take a photo of your car</strong>
-            <span style="font-size: 15px; color: #C9D8EC">Tap to open the camera or upload a picture</span>
-          </div>
-        </sc-if>
-        <sc-if value="{{aiScanning}}" hint-placeholder-val="{{ false }}">
-          <div style="position: absolute; inset: 0; background: rgba(10,35,66,.35)"><div style="position: absolute; left: 0; right: 0; height: 4px; background: #FB8120; box-shadow: 0 0 24px 6px rgba(251,129,32,.7); animation: ptScan 1.2s ease-in-out infinite alternate"></div><span style="position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: #0A2342; font-weight: 800; font-size: 14px; white-space: nowrap">AI is reading your car…</span></div>
-        </sc-if>
-      </label>
-      <button sc-camel-on-click="{{aiSample}}" style="align-self: center; cursor: pointer; border: 0; background: transparent; color: #FFB677; font-weight: 800; font-size: 15px; text-decoration: underline">No car nearby? Try a sample photo</button>
+      <div class="patmos-photo-preview">
+        <sc-if value="{{aiHasImg}}" hint-placeholder-val="{{ false }}"><img src="{{aiImg}}" alt="Selected vehicle photo"></sc-if>
+        <sc-if value="{{aiEmpty}}" hint-placeholder-val="{{ true }}"><span>Add a photo of your vehicle</span></sc-if>
+      </div>
+      <div class="patmos-photo-actions">
+        <label class="patmos-photo-file">Take photo<input type="file" accept="image/*" capture="environment" sc-camel-on-change="{{aiFile}}" aria-label="Take photo"></label>
+        <label class="patmos-photo-file">Upload photo<input type="file" accept="image/*" sc-camel-on-change="{{aiFile}}" aria-label="Upload photo"></label>
+        <button type="button" sc-camel-on-click="{{aiSample}}">Try a sample photo</button>
+      </div>
+      <p class="patmos-photo-message" role="status">{{aiMessage}}</p>
+      <label class="patmos-photo-vehicle">Vehicle type<sc-raw-select sc-camel-on-change="{{aiVehSet}}" value="{{aiVeh}}"><sc-for list="{{aiVehOpts}}" as="vo"><option value="{{vo.id}}">{{vo.name}}</option></sc-for></sc-raw-select></label>
+      <button type="button" class="patmos-photo-estimate-button" sc-camel-on-click="{{aiCalculate}}">Get a price</button>
       <sc-if value="{{aiDone}}" hint-placeholder-val="{{ false }}">
-        <div style="background: #FFFFFF; color: #0A2342; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><span style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px"><span style="width: 22px; height: 22px; border-radius: 50%; background: #1E9E5A; display: grid; place-items: center"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Vehicle type</span>
-            <sc-raw-select sc-camel-on-change="{{aiVehSet}}" value="{{aiVeh}}" style="padding: 8px 12px; border-radius: 10px; border: 1.5px solid #DCE6F2; font-weight: 800; font-size: 15px; color: #0A2342; background: #FFFFFF"><sc-for list="{{aiVehOpts}}" as="vo" hint-placeholder-count="16"><option value="{{vo.id}}">{{vo.name}}</option></sc-for></sc-raw-select></div>
-          <div style="font-size: 14px; color: #3F526C">{{aiRoute}}</div>
-          <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
-            <div style="padding: 12px 14px; border-radius: 14px; background: #F1F6FC"><div style="font-size: 13px; font-weight: 700; color: #3F526C">Open carrier</div><div style="font-size: 28px; font-weight: 800">{{aiOpen}}</div></div>
-            <div style="padding: 12px 14px; border-radius: 14px; background: #F1F6FC"><div style="font-size: 13px; font-weight: 700; color: #3F526C">Enclosed carrier</div><div style="font-size: 28px; font-weight: 800">{{aiEnc}}</div></div>
+        <div class="patmos-photo-result" role="status">
+          <strong>Estimated one-way shipping</strong>
+          <p>{{aiRoute}}</p>
+          <div class="patmos-photo-rates">
+            <div><span>Open carrier</span><strong>{{aiOpen}}</strong></div>
+            <div><span>Enclosed carrier</span><strong>{{aiEnc}}</strong></div>
           </div>
-          <a href="#quote" class="pt-btn" style="padding: 14px; text-align: center; background: #FB8120; color: #0A2342; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none">Book this price — $0 today</a>
+          <small>Sample estimate for {{aiVehicleName}}. Final pricing depends on your exact locations and dates.</small>
+          <a href="#quote" sc-camel-on-click="{{aiContinue}}">Continue to quote →</a>
         </div>
       </sc-if>
     </div>
@@ -1310,7 +1307,7 @@ class Component extends DCLogic {
       this.mobileStepTimer = setTimeout(function () {
         self.mobileStepHold = null;
         self.measure();
-      }, 420);
+      }, 1400);
     }
     var progress = this.mobileStepHold == null ? target : stops[this.mobileStepHold];
     container.querySelectorAll('.pt-row3').forEach(function (row, index) {
@@ -1344,8 +1341,7 @@ class Component extends DCLogic {
     if (Math.abs(p - this.state.hp) > 0.002 || Math.abs(dash - this.state.dash) > 2 || Math.abs(mp - (this.state.mp || 0)) > 0.004) this.setState({ hp: p, snx: nx, sny: ny, dash: dash, mp: mp });
   }
   componentDidMount() { var self = this; this.watchTrip(); window.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.mt = setTimeout(function () { self.measure(); }, 250); }
-  componentWillUnmount() { clearTimeout(this.mobileStepTimer); cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); clearTimeout(this.aiT); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
-  runAi(src) { var self = this; clearTimeout(this.aiT); this.setState({ aiImg: src, aiStage: 'scan', aiVeh: this.state.veh }); this.aiT = setTimeout(function () { self.setState({ aiStage: 'done' }); }, 1800); }
+  componentWillUnmount() { clearTimeout(this.mobileStepTimer); cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); this.photoRequest = (this.photoRequest || 0) + 1; if (this.photoBlob) URL.revokeObjectURL(this.photoBlob); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
   watchTrip() {
     var section = document.getElementById('tracking');
     if (!section || !window.IntersectionObserver) { this.startLoop(); return; }
@@ -1657,12 +1653,49 @@ class Component extends DCLogic {
       today: ptISO(new Date()), pMin: s.pDate || ptISO(new Date()), pDate: s.pDate || '', rDate: s.rDate || '',
       pDateTxt: s.pDate ? ptNice(s.pDate) : 'Choose', rDateTxt: s.rDate ? ptNice(s.rDate) : 'Optional',
       setPDate: function (e) { self.setState({ pDate: e && e.target ? e.target.value : '' }); }, setRDate: function (e) { self.setState({ rDate: e && e.target ? e.target.value : '' }); },
-      aiFrom: aiF, aiTo: aiT, aiFromSet: function (e) { self.setState({ aiFrom: e.target.value }); }, aiToSet: function (e) { self.setState({ aiTo: e.target.value }); },
-      aiFile: function (e) { var f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; self.runAi(URL.createObjectURL(f)); },
-      aiSample: function () { self.runAi(PT_IMG[s.veh]); },
-      aiImg: s.aiImg || '', aiHasImg: !!s.aiImg, aiEmpty: !s.aiImg, aiScanning: s.aiStage === 'scan', aiDone: s.aiStage === 'done', aiBd: s.aiImg ? 'transparent' : '#3B6299',
-      aiVeh: aiV, aiVehSet: function (e) { self.setState({ aiVeh: e.target.value }); }, aiVehOpts: Object.keys(PT_VNAME).map(function (k) { return { id: k, name: PT_VNAME[k] }; }),
-      aiRoute: PT_NAMES[aiF] + ' → ' + PT_NAMES[aiT] + ' · ~' + aiMi.toLocaleString('en-US') + ' mi · sample estimate', aiOpen: aiM ? ptMoney(ptPrice(aiMi, aiM, scale)) : 'Custom', aiEnc: aiM ? ptMoney(ptPrice(aiMi, aiM * 1.45, scale)) : 'Custom',
+      aiStates: Object.keys(PT_NAMES).sort(function (a, b) { return PT_NAMES[a].localeCompare(PT_NAMES[b]); })
+        .map(function (id) { return { id: id, name: PT_NAMES[id] }; }),
+      aiFrom: aiF, aiTo: aiT,
+      aiFromSet: function (e) { self.setState({ aiFrom: e.target.value, aiStage: '' }); },
+      aiToSet: function (e) { self.setState({ aiTo: e.target.value, aiStage: '' }); },
+      aiFile: async function (e) {
+        var input = e.currentTarget, file = input.files[0];
+        if (!file) return;
+        input.value = '';
+        var request = self.photoRequest = (self.photoRequest || 0) + 1;
+        var url = URL.createObjectURL(file), preview = new Image();
+        preview.src = url;
+        try { await preview.decode(); } catch (_) {
+          URL.revokeObjectURL(url);
+          if (request === self.photoRequest) self.setState({ aiMessage: 'This photo could not be opened. Try a JPG, PNG or WebP.' });
+          return;
+        }
+        if (request !== self.photoRequest) { URL.revokeObjectURL(url); return; }
+        if (self.photoBlob) URL.revokeObjectURL(self.photoBlob);
+        self.photoBlob = url;
+        self.setState({ aiImg: url, aiMessage: 'Photo ready. Confirm your vehicle type below.' });
+      },
+      aiSample: function () {
+        self.photoRequest = (self.photoRequest || 0) + 1;
+        if (self.photoBlob) URL.revokeObjectURL(self.photoBlob);
+        self.photoBlob = '';
+        self.setState({ aiImg: PT_IMG[aiV], aiMessage: 'Sample photo added.' });
+      },
+      aiImg: s.aiImg || '', aiHasImg: !!s.aiImg, aiEmpty: !s.aiImg, aiMessage: s.aiMessage || '',
+      aiDone: s.aiStage === 'done',
+      aiCalculate: function () { self.setState({ aiStage: 'done' }); },
+      aiVeh: aiV, aiVehicleName: PT_VNAME[aiV],
+      aiVehSet: function (e) { self.setState({ aiVeh: e.target.value, aiStage: '' }); },
+      aiVehOpts: Object.keys(PT_VNAME).map(function (k) { return { id: k, name: PT_VNAME[k] }; }),
+      aiRoute: PT_NAMES[aiF] + ' → ' + PT_NAMES[aiT] + ' · Approx. ' + aiMi.toLocaleString('en-US') + ' mi',
+      aiOpen: aiM && ![aiF, aiT].some(function (state) { return state === 'AK' || state === 'HI'; }) ? ptMoney(ptPrice(aiMi, aiM, scale)) : 'Custom quote',
+      aiEnc: aiM && ![aiF, aiT].some(function (state) { return state === 'AK' || state === 'HI'; }) ? ptMoney(ptPrice(aiMi, aiM * 1.45, scale)) : 'Custom quote',
+      aiContinue: function () {
+        var form = document.getElementById('patmos-quote');
+        form.elements.origin.value = PT_NAMES[aiF];
+        form.elements.destination.value = PT_NAMES[aiT];
+        self.setState({ veh: aiV, quoteResult: '', trip: 'one-way', rDate: '', cal: null });
+      },
       brandsA: ptBr(PT_LOGOS_A), brandsB: ptBr(PT_LOGOS_B), mPct: Math.round((s.mp || 0) * 1000) / 10,
       backVeh: function () { var el = document.getElementById('pt-vgrid'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
       faqCats: faqCats, faqs: faqs, faqQ: s.faqQ, faqEmpty: !!q && faqs.length === 0,
