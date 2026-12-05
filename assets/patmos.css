@@ -52,12 +52,13 @@ html { scroll-behavior: smooth; }
   pointer-events: none;
   animation: dax-bob 3.8s ease-in-out infinite;
 }
+#quote .pt-heroform { margin-top: 92px; }
 .dax-quote-perch {
   position: absolute;
   z-index: 3;
-  width: clamp(50px, 5vw, 78px);
-  top: -66px;
-  right: 18px;
+  width: clamp(118px, 9.5vw, 144px);
+  bottom: calc(100% - 12px);
+  right: 16px;
 }
 .dax-quote-title { padding-right: 18px; }
 .dax-photo-panel { position: relative; }
@@ -74,7 +75,8 @@ html { scroll-behavior: smooth; }
   50% { transform: translateY(-5px); }
 }
 @media (max-width: 760px) {
-  .dax-quote-perch { top: -49px; right: 12px; }
+  #quote .pt-heroform { margin-top: 69px; }
+  .dax-quote-perch { width: 102px; right: 10px; bottom: calc(100% - 9px); }
   .dax-quote-title { padding-right: 34px; }
   .dax-photo-panel { margin-top: 20px; }
   .dax-photo-perch { width: 50px; top: -61px; right: 12px; }
