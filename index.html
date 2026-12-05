@@ -450,7 +450,7 @@ input,select,button{font:inherit}
 .pt-hdr img{height:34px!important}
 }
 </style>
-<link rel="stylesheet" href="assets/patmos.css?v=polish">
+<link rel="stylesheet" href="assets/patmos.css?v=dax-hero">
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -546,6 +546,7 @@ input,select,button{font:inherit}
         <datalist id="patmos-states"><sc-for list="{{quoteStates}}" as="state"><option value="{{state}}"></option></sc-for></datalist>
         <div class="patmos-result" data-message="{{quoteResult}}" role="status" aria-live="polite">{{quoteResult}}</div>
       </form>
+      <img class="dax-mascot dax-quote" src="assets/dax.webp" width="112" height="134" alt="DAX, the Patmos mascot">
     </div>
   </div>
 </section>
@@ -996,7 +997,7 @@ input,select,button{font:inherit}
         <div style="display: flex; gap: 14px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #FB8120; color: #0A2342; display: grid; place-items: center; font-weight: 800">3</span><span style="font-size: 18px; font-weight: 700">See your price in seconds</span></div>
       </div>
     </div>
-    <div style="background: #0A2342; border-radius: 30px; padding: 26px; color: #FFFFFF; box-shadow: 0 40px 80px rgba(10,35,66,.25); display: flex; flex-direction: column; gap: 14px">
+    <div class="dax-photo-panel" style="background: #0A2342; border-radius: 30px; padding: 26px; color: #FFFFFF; box-shadow: 0 40px 80px rgba(10,35,66,.25); display: flex; flex-direction: column; gap: 14px">
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
         <label style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: #FFFFFF; border-radius: 14px; color: #3F526C; font-size: 13px; font-weight: 700">From<sc-raw-select sc-camel-on-change="{{aiFromSet}}" value="{{aiFrom}}" style="border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 800; color: #0A2342; padding: 0; cursor: pointer"><sc-for list="{{stateOptions}}" as="so" hint-placeholder-count="50"><option value="{{so.ab}}">{{so.name}}</option></sc-for></sc-raw-select></label>
         <label style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; background: #FFFFFF; border-radius: 14px; color: #3F526C; font-size: 13px; font-weight: 700">To<sc-raw-select sc-camel-on-change="{{aiToSet}}" value="{{aiTo}}" style="border: 0; outline: none; background: transparent; font-size: 16px; font-weight: 800; color: #0A2342; padding: 0; cursor: pointer"><sc-for list="{{stateOptions}}" as="so" hint-placeholder-count="50"><option value="{{so.ab}}">{{so.name}}</option></sc-for></sc-raw-select></label>
@@ -1028,6 +1029,7 @@ input,select,button{font:inherit}
           <a href="#quote" class="pt-btn" style="padding: 14px; text-align: center; background: #FB8120; color: #0A2342; border-radius: 14px; font-weight: 800; font-size: 16px; text-decoration: none">Book this price — $0 today</a>
         </div>
       </sc-if>
+      <img class="dax-mascot dax-photo" src="assets/dax.webp" width="124" height="150" alt="DAX, the Patmos mascot" loading="lazy">
     </div>
   </div>
 </section>
