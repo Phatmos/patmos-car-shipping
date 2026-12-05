@@ -1,4 +1,5 @@
 from core import *
+from blocks import *
 import re
 
 GUIDES = {
@@ -89,7 +90,7 @@ BODIES['how-to-ship-a-car-to-another-state'] = '''
 </ul>
 <p>If you are unsure, our <a href="@/guides/open-vs-enclosed-car-transport/">open vs. enclosed comparison</a> covers which cars genuinely benefit from a closed trailer. You can also ask for <a href="@/expedited-car-shipping/">expedited shipping</a> if you need a guaranteed early pickup.</p>
 
-<h2 id="quote">Step 2: Get an accurate quote</h2>
+<h2 id="quotes">Step 2: Get an accurate quote</h2>
 <p>A car shipping quote is built from a handful of facts. Have them ready and your price will be accurate the first time:</p>
 <ul>
 <li>Pickup and delivery ZIP codes (not just the city — a rural ZIP can price differently than downtown)</li>
@@ -404,7 +405,7 @@ BODIES['how-to-choose-a-car-shipping-company'] = '''
 <li>For brokers, a broker authority is listed; for carriers, insurance is on file</li>
 </ul>
 
-<h2 id="quote">How to read a quote</h2>
+<h2 id="quotes">How to read a quote</h2>
 <ul>
 <li><strong>Is the price all-in?</strong> It should include fuel, tolls and insurance.</li>
 <li><strong>When do you pay?</strong> Be cautious with large upfront deposits charged before a carrier is assigned. At Patmos you pay $0 to book.</li>
@@ -497,26 +498,25 @@ EXTRA = {
 def build():
     # hub
     cards = guide_cards(ORDER)
-    body = f'''<section class="hero h-guide"><div class="wrap">{crumbs_html([("", "Home"), (None, "Guides")])}
-<span class="kicker">Car shipping guides</span><h1 style="margin-top:14px">Car shipping guides: <span class="hlb">straight answers</span> before you book</h1>
-<p class="lead">Practical, plain-English guides written by our route specialists — how pricing works, how long shipping takes, how to prepare your car and how to choose a company you can trust.</p></div></section>
-<section class="sec" style="padding-top:30px"><div class="wrap">{cards}</div></section>
+    h = hero([("", "Home"), (None, "Guides")], "Guides", "Straight answers before you book", 'Car shipping guides: <span class="hl">straight answers</span>',
+             "Practical, plain-English guides from our route specialists — how pricing works, how long shipping takes, how to prepare your car and how to choose a company you can trust.",
+             "how-to-ship-a-car-to-another-state", "A sedan being loaded onto a car carrier")
+    body = h + f'''<section class="sec" style="padding-top:30px"><div class="wrap">{cards}</div></section>
 <section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Popular pages</h2><p>Ready to price a route? Start here.</p></div>
 {linkgrid([("car-shipping-cost/", "Car shipping cost", "Price factors and route examples"), ("florida-to-california-car-shipping/", "Florida to California", "Our core lane"), ("california-to-florida-car-shipping/", "California to Florida", "West coast to Florida"), ("open-auto-transport/", "Open auto transport", "Most affordable"), ("enclosed-auto-transport/", "Enclosed auto transport", "Maximum protection"), ("car-shipping-quote/", "Get a free quote", "$0 to book")])}</div></section>'''
     page(slug='guides', title='Car Shipping Guides & Auto Transport Tips | Patmos',
          desc='Plain-English car shipping guides: costs, transit times, open vs. enclosed, insurance, preparing your car and choosing an auto transport company.',
-         h1='Car shipping guides', body=body, crumbs=[('', 'Home'), (None, 'Guides')], priority='0.6', og='how-to-ship-a-car-to-another-state')
+         h1='Car shipping guides', body=body + brands() + process(), crumbs=[('', 'Home'), (None, 'Guides')], priority='0.6', og='how-to-ship-a-car-to-another-state', lcp='how-to-ship-a-car-to-another-state')
     for s in ORDER:
         g = GUIDES[s]
         b = BODIES[s] + EXTRA.get(s, '')
         rel_cards = guide_cards(RELATED[s])
-        aside = toc(b) + f'''<div class="box" style="background:var(--navy);color:#fff"><h3 style="color:#fff">Price your route</h3><p style="font-size:15px;color:#C9D8EA">All-in price in about a minute. $0 to book.</p><a class="btn btn-o" style="width:100%" href="@/car-shipping-quote/">Get a free quote</a><p style="margin:12px 0 0;font-size:15px"><a href="tel:{TEL}" style="color:#fff;font-weight:800">{PHONE}</a></p></div>
+        aside = toc(b) + aside_cta() + f'''
 <div class="box"><h3>Popular routes</h3><ul><li><a href="@/florida-to-california-car-shipping/">Florida to California</a></li><li><a href="@/california-to-florida-car-shipping/">California to Florida</a></li><li><a href="@/miami-to-los-angeles-car-shipping/">Miami to Los Angeles</a></li><li><a href="@/los-angeles-to-miami-car-shipping/">Los Angeles to Miami</a></li></ul></div>'''
-        body = f'''<section class="hero h-guide"><div class="wrap narrow" style="max-width:980px">{crumbs_html([("", "Home"), ("guides/", "Guides"), (None, g["card"])])}
-<span class="kicker">{g["tag"]}</span><h1 style="margin-top:14px">{g["h1"]}</h1>
-<div class="meta"><span>By the Patmos route team</span><span>Updated {TODAY}</span><span>{max(4, len(re.sub("<[^>]+>", " ", b).split()) // 220)} min read</span></div>
-<div class="cover">{img(g["img"], g["alt"], eager=True, sizes="(max-width:1000px) 100vw, 980px")}</div></div></section>
-<section class="sec" style="padding-top:40px"><div class="wrap layout"><article class="prose">{b}</article><aside class="aside">{aside}</aside></div></section>
+        mins = max(4, len(re.sub("<[^>]+>", " ", b).split()) // 220)
+        h = hero([("", "Home"), ("guides/", "Guides"), (None, g["card"])], "Guide", g["tag"], g["h1"], g["desc"], g["img"], g["alt"],
+                 extra=f'<div class="hh-chips" style="margin-top:22px"><span>By the Patmos route team</span><span>Updated {TODAY}</span><span>{mins} min read</span></div>', feats=FEATURES[:2])
+        body = h + f'''<section class="sec" style="padding-top:40px"><div class="wrap layout"><article class="prose">{b}</article><aside class="aside">{aside}</aside></div></section>
 <section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Keep reading</h2></div>{rel_cards}</div></section>'''
         page(slug='guides/' + s, title=g['title'], desc=g['desc'], h1=g['h1'], body=body, faq=FAQS[s],
              crumbs=[('', 'Home'), ('guides/', 'Guides'), (None, g['card'])], lcp=g['img'], og=g['img'], priority='0.6',

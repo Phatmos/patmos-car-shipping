@@ -52,3 +52,21 @@ def pair_slug(a, b):
     return f'{a}-to-{b}-car-shipping'
 def has_pair(a, b):
     return (a, b) in PAIRS
+
+def city_ticket(a, b, dark=False, cls='', base='@/'):
+    """Route ticket between two of our cities; links to the pair page when it exists."""
+    from blocks import ticket
+    from core import price
+    A, B = CITIES[a], CITIES[b]
+    m = miles(a, b)
+    href = f'{base}{pair_slug(a, b)}/' if has_pair(a, b) else '#quote'
+    return ticket(A['st'], B['st'], A['name'], B['name'], m, days(m), price(m), href, dark=dark, cls=cls)
+
+def node(c):
+    from blocks import _node
+    C = CITIES[c]
+    return _node(C['name'], C['st'])
+
+def route_path(a, b):
+    from blocks import route_nodes
+    return route_nodes(node(a), node(b))

@@ -1,6 +1,6 @@
 from core import *
 from content.data import *
-from content.routes import month_chart
+from blocks import *
 
 P = {
 ('miami', 'los-angeles'): dict(
@@ -109,67 +109,51 @@ P = {
        ('Will winter weather delay my car from Sacramento?', '<p>Carriers usually route south on I-5 to I-10 in winter to avoid mountain snow, which keeps delays to a minimum.</p>')]),
 }
 
-def hero(a, b, X, m):
-    A, B = CITIES[a], CITIES[b]
-    st_route = 'florida-to-california-car-shipping/' if A['st'] == 'FL' else 'california-to-florida-car-shipping/'
-    st_name = 'Florida to California' if A['st'] == 'FL' else 'California to Florida'
-    bc = crumbs_html([('', 'Home'), (st_route, st_name), (None, f'{A["name"]} to {B["name"]}')])
-    k = f'<span class="kicker">{X["kicker"]}</span>'
-    h1 = f'<h1 style="margin-top:16px">{X["h1html"]}</h1>'
-    lead = f'<p class="lead">{X["lead"]}</p>'
-    o, e = price(m), price(m, mode='enclosed')
-    stats = f'<div class="statrow"><div><b>~{m:,} mi</b><span>distance</span></div><div><b>{days(m)}</b><span>transit</span></div><div><b>{money(o)}</b><span>from, open</span></div></div>'
-    rb = f'<div class="routebar"><div class="pt">{A["name"]}<small>{A["state"]}</small></div><div class="line"></div><div class="pt" style="text-align:right">{B["name"]}<small>{B["state"]}</small></div></div>'
-    calls = f'<div class="hero-actions"><a class="btn btn-o btn-lg" href="#quote">Get my exact price</a><a class="btn btn-g btn-lg" href="tel:{TEL}">{PHONE}</a></div>'
-    form = qform(f'{A["name"]} → {B["name"]} quote', 'All-in price · $0 to book', frm=f'{A["name"]}, {A["st"]}', to=f'{B["name"]}, {B["st"]}')
-    pic = lambda name, alt: img(name, alt, eager=True, sizes='(max-width:900px) 100vw, 600px')
-    h = X['hero']
-    if h == 'route':
-        return f'<section class="hero h-route on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}{rb}{stats}{calls}</div><div class="pic">{pic(B["img"], B["alt"])}</div></div></div></section>'
-    if h == 'route2':
-        return f'<section class="hero h-route on-dark" style="background:linear-gradient(135deg,#0A2342,#123E6E)"><div class="wrap">{bc}<div class="grid"><div class="pic">{pic(B["img"], B["alt"])}</div><div>{k}{h1}{lead}{rb}{stats}{calls}</div></div></div></section>'
-    if h in ('photo', 'photo2'):
-        card = f'<div class="card" style="background:rgba(10,35,66,.85);border-color:rgba(255,255,255,.2);color:#fff"><p style="margin:0 0 6px;font-weight:800">{A["name"]} → {B["name"]}</p><div style="font-size:40px;font-weight:800;line-height:1">{money(o)}</div><p class="fine" style="color:#B7CBE2;margin:8px 0 14px">Estimated open-carrier price, midsize car · enclosed from {money(e)}</p><div class="statrow" style="grid-template-columns:1fr 1fr"><div><b>~{m:,} mi</b><span>distance</span></div><div><b>{days(m)}</b><span>transit</span></div></div><a class="btn btn-o" style="width:100%;margin-top:14px" href="#quote">Get my exact price</a></div>'
-        return f'<section class="hero h-photo on-dark">{img(B["img"], B["alt"], cls="bg", eager=True, sizes="100vw")}<div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}</div>{card}</div></div></section>'
-    if h == 'split':
-        return f'<section class="hero h-split on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}{stats}<div style="margin-top:24px;border-radius:20px;overflow:hidden;max-width:600px">{pic(B["img"], B["alt"])}</div></div><div id="quote">{form}</div></div></div></section>'
-    if h in ('light', 'light-rev'):
-        rev = ' style="direction:rtl"' if h == 'light-rev' else ''
-        return f'<section class="hero h-light hero-light"><div class="wrap">{bc}<div class="grid"{rev}><div style="direction:ltr">{k}{h1}{lead}<ul class="hero-pills"><li>~{m:,} miles</li><li>{days(m)} transit</li><li>Open from {money(o)}</li></ul>{calls}</div><div class="ph" style="direction:ltr">{pic(B["img"], B["alt"])}</div></div></div></section>'
-    # state
-    return f'<section class="hero h-state on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}{rb}{calls}</div><div class="pic" style="border-radius:24px;overflow:hidden">{pic("how-long-does-car-shipping-take", "Loaded car carrier on a desert interstate at sunset")}</div></div></div></section>'
-
 def build():
     for (a, b), X in P.items():
         A, B = CITIES[a], CITIES[b]
         m = miles(a, b)
-        veh = [['Small car', 'small'], ['Midsize car', 'mid'], ['SUV / crossover', 'suv'], ['Large SUV', 'lsuv'], ['Pickup truck', 'pickup'], ['Minivan', 'van'], ['Motorcycle', 'moto']]
-        rows = [[n, f'<b>{money(price(m, v))}</b>', f'<b>{money(price(m, v, "enclosed"))}</b>' if v != 'moto' else '—'] for n, v in veh]
-        mult = OUT_FL if A['st'] == 'FL' else INTO_FL
         rev = (b, a)
         st_route = 'florida-to-california-car-shipping' if A['st'] == 'FL' else 'california-to-florida-car-shipping'
         st_name = 'Florida to California' if A['st'] == 'FL' else 'California to Florida'
-        others = [(pair_slug(x, y) + '/', f'{CITIES[x]["name"]} to {CITIES[y]["name"]}', f'~{miles(x, y):,} mi') for x, y in PAIRS if (x, y) not in ((a, b), rev) and CITIES[x]['st'] == A['st']]
-        has_form_in_hero = X['hero'] == 'split'
-        side_form = '' if has_form_in_hero else f'<div id="quote">{qform(f"{A["name"]} → {B["name"]} quote", "All-in price · $0 to book", frm=f"{A["name"]}, {A["st"]}", to=f"{B["name"]}, {B["st"]}", heading_tag="p")}</div>'
-        body = f'''<section class="sec"><div class="wrap layout"><div class="prose">
-<h2>{A["name"]} to {B["name"]} auto transport, step by step</h2>
+        mult = OUT_FL if A['st'] == 'FL' else INTO_FL
+        h1 = X['h1html'] if '<span' in X['h1html'] else X['h1html'].replace(' car shipping', ' <span class="hl">car shipping</span>')
+        big = ticket(A['st'], B['st'], A['name'], B['name'], m, days(m), price(m), '#quote', cls='big hh-ticket')
+        h = hero([('', 'Home'), (st_route + '/', st_name), (None, f'{A["name"]} to {B["name"]}')], f'{A["st"]} → {B["st"]}', X['kicker'], h1, X['lead'],
+                 B['img'], B['alt'], form_html=hform(frm=f'{A["name"]}, {A["st"]}', to=f'{B["name"]}, {B["st"]}'), extra=big)
+        path = route_path(a, b)
+        wps = waypoints(path)
+        svg = us_map([(path, True)], hi_states={A['st'], B['st']}, aria=f'Car shipping route from {A["name"]} to {B["name"]}')
+        side = f'''<div class="mstats"><div><b>~{m:,} mi</b><span>door to door</span></div><div><b>{days(m)}</b><span>in transit</span></div><div><b>{money(price(m))}</b><span>from, open</span></div></div>
+{tracking_card(A["name"] + ", " + A["st"], B["name"] + ", " + B["st"], wps, m, days(m))}'''
+        mp = map_section(f'Your car’s trip from {A["name"]} to {B["name"]}', f'The road our carriers take, with typical GPS checkpoints along the way: {", ".join(w[2] for w in wps)}.', svg, side)
+        veh = [['Small car', 'small'], ['Midsize car', 'mid'], ['SUV / crossover', 'suv'], ['Large SUV', 'lsuv'], ['Pickup truck', 'pickup'], ['Minivan', 'van'], ['Motorcycle', 'moto']]
+        rows = [[n, f'<b>{money(price(m, v))}</b>', f'<b>{money(price(m, v, "enclosed"))}</b>' if v != 'moto' else '—'] for n, v in veh]
+        prose = f'''<h2>{A["name"]} to {B["name"]} auto transport, step by step</h2>
 <p>Shipping a car from {A["name"]} to {B["name"]} follows three simple steps: get your all-in price, hand your car to a vetted carrier after a joint inspection, and meet the truck at your {B["name"]} address roughly {days(m).replace(" days", "")} days later. You pay $0 to book, and your coordinator keeps you updated the whole way.</p>
 <h2>How much does it cost to ship a car from {A["name"]} to {B["name"]}?</h2>
 <p>For a midsize car on an open carrier, the estimated starting price is about <strong>{money(price(m))}</strong>; enclosed transport starts around <strong>{money(price(m, mode="enclosed"))}</strong>. Larger vehicles cost more because they take more space and weight on the trailer.</p>
 {table(["Vehicle", "Open carrier", "Enclosed carrier"], rows, f"Estimated starting prices for running vehicles, ~{m:,} miles. Season, exact ZIP codes and pickup flexibility change the final price; your quote confirms it.")}
-{month_chart(price(m), mult, f"Best months to ship from {A['name']} to {B['name']}")}
+{season_card(price(m), mult, f"Best months to ship from {A['name']} to {B['name']}", MONTHS, f"{A['name']} → {B['name']}")}
 <h2>The route from {A["name"]} to {B["name"]}</h2>{X["route"]}
 <h2>Estimated shipping time</h2>
 <p>Plan on <strong>{days(m)}</strong> in transit after pickup, plus a pickup window of about 1–5 business days from your first available date. Truck drivers are limited by federal hours-of-service rules to 11 hours of driving per shift, and they load and unload other cars along the way, so a realistic pace is roughly 400–500 miles per day. Read more about <a href="@/guides/how-long-does-car-shipping-take/">car shipping transit times</a>.</p>
 <h2>Pickup and delivery tips</h2>{X["pickup"]}{X["delivery"]}
 {X["extra"]}
 <h2>Before your pickup</h2>
-<p>Wash the car, take dated photos, leave about a quarter tank, remove toll transponders and personal items, and have one set of keys ready. Our <a href="@/guides/how-to-prepare-your-car-for-shipping/">preparation checklist</a> has the full list, and <a href="@/guides/car-shipping-insurance/">car shipping insurance explained</a> covers what the bill of lading means for you.</p>
-</div><aside class="aside">{side_form}
-<div class="box"><h3>Return trip</h3><ul><li><a href="@/{pair_slug(*rev)}/">{B["name"]} to {A["name"]}</a></li></ul></div>
-<div class="box"><h3>More {st_name} routes</h3><ul>{"".join(f'<li><a href="@/{s}">{t}</a></li>' for s, t, d in others)}<li><a href="@/{st_route}/">All {st_name}</a></li></ul></div></aside></div></section>
-<section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Related pages</h2></div>{linkgrid([(a + "-car-shipping/", A["name"] + " car shipping", "Local pickup tips"), (b + "-car-shipping/", B["name"] + " car shipping", "Local delivery tips"), (st_route + "/", st_name, "State-to-state guide"), (pair_slug(*rev) + "/", f'{B["name"]} to {A["name"]}', "Reverse route"), ("open-auto-transport/", "Open auto transport", "Best value"), ("enclosed-auto-transport/", "Enclosed auto transport", "Maximum protection")])}</div></section>'''
-        page(slug=pair_slug(a, b), title=X['title'], desc=X['desc'], h1=f'{A["name"]} to {B["name"]} car shipping', body=hero(a, b, X, m) + body, faq=X['faq'],
+<p>Wash the car, take dated photos, leave about a quarter tank, remove toll transponders and personal items, and have one set of keys ready. Our <a href="@/guides/how-to-prepare-your-car-for-shipping/">preparation checklist</a> has the full list, and <a href="@/guides/car-shipping-insurance/">car shipping insurance explained</a> covers what the bill of lading means for you.</p>'''
+        others = [p for p in PAIRS if p not in ((a, b), rev) and CITIES[p[0]]['st'] == A['st']]
+        aside = aside_cta(f'{A["name"]} → {B["name"]} price') + links_box('Return trip', [(pair_slug(*rev) + '/', f'{B["name"]} to {A["name"]}')]) + links_box(f'More {st_name} routes', [(pair_slug(x, y) + '/', f'{CITIES[x]["name"]} to {CITIES[y]["name"]}') for x, y in others] + [(st_route + '/', 'All ' + st_name)])
+        same_dir = [city_ticket(x, y, dark=i % 2 == 1) for i, (x, y) in enumerate([(x, y) for x in (FL if A['st'] == 'FL' else CA) for y in (CA if A['st'] == 'FL' else FL) if (x, y) != (a, b)][:9])]
+        back = [city_ticket(x, y, dark=i % 2 == 1) for i, (x, y) in enumerate([(x, y) for x in (CA if A['st'] == 'FL' else FL) for y in (FL if A['st'] == 'FL' else CA)][:9])]
+        tks = tickets_section([(st_name, same_dir), ('Return trips', back)], title='Compare nearby routes', sub='Similar lanes with their estimated prices.', kicker='Route tickets')
+        cc = city_cards([(a + '-car-shipping/', A['name'] + ' car shipping', 'Pickup tips for ' + A['name'], A['img'], A['alt'], 'Pickup city'),
+                         (b + '-car-shipping/', B['name'] + ' car shipping', 'Delivery tips for ' + B['name'], B['img'], B['alt'], 'Delivery city'),
+                         (st_route + '/', st_name, 'The full state-to-state guide', 'florida-to-california-interstate' if A['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Interstate highway', 'Main lane'),
+                         (pair_slug(*rev) + '/', f'{B["name"]} to {A["name"]}', 'The return trip', A['img'], A['alt'], 'Reverse route')], 'Keep exploring this route')
+        body = (h + mp + vehicles(m, f'from {A["name"]} to {B["name"]}') + prose_layout(prose, aside) + options(m, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'])
+                + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m)) + tks + cc)
+        page(slug=pair_slug(a, b), title=X['title'], desc=X['desc'], h1=f'{A["name"]} to {B["name"]} car shipping', body=body, faq=X['faq'],
              service=f'{A["name"]} to {B["name"]} car shipping', area=[{'@type': 'City', 'name': f'{A["name"]}, {A["st"]}'}, {'@type': 'City', 'name': f'{B["name"]}, {B["st"]}'}],
-             crumbs=[('', 'Home'), (st_route + '/', st_name), (None, f'{A["name"]} to {B["name"]}')], lcp=(B['img'] if X['hero'] != 'state' else 'how-long-does-car-shipping-take'), og=B['img'], priority='0.8')
+             crumbs=[('', 'Home'), (st_route + '/', st_name), (None, f'{A["name"]} to {B["name"]}')], lcp=B['img'], og=B['img'], priority='0.8',
+             sticky=sticky_ticket(ticket(A['st'], B['st'], A['name'], B['name'], m, days(m), price(m), '#quote')))

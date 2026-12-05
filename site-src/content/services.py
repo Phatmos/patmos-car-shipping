@@ -1,4 +1,6 @@
 from core import *
+from blocks import *
+from content.data import *
 
 def price_rows(mode):
     rows = []
@@ -10,13 +12,18 @@ def price_rows(mode):
 ROUTE_LINKS = [('florida-to-california-car-shipping/', 'Florida to California', 'Our core lane'), ('california-to-florida-car-shipping/', 'California to Florida', 'West to east'),
                ('miami-to-los-angeles-car-shipping/', 'Miami to Los Angeles', '~2,730 mi'), ('los-angeles-to-miami-car-shipping/', 'Los Angeles to Miami', '~2,730 mi')]
 
-def service_page(slug, title, desc, h1, service, hero, body, faq, crumb, lcp=None, og=None):
-    page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=hero + body, faq=faq,
+def service_page(slug, title, desc, h1, service, hero_html, body, faq, crumb, lcp=None, og=None, active='open'):
+    fl = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in FL for b in CA][:6])]
+    ca = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in CA for b in FL][:6])]
+    tks = tickets_section([('Florida → California', fl), ('California → Florida', ca)], title='Popular routes for ' + crumb.lower(), kicker='Route tickets')
+    full = (hero_html + brands() + options(2730, 'Miami, FL', 'Los Angeles, CA', active=active) + body
+            + vehicles(2730, 'from Miami to Los Angeles') + process('Miami, FL', 'Los Angeles, CA', price(2730)) + tks + compare())
+    page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=full, faq=faq,
          crumbs=[('', 'Home'), (None, crumb)], lcp=lcp, og=og or 'florida-to-california-interstate', priority='0.8')
 
 def build():
     # ---------------- OPEN ----------------
-    hero = f'''<section class="hero h-split on-dark"><div class="wrap">{crumbs_html([("", "Home"), (None, "Open auto transport")])}
+    _old_hero = f'''<section class="hero h-split on-dark"><div class="wrap">{crumbs_html([("", "Home"), (None, "Open auto transport")])}
 <div class="grid"><div><span class="kicker">Most popular · best value</span>
 <h1 style="margin-top:16px">Open auto transport — <span class="hl">the smart, affordable</span> way to ship a car</h1>
 <p class="lead">Your car rides on the same double-deck carriers dealerships use to deliver new cars. Insured, door to door, and typically 30–40% less than enclosed shipping.</p>
@@ -50,9 +57,10 @@ def build():
 <li><h3>Pickup and inspection</h3><p>The driver documents your car on the bill of lading with you, then loads it.</p></li>
 <li><h3>Delivered to your door</h3><p>Track the truck, inspect the car together and drive away.</p></li></ol></div></div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>Popular open-carrier routes</h2></div>{linkgrid(ROUTE_LINKS)}</div></section>'''
+    hero_html = hero([("", "Home"), (None, "Open auto transport")], "Open carrier", "Most popular · best value", 'Open auto transport — <span class="hl">the smart, affordable</span> way to ship a car', "Your car rides on the same double-deck carriers dealerships use to deliver new cars. Insured, door to door, and typically 30–40% less than enclosed shipping.", "open-carrier.webp", "Open car carrier loaded with vehicles on two decks", bg_is_asset=True)
     service_page('open-auto-transport', 'Open Auto Transport: Affordable Open Car Shipping | Patmos',
         'Ship your car on an open carrier — the most affordable, widely available way to move a vehicle between states. Insured carriers, door to door, $0 to book.',
-        'Open auto transport', 'Open auto transport', hero, body, [
+        'Open auto transport', 'Open auto transport', hero_html, body, [
         ('What is open auto transport?', '<p>Shipping your car on an open, multi-car trailer. It is the most common and most affordable car shipping method in the U.S.</p>'),
         ('How much does open car shipping cost?', f'<p>Roughly {money(price(500, "small"))}–{money(price(500, "suv"))} for a ~500-mile route and about {money(price(2730))} for a midsize car from Florida to California. Your exact price depends on the route, vehicle and season.</p>'),
         ('Will my car get dirty on an open carrier?', '<p>It may arrive with some road dust, just as if you had driven it. A quick wash fixes it. If that is a concern, choose enclosed transport.</p>'),
@@ -62,7 +70,7 @@ def build():
 
     # ---------------- ENCLOSED ----------------
     o, e = price(2730), price(2730, mode='enclosed')
-    hero = f'''<section class="hero h-light hero-light"><div class="wrap">{crumbs_html([("", "Home"), (None, "Enclosed auto transport")])}
+    _old_hero = f'''<section class="hero h-light hero-light"><div class="wrap">{crumbs_html([("", "Home"), (None, "Enclosed auto transport")])}
 <div class="grid"><div><span class="kicker">White-glove protection</span>
 <h1 style="margin-top:16px">Enclosed car shipping for cars that <span class="hlb">deserve a roof</span></h1>
 <p class="lead">Fully covered trailers, soft tie-downs and lift-gate loading for exotic, luxury, classic and low-clearance vehicles. Shielded from weather, sun and road debris from pickup to delivery.</p>
@@ -93,19 +101,20 @@ def build():
 <section class="sec sec-s"><div class="wrap split"><div class="prose"><h2>Booking tips for enclosed transport</h2>
 <p>Enclosed trucks are fewer than open ones, so book a little earlier — ideally two to three weeks ahead, more during the fall <a href="@/guides/snowbird-car-shipping-florida/">snowbird season</a> when demand for Florida routes peaks. Tell us the car's ground clearance and any aero parts so we match it to a trailer with the right loading equipment.</p>
 <p>If you have agreed-value insurance on a classic, check whether your policy requires enclosed transport. Our <a href="@/guides/car-shipping-insurance/">insurance guide</a> explains how carrier coverage and your own policy work together.</p></div>
-<div id="quote">{qform("Get your enclosed price", "Tell us about your car — we match the right trailer")}</div></div></section>
+{aside_cta("Get your enclosed price", "Tell us about your car — we match the right trailer.")}</div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>Enclosed shipping on our main lanes</h2></div>{linkgrid(ROUTE_LINKS)}</div></section>'''
+    hero_html = hero([("", "Home"), (None, "Enclosed auto transport")], "Enclosed", "White-glove protection", 'Enclosed car shipping for cars that <span class="hl">deserve a roof</span>', "Fully covered trailers, soft tie-downs and lift-gate loading for exotic, luxury, classic and low-clearance vehicles — shielded from weather, sun and road debris.", "open-vs-enclosed-car-transport", "Enclosed car trailer with a red sports car inside next to an open carrier")
     service_page('enclosed-auto-transport', 'Enclosed Auto Transport & Enclosed Car Shipping | Patmos',
         'Enclosed car shipping for exotic, luxury and classic vehicles: covered trailers, lift-gate loading and soft tie-downs. See prices and get a quote.',
-        'Enclosed car shipping', 'Enclosed auto transport', hero, body, [
+        'Enclosed car shipping', 'Enclosed auto transport', hero_html, body, [
         ('How much does enclosed car shipping cost?', f'<p>Usually about 40–60% more than open transport. A midsize car from Florida to California runs around {money(e)} enclosed versus {money(o)} open (estimates).</p>'),
         ('Is enclosed car transport worth it?', '<p>For exotic, classic, restored or very low cars, yes. For a typical daily driver, open transport is usually the better value.</p>'),
         ('What is the difference between hard-sided and soft-sided enclosed trailers?', '<p>Hard-sided trailers have solid metal walls; soft-sided trailers use heavy curtains on a frame. Both protect from weather and debris; hard-sided offers the most protection.</p>'),
         ('Do enclosed carriers take longer?', '<p>Transit time is similar. Pickup can take a little longer to schedule because there are fewer enclosed trucks, so book early.</p>'),
-        ], 'Enclosed auto transport', lcp='open-vs-enclosed-car-transport', og='open-vs-enclosed-car-transport')
+        ], 'Enclosed auto transport', lcp='open-vs-enclosed-car-transport', og='open-vs-enclosed-car-transport', active='enclosed')
 
     # ---------------- EXPEDITED ----------------
-    hero = f'''<section class="hero h-split on-dark" style="background:linear-gradient(160deg,#0A2342 0%,#08386E 55%,#E86F0C 140%)"><div class="wrap">{crumbs_html([("", "Home"), (None, "Expedited car shipping")])}
+    _old_hero = f'''<section class="hero h-split on-dark" style="background:linear-gradient(160deg,#0A2342 0%,#08386E 55%,#E86F0C 140%)"><div class="wrap">{crumbs_html([("", "Home"), (None, "Expedited car shipping")])}
 <div class="grid"><div><span class="kicker">⚡ Priority pickup</span>
 <h1 style="margin-top:16px">Expedited car shipping when <span class="hl">the date can't move</span></h1>
 <p class="lead">Closing on a house, starting a new job or flying out on Friday? Expedited service puts your car at the front of the line with a priority pickup date and a dedicated coordinator.</p>
@@ -127,16 +136,17 @@ def build():
 <h3>Tips for the fastest possible shipment</h3>
 <ul><li>Book as soon as your dates are known — even expedited is easier with a day or two of notice.</li><li>Have the car ready to go: clean, keys available, someone on site.</li><li>Choose a pickup spot near a major highway.</li><li>Choose open transport — there are far more open trucks than enclosed ones.</li></ul>
 <p>Not in a rush? <a href="@/open-auto-transport/">Standard open transport</a> is the best value, and our guide to <a href="@/guides/how-long-does-car-shipping-take/">car shipping transit times</a> helps you plan.</p></div></section>'''
+    hero_html = hero([("", "Home"), (None, "Expedited car shipping")], "Expedited", "Priority pickup", 'Expedited car shipping when <span class="hl">the date can’t move</span>', "Closing on a house, starting a new job or flying out on Friday? Expedited service puts your car at the front of the line with a priority pickup date and a dedicated coordinator.", "how-long-does-car-shipping-take", "Loaded car carrier on a desert interstate at sunset")
     service_page('expedited-car-shipping', 'Expedited Car Shipping: Fast, Priority Pickup | Patmos',
         'Need your car shipped fast? Expedited car shipping gives you a priority pickup date and a dedicated coordinator. See prices and how fast it really is.',
-        'Expedited car shipping', 'Expedited car shipping', hero, body, [
+        'Expedited car shipping', 'Expedited car shipping', hero_html, body, [
         ('How fast is expedited car shipping?', '<p>Pickup is prioritized, typically within 1–2 days of booking where carriers are available. Transit time on the road is similar to standard shipping.</p>'),
         ('How much more does expedited shipping cost?', '<p>Usually about 20–30% more than the standard open-carrier price for the same route.</p>'),
         ('Can I get same-day car shipping?', '<p>Sometimes on popular routes, but it cannot be promised. Call us and we will check live carrier availability.</p>'),
-        ], 'Expedited car shipping', og='how-long-does-car-shipping-take')
+        ], 'Expedited car shipping', og='how-long-does-car-shipping-take', lcp='how-long-does-car-shipping-take', active='expedited')
 
     # ---------------- DOOR TO DOOR ----------------
-    hero = f'''<section class="hero h-photo on-dark">{img("how-to-ship-a-car-to-another-state", "A sedan being driven up the ramp of an open car carrier on a residential street", cls="bg", eager=True, sizes="100vw")}
+    _old_hero = f'''<section class="hero h-photo on-dark">{img("how-to-ship-a-car-to-another-state", "A sedan being driven up the ramp of an open car carrier on a residential street", cls="bg", eager=True, sizes="100vw")}
 <div class="wrap">{crumbs_html([("", "Home"), (None, "Door-to-door car shipping")])}<div class="grid"><div>
 <span class="kicker">From your driveway to theirs</span>
 <h1 style="margin-top:16px">Door-to-door car shipping, <span class="hl">no terminals</span></h1>
@@ -166,16 +176,17 @@ def build():
 <div class="tip"><p><strong>Good to know:</strong> drivers call ahead, usually 12–24 hours before arrival and again when they are close. Keep your phone on during the window.</p></div></div></div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>Door-to-door in our main cities</h2></div>
 {linkgrid([("miami-car-shipping/", "Miami", "Florida"), ("tampa-car-shipping/", "Tampa", "Florida"), ("orlando-car-shipping/", "Orlando", "Florida"), ("jacksonville-car-shipping/", "Jacksonville", "Florida"), ("los-angeles-car-shipping/", "Los Angeles", "California"), ("san-diego-car-shipping/", "San Diego", "California"), ("san-francisco-car-shipping/", "San Francisco", "California"), ("sacramento-car-shipping/", "Sacramento", "California")])}</div></section>'''
+    hero_html = hero([("", "Home"), (None, "Door-to-door car shipping")], "Door to door", "From your driveway to theirs", 'Door-to-door car shipping, <span class="hl">no terminals</span>', "We pick up your car at your home, office or dealership and deliver it to your new address — or the closest safe spot a big truck can reach. No drop-off lots, no extra rides.", "how-to-ship-a-car-to-another-state", "A sedan being driven onto a car carrier on a residential street")
     service_page('door-to-door-car-shipping', 'Door-to-Door Car Shipping & Auto Transport | Patmos',
         'Door-to-door car shipping: we pick up at your home or office and deliver to your new address — no terminals or storage fees. Learn how it works.',
-        'Door-to-door car shipping, no terminals', 'Door-to-door auto transport', hero, body, [
+        'Door-to-door car shipping, no terminals', 'Door-to-door auto transport', hero_html, body, [
         ('What does door-to-door car shipping mean?', '<p>The carrier picks up and delivers at your addresses, or at the closest safe and legal spot a large truck can reach.</p>'),
         ('Does door-to-door shipping cost more?', '<p>No — it is included in every Patmos quote. Very remote addresses may add a small detour cost, which we show up front.</p>'),
         ('What if the truck cannot reach my street?', '<p>The driver will call and arrange a nearby meeting point, such as a large parking lot a few minutes away.</p>'),
         ], 'Door-to-door shipping', lcp='how-to-ship-a-car-to-another-state', og='how-to-ship-a-car-to-another-state')
 
     # ---------------- CROSS COUNTRY ----------------
-    hero = f'''<section class="hero h-route on-dark"><div class="wrap">{crumbs_html([("", "Home"), (None, "Cross-country car shipping")])}
+    _old_hero = f'''<section class="hero h-route on-dark"><div class="wrap">{crumbs_html([("", "Home"), (None, "Cross-country car shipping")])}
 <div class="grid"><div><span class="kicker">State to state · coast to coast</span>
 <h1 style="margin-top:16px">Cross-country car shipping: <span class="hl">ship your car to another state</span></h1>
 <p class="lead">Moving across the country? Skip the 40-hour drive, the motels and the 2,500 miles of wear. We ship your car state to state, door to door, while you fly.</p>
@@ -204,11 +215,12 @@ def build():
 <li><strong>Running condition</strong> — non-running vehicles need winch loading.</li></ul>
 <h2>Moving to a new state? Don't forget the DMV</h2>
 <p>Once your car arrives, most states expect new residents to register their vehicle within a set period — often 30 to 90 days. California requires a smog check for most out-of-state vehicles; Florida requires a VIN verification for cars titled in another state. Check your new state's DMV site for exact rules.</p>
-</div><aside class="aside">{qform("Ship your car across the country", "Price in 60 seconds", heading_tag="p")}</aside></div></section>
+</div><aside class="aside">{aside_cta("Ship your car across the country")}</aside></div></section>
 <section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Main cross-country lanes</h2></div>{linkgrid(ROUTE_LINKS + [("routes/", "All routes", "Every lane we publish"), ("car-shipping-cost/", "Car shipping cost", "Price guide")])}</div></section>'''
+    hero_html = hero([("", "Home"), (None, "Cross-country car shipping")], "Coast to coast", "State to state", 'Cross-country car shipping: <span class="hl">ship your car to another state</span>', "Moving across the country? Skip the 40-hour drive, the motels and the 2,500 miles of wear. We ship your car state to state, door to door, while you fly.", "florida-to-california-interstate", "Interstate highway crossing the Arizona desert")
     service_page('cross-country-car-shipping', 'Cross-Country Car Shipping: Ship a Car to Another State',
         'Ship your car across the country or to another state, door to door. See coast-to-coast prices, transit times and how long-distance auto transport works.',
-        'Cross-country car shipping', 'Cross-country car shipping', hero, body, [
+        'Cross-country car shipping', 'Cross-country car shipping', hero_html, body, [
         ('How much does it cost to ship a car across the country?', f'<p>A midsize car on an open carrier typically costs around {money(price(2350))}–{money(price(2780))} coast to coast, depending on the cities and season. Enclosed transport costs more.</p>'),
         ('How do I ship my car to another state?', '<p>Get a quote, book a pickup window, prepare the car, sign the inspection at pickup and inspect the car at delivery. Our <a href="@/guides/how-to-ship-a-car-to-another-state/">step-by-step guide</a> covers each step.</p>'),
         ('Can I ship my car and fly?', '<p>Yes — that is how most cross-country customers do it. Schedule pickup a few days before your flight.</p>'),

@@ -1,10 +1,12 @@
 (() => {
   let placesPromise;
+  // Resolve data files next to this script, so autocomplete works on every page depth.
+  const scriptBase = (document.currentScript && document.currentScript.src) ? new URL('.', document.currentScript.src).href : new URL('assets/', document.baseURI).href;
   const clean = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
   function loadPlaces() {
     if (!placesPromise) {
-      const paths = Array.from({length: 6}, (_, index) => 'assets/us-places-' + index + '.tsv');
+      const paths = Array.from({length: 6}, (_, index) => scriptBase + 'us-places-' + index + '.tsv');
       placesPromise = Promise.all(paths.map(async path => {
         const response = await fetch(path);
         if (!response.ok) throw new Error('Location data unavailable');
@@ -179,7 +181,7 @@
       return;
     }
     const link = event.target.closest('a[href="#quote"]');
-    if (!link || link.getAttribute('aria-label')?.includes('home') || event.defaultPrevented ||
+    if (!link || !dialog || !document.getElementById('patmos-quote') || link.getAttribute('aria-label')?.includes('home') || event.defaultPrevented ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openQuote(link);

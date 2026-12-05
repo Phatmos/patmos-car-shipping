@@ -1,5 +1,6 @@
 from core import *
 from content.data import *
+from blocks import *
 
 COPY = {
 'miami': dict(
@@ -170,68 +171,50 @@ COPY = {
       ('How long does it take to ship a car from Sacramento to Florida?', '<p>Usually about 7–9 days after pickup, depending on the Florida city.</p>')]),
 }
 
-def hero_for(c, C, X):
-    bc = crumbs_html([('', 'Home'), (('florida' if C['st'] == 'FL' else 'california') + '-car-shipping/', C['state']), (None, C['name'])])
-    h1 = f'<h1 style="margin-top:16px">{X["h1html"]}</h1>'
-    k = f'<span class="kicker">{X["kicker"]}</span>'
-    lead = f'<p class="lead">{X["lead"]}</p>'
-    pic = img(C['img'], C['alt'], eager=True, sizes='(max-width:900px) 100vw, 600px')
-    other = CA if C['st'] == 'FL' else FL
-    partners = [y for x, y in PAIRS if x == c]
-    best = partners[0] if partners else min(other, key=lambda o: miles(c, o))
-    m = miles(c, best)
-    B = CITIES[best]
-    calls = f'<div class="hero-actions"><a class="btn btn-o btn-lg" href="@/car-shipping-quote/">Get a {C["name"]} quote</a><a class="btn btn-g btn-lg" href="tel:{TEL}">{PHONE}</a></div>'
-    form = qform(f'Ship a car from {C["name"]}', 'Price in 60 seconds · $0 to book', frm=f'{C["name"]}, {C["st"]}')
-    if c in ('miami', 'los-angeles'):
-        return f'''<section class="hero h-photo on-dark">{img(C["img"], C["alt"], cls="bg", eager=True, sizes="100vw")}<div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}<ul class="hero-pills"><li>{C["name"]} → {B["name"]} from {money(price(m))}</li><li>Door to door</li><li>$0 to book</li></ul></div>{form}</div></div></section>'''
-    if c in ('tampa', 'sacramento'):
-        return f'''<section class="hero h-route on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}
-<div class="routebar"><div class="pt">{C["name"]}<small>{C["state"]}</small></div><div class="line"></div><div class="pt" style="text-align:right">{B["name"]}<small>{B["state"]}</small></div></div>
-<div class="statrow"><div><b>~{m:,} mi</b><span>distance</span></div><div><b>{days(m)}</b><span>transit</span></div><div><b>{money(price(m))}</b><span>from, open</span></div></div>{calls}</div><div class="pic">{pic}</div></div></div></section>'''
-    if c in ('orlando', 'san-francisco'):
-        rev = ' style="direction:rtl"' if c == 'san-francisco' else ''
-        return f'''<section class="hero h-light hero-light"><div class="wrap">{bc}<div class="grid"{rev}><div style="direction:ltr">{k}{h1}{lead}{calls}
-<ul class="hero-pills"><li>Serving {", ".join(C["areas"][1:4])}</li><li>Insured carriers</li></ul></div><div class="ph" style="direction:ltr">{pic}</div></div></div></section>'''
-    if c == 'jacksonville':
-        return f'''<section class="hero h-state on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}
-<div style="display:inline-flex;align-items:center;gap:14px;margin-top:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px"><span style="background:#fff;color:var(--navy);font-weight:800;border-radius:10px;padding:8px 12px;font-size:22px">I-10</span><span><b>Mile 0 → Santa Monica</b><br><span style="color:#B7CBE2;font-size:14px">2,460 miles of interstate, starting in Jax</span></span></div>{calls}</div>
-<div class="pic" style="border-radius:24px;overflow:hidden">{pic}</div></div></div></section>'''
-    # san-diego
-    return f'''<section class="hero h-split on-dark"><div class="wrap">{bc}<div class="grid"><div>{k}{h1}{lead}
-<ul class="hero-pills"><li>PCS-friendly scheduling</li><li>San Diego → Orlando from {money(price(miles("san-diego", "orlando")))}</li><li>$0 to book</li></ul>
-<div style="margin-top:26px;border-radius:20px;overflow:hidden;max-width:600px">{pic}</div></div>{form}</div></div></section>'''
-
 def build():
     for c, X in COPY.items():
         C = CITIES[c]
         other = CA if C['st'] == 'FL' else FL
+        partners = [y for x, y in PAIRS if x == c]
+        best = partners[0] if partners else min(other, key=lambda o: miles(c, o))
+        B = CITIES[best]
+        m = miles(c, best)
         areas = ', '.join(C['areas'][:-1]) + ' and ' + C['areas'][-1]
-        rows = []
-        for o in other:
-            m = miles(c, o)
-            name = f'{C["name"]} → {CITIES[o]["name"]}'
-            if has_pair(c, o): name = f'<a href="@/{pair_slug(c, o)}/">{name}</a>'
-            rows.append([name, f'~{m:,} mi', days(m), f'<b>{money(price(m))}</b>', f'<b>{money(price(m, "suv"))}</b>', f'<b>{money(price(m, mode="enclosed"))}</b>'])
         state_slug = ('florida' if C['st'] == 'FL' else 'california') + '-car-shipping'
         main_route = 'florida-to-california-car-shipping' if C['st'] == 'FL' else 'california-to-florida-car-shipping'
         other_state = 'California' if C['st'] == 'FL' else 'Florida'
-        pairs_here = [(a, b) for a, b in PAIRS if a == c or b == c]
-        pair_links = [(pair_slug(a, b) + '/', f'{CITIES[a]["name"]} to {CITIES[b]["name"]}', f'~{miles(a, b):,} mi') for a, b in pairs_here]
-        neighbors = [(n + '-car-shipping/', CITIES[n]['name'] + ' car shipping', CITIES[n]['state']) for n in (FL if C['st'] == 'FL' else CA) if n != c]
+        chips = ''.join(f'<span>{x}</span>' for x in C['areas'][:6])
+        h = hero([('', 'Home'), (state_slug + '/', C['state']), (None, C['name'])], f'{C["name"]}, {C["st"]}', X['kicker'].title(), X['h1html'], X['lead'],
+                 C['img'], C['alt'], form_html=hform(frm=f'{C["name"]}, {C["st"]}'), extra=f'<div class="hh-chips">{chips}</div>')
+        rows = []
+        for o in other:
+            mo = miles(c, o)
+            name = f'{C["name"]} → {CITIES[o]["name"]}'
+            if has_pair(c, o): name = f'<a href="@/{pair_slug(c, o)}/">{name}</a>'
+            rows.append([name, f'~{mo:,} mi', days(mo), f'<b>{money(price(mo))}</b>', f'<b>{money(price(mo, "suv"))}</b>', f'<b>{money(price(mo, mode="enclosed"))}</b>'])
         who = ''.join(f'<li>{w}</li>' for w in X['who'])
-        body = f'''<section class="sec"><div class="wrap layout"><div class="prose">
-<h2>Car shipping in {C["name"]}</h2>{X["intro"].format(areas=areas)}
+        prose = f'''<h2>Car shipping in {C["name"]}</h2>{X["intro"].format(areas=areas)}
 {X["local"]}
 <h2>{C["name"]} to {other_state}: estimated prices</h2>
 {table(["Route", "Distance", "Transit", "Car (open)", "SUV (open)", "Car (enclosed)"], rows, "Estimated starting prices for running vehicles from our online pricing model. Your quote confirms the final price.")}
 <p>See the full <a href="@/{main_route}/">{C["state"]} to {other_state} car shipping</a> guide for routes, seasonal pricing and registration tips.</p>
 <h2>Who ships cars with us in {C["name"]}</h2><ul>{who}</ul>
-<h2>Main roads our carriers use</h2><p>Carriers serving {C["name"]} rely on {C["hwy"]}. Addresses close to these corridors usually get the shortest pickup windows.</p>
-</div><aside class="aside">{qform(f"{C['name']} car shipping quote", "All-in price · $0 to book", frm=f"{C['name']}, {C['st']}", heading_tag="p") if c not in ('miami', 'los-angeles', 'san-diego') else ''}
-<div class="box"><h3>Routes from {C["name"]}</h3><ul>{"".join(f'<li><a href="@/{s}">{t}</a></li>' for s, t, d in pair_links)}<li><a href="@/{main_route}/">All {C["state"]} → {other_state}</a></li></ul></div>
-<div class="box"><h3>Services</h3><ul><li><a href="@/open-auto-transport/">Open auto transport</a></li><li><a href="@/enclosed-auto-transport/">Enclosed auto transport</a></li><li><a href="@/door-to-door-car-shipping/">Door-to-door shipping</a></li><li><a href="@/expedited-car-shipping/">Expedited shipping</a></li></ul></div></aside></div></section>
-<section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Nearby {C["state"]} cities</h2></div>{linkgrid(neighbors + [(state_slug + "/", C["state"] + " car shipping", "All of " + C["state"])])}</div></section>'''
-        page(slug=f'{c}-car-shipping', title=X['title'], desc=X['desc'], h1=X['h1'], body=hero_for(c, C, X) + body, faq=X['faq'],
+<h2>Main roads our carriers use</h2><p>Carriers serving {C["name"]} rely on {C["hwy"]}. Addresses close to these corridors usually get the shortest pickup windows.</p>'''
+        pair_links = [(pair_slug(x, y) + '/', f'{CITIES[x]["name"]} to {CITIES[y]["name"]}') for x, y in PAIRS if c in (x, y)]
+        aside = aside_cta(f'{C["name"]} car shipping quote') + links_box(f'Routes from {C["name"]}', pair_links + [(main_route + '/', f'All {C["state"]} → {other_state}')]) + links_box('Services', [('open-auto-transport/', 'Open auto transport'), ('enclosed-auto-transport/', 'Enclosed auto transport'), ('door-to-door-car-shipping/', 'Door-to-door shipping'), ('expedited-car-shipping/', 'Expedited shipping')])
+        routes = [(route_path(c, o), o == best) for o in other]
+        svg = us_map(routes, hi_states={C['st'], B['st']}, aria=f'Car shipping routes from {C["name"]}')
+        side = f'''<div class="mstats"><div><b>~{m:,} mi</b><span>to {B["name"]}</span></div><div><b>{days(m)}</b><span>in transit</span></div><div><b>{money(price(m))}</b><span>from, open</span></div></div>
+{tracking_card(C["name"] + ", " + C["st"], B["name"] + ", " + B["st"], waypoints(route_path(c, best)), m, days(m))}'''
+        mp = map_section(f'Where cars from {C["name"]} go', f'Routes from {C["name"]} to {other_state}’s four biggest metros.', svg, side)
+        t_out = [city_ticket(c, o, dark=i % 2 == 1) for i, o in enumerate(other)]
+        t_in = [city_ticket(o, c, dark=i % 2 == 0) for i, o in enumerate(other)]
+        tks = tickets_section([(f'From {C["name"]}', t_out), (f'To {C["name"]}', t_in)], title=f'{C["name"]} route tickets', sub='Estimated prices for a midsize car on an open carrier.', kicker='Popular routes')
+        neighbors = [(n + '-car-shipping/', CITIES[n]['name'] + ' car shipping', ', '.join(CITIES[n]['areas'][1:4]), CITIES[n]['img'], CITIES[n]['alt'], CITIES[n]['state']) for n in (FL if C['st'] == 'FL' else CA) if n != c]
+        neighbors.append((state_slug + '/', C['state'] + ' car shipping', 'All ' + C['state'] + ' cities', 'snowbird-car-shipping-florida' if C['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Highway', 'State guide'))
+        body = (h + brands() + tks + mp + prose_layout(prose, aside) + vehicles(m, f'from {C["name"]} to {B["name"]}') + process(C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st'], price(m))
+                + options(m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']) + city_cards(neighbors, f'More {C["state"]} cities'))
+        page(slug=f'{c}-car-shipping', title=X['title'], desc=X['desc'], h1=X['h1'], body=body, faq=X['faq'],
              service=f'{C["name"]} car shipping', area={'@type': 'City', 'name': f'{C["name"]}, {C["st"]}'},
-             crumbs=[('', 'Home'), (state_slug + '/', C['state']), (None, C['name'])], lcp=C['img'], og=C['img'], priority='0.7')
+             crumbs=[('', 'Home'), (state_slug + '/', C['state']), (None, C['name'])], lcp=C['img'], og=C['img'], priority='0.7',
+             sticky=sticky_ticket(ticket(C['st'], B['st'], C['name'], B['name'], m, days(m), price(m), f'@/{pair_slug(c, best)}/' if has_pair(c, best) else '#quote')))

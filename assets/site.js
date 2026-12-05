@@ -1,118 +1,162 @@
-/* Patmos Car Shipping — shared behaviour for content pages */
+/* Patmos Car Shipping — shared behaviour (homepage header + all content pages) */
 (function () {
   'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  /* ------------------------------------------------------------------
-     LEAD DELIVERY — set this to your form/CRM endpoint to receive leads.
-     Works with any endpoint that accepts a JSON POST, for example a
-     Formspree form URL, a Zapier/Make webhook or a Zoho Flow webhook.
-     Until it is set, the form asks visitors to call instead and no
-     request data leaves the browser.
-     ------------------------------------------------------------------ */
-  var LEAD_ENDPOINT = window.PATMOS_LEAD_ENDPOINT || '';
-  var PHONE = '(839) 866-3909';
-  var TEL = 'tel:+18398663909';
-
-  /* Mobile menu */
-  var burger = document.querySelector('.burger');
-  var mnav = document.getElementById('mnav');
-  if (burger && mnav) {
-    burger.addEventListener('click', function () {
-      var open = mnav.classList.toggle('open');
-      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
+  /* ---------------- Mega menu: hover with a short close delay, click to pin ---------------- */
+  var items = $$('.hdr .nav > li');
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function setOpen(li, on) {
+    li.classList.toggle('open', on);
+    var b = li.querySelector('button'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (!on) delete li.dataset.pinned;
   }
-
-  /* Mega menu: click/keyboard support (hover handled in CSS) */
-  document.querySelectorAll('.nav > li > button').forEach(function (btn) {
-    var panel = document.getElementById(btn.getAttribute('aria-controls'));
-    btn.addEventListener('click', function () {
-      var isOpen = btn.getAttribute('aria-expanded') === 'true';
-      document.querySelectorAll('.nav > li > button').forEach(function (b) {
-        b.setAttribute('aria-expanded', 'false');
-        var p = document.getElementById(b.getAttribute('aria-controls'));
-        if (p) p.classList.remove('open');
-      });
-      if (!isOpen && panel) { btn.setAttribute('aria-expanded', 'true'); panel.classList.add('open'); }
+  function closeAll(except) { items.forEach(function (li) { if (li !== except) setOpen(li, false); }); }
+  items.forEach(function (li) {
+    var btn = li.querySelector('button'); if (!btn) return;
+    var t;
+    li.addEventListener('mouseenter', function () { if (!canHover) return; clearTimeout(t); closeAll(li); setOpen(li, true); });
+    li.addEventListener('mouseleave', function () { if (!canHover || li.dataset.pinned) return; t = setTimeout(function () { setOpen(li, false); }, 260); });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (li.classList.contains('open') && li.dataset.pinned) { setOpen(li, false); return; }
+      closeAll(li); setOpen(li, true); li.dataset.pinned = '1';
     });
   });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    document.querySelectorAll('.mega.open').forEach(function (p) { p.classList.remove('open'); });
-    document.querySelectorAll('.nav > li > button').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.hdr .nav')) closeAll(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+
+  var burger = $('.burger'), mnav = $('#mnav');
+  if (burger && mnav) burger.addEventListener('click', function () {
+    var open = mnav.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.documentElement.style.overflow = open ? 'hidden' : '';
   });
+  if (mnav) mnav.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { mnav.classList.remove('open'); document.documentElement.style.overflow = ''; }
+  });
+
+  /* "#quote" links: scroll to the page's quote form, or go to the quote page if there is none */
   document.addEventListener('click', function (e) {
-    if (e.target.closest('.nav')) return;
-    document.querySelectorAll('.mega.open').forEach(function (p) { p.classList.remove('open'); });
-    document.querySelectorAll('.nav > li > button').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
-  });
-
-  /* Remember ad click parameters for the lead record */
-  var params = new URLSearchParams(location.search);
-  var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'msclkid'];
-  try {
-    keys.forEach(function (k) { if (params.get(k)) sessionStorage.setItem('pt_' + k, params.get(k)); });
-  } catch (e) {}
-  function attribution() {
-    var out = {};
-    keys.forEach(function (k) { try { var v = sessionStorage.getItem('pt_' + k); if (v) out[k] = v; } catch (e) {} });
-    return out;
-  }
-
-  /* Earliest pickup date = today */
-  document.querySelectorAll('input[type=date]').forEach(function (i) {
-    var d = new Date(); i.min = d.toISOString().slice(0, 10);
-  });
-
-  /* Two-step quote form */
-  document.querySelectorAll('form.qform').forEach(function (form) {
-    var card = form.closest('.qcard');
-    var msg = form.querySelector('.qmsg');
-    function show(type, html) { msg.className = 'qmsg ' + type; msg.innerHTML = html; }
-    function step1Valid() {
-      var ok = true;
-      form.querySelectorAll('.step1 [required]').forEach(function (el) { if (!el.checkValidity()) { ok = false; } });
-      if (!ok) { var first = form.querySelector('.step1 :invalid'); if (first) first.reportValidity(); }
-      return ok;
+    var a = e.target.closest('a[href="#quote"]');
+    if (!a || document.getElementById('patmos-quote')) return;
+    var target = document.getElementById('quote');
+    e.preventDefault();
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var inp = target.querySelector('input[name=from]'); if (inp) setTimeout(function () { inp.focus({ preventScroll: true }); }, 450);
+    } else {
+      var home = document.querySelector('[data-home]');
+      location.href = (home ? home.getAttribute('data-home') : './') + 'car-shipping-quote/';
     }
-    var next = form.querySelector('.qnext');
-    if (next) next.addEventListener('click', function () {
-      if (!step1Valid()) return;
-      card.classList.add('s2');
-      var f = form.querySelector('.step2 input'); if (f) f.focus();
-    });
-    var back = form.querySelector('.qback');
-    if (back) back.addEventListener('click', function () { card.classList.remove('s2'); });
+  });
 
+  /* ---------------- Quote forms: vehicle picker + hand-off to the homepage quote flow ---------------- */
+  $$('.vsel').forEach(function (box) {
+    var btn = $('.vbtn', box), panel = $('.vpanel', box), hidden = $('input[name=veh]', box);
+    btn.addEventListener('click', function () {
+      var open = panel.hidden; panel.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $$('.vopt', panel).forEach(function (o) {
+      o.addEventListener('click', function () {
+        $$('.vopt', panel).forEach(function (x) { x.classList.remove('on'); }); o.classList.add('on');
+        hidden.value = o.dataset.veh;
+        $('b', btn).textContent = o.dataset.veh;
+        $('img', btn).src = $('img', o).src;
+        panel.hidden = true; btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+  });
+  $$('input[type=date]').forEach(function (i) { i.min = new Date().toISOString().slice(0, 10); });
+
+  $$('form.qform').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (card && !card.classList.contains('s2') && next) { next.click(); return; }
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = v; });
-      data.page = location.pathname;
-      data.submitted_at = new Date().toISOString();
-      Object.assign(data, attribution());
-      var btn = form.querySelector('button[type=submit]');
-      if (!LEAD_ENDPOINT) {
-        show('err', 'Online requests are being connected right now. Please call <a href="' + TEL + '"><b>' + PHONE + '</b></a> and a shipping specialist will price your route on the phone.');
-        if (window.console) console.warn('PATMOS_LEAD_ENDPOINT is not set — lead was not sent.');
-        return;
-      }
-      btn.disabled = true; btn.textContent = 'Sending…';
-      fetch(LEAD_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) throw new Error('bad status');
-        show('ok', 'Thank you! Your request is in. A Patmos specialist will contact you shortly with your price. Need it faster? Call <a href="' + TEL + '"><b>' + PHONE + '</b></a>.');
-        form.querySelectorAll('.step1,.step2,.qback').forEach(function (el) { el.style.display = 'none'; });
-        if (window.dataLayer) window.dataLayer.push({ event: 'quote_submitted', quote_page: location.pathname });
-      }).catch(function () {
-        show('err', 'Something went wrong sending your request. Please call <a href="' + TEL + '"><b>' + PHONE + '</b></a>.');
-      }).finally(function () { btn.disabled = false; btn.textContent = 'Get my price'; });
+      var f = form.elements.from, t = form.elements.to;
+      if (!f.value.trim()) { f.focus(); return; }
+      if (!t.value.trim()) { t.focus(); return; }
+      var q = new URLSearchParams();
+      q.set('from', f.value.trim()); q.set('to', t.value.trim());
+      ['veh', 'date', 'trip', 'carrier'].forEach(function (k) { var el = form.elements[k]; if (el && el.value) q.set(k, el.value); });
+      q.set('src', location.pathname);
+      if (window.dataLayer) window.dataLayer.push({ event: 'quote_start', quote_page: location.pathname });
+      location.href = (form.getAttribute('data-home') || './') + '?' + q.toString() + '#quote';
     });
   });
+
+  /* ---------------- Ticket tabs ---------------- */
+  $$('.tks').forEach(function (sec) {
+    $$('.tt', sec).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.tt', sec).forEach(function (x) { x.classList.toggle('on', x === b); });
+        $$('.tk-grid', sec).forEach(function (g) { g.classList.toggle('on', g.dataset.tp === b.dataset.t); });
+      });
+    });
+  });
+
+  /* ---------------- Transport options tabs ---------------- */
+  $$('[data-opts]').forEach(function (w) {
+    $$('.oc', w).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.oc', w).forEach(function (x) { x.classList.toggle('on', x === b); });
+        $$('.opp', w).forEach(function (p) { p.classList.toggle('on', p.dataset.p === b.dataset.o); });
+      });
+    });
+  });
+
+  /* ---------------- Vehicle explorer ---------------- */
+  var fmt = function (n) { return n ? '$' + Number(n).toLocaleString('en-US') : 'Custom'; };
+  $$('[data-vex]').forEach(function (w) {
+    var card = $('.vsel-card', w);
+    $$('.vt', w).forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('.vt', w).forEach(function (x) { x.classList.toggle('on', x === b); });
+        var im = $('.vimg img', card); im.src = im.src.replace(/studio-[a-z]+\.webp/, 'studio-' + b.dataset.k + '.webp'); im.alt = b.dataset.n;
+        $('.vg-name', card).textContent = b.dataset.g;
+        $('.v-name', card).textContent = b.dataset.n;
+        $('.v-n2', card).textContent = b.dataset.n;
+        $('.v-o', card).textContent = fmt(b.dataset.o);
+        $('.v-e', card).textContent = b.dataset.k === 'moto' || b.dataset.k === 'boat' ? (b.dataset.e && b.dataset.e !== '0' ? fmt(b.dataset.e) : 'Call us') : fmt(b.dataset.e);
+        var qf = document.querySelector('#quote .vopt[data-key="' + b.dataset.k + '"]'); if (qf) qf.click();
+        if (window.innerWidth < 900) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  });
+
+  /* ---------------- FAQ: categories + search ---------------- */
+  $$('.faqd').forEach(function (sec) {
+    var cat = 'All', q = '';
+    var none = $('.fnone', sec);
+    function apply() {
+      var shown = 0;
+      $$('.faqd-r details', sec).forEach(function (d) {
+        var ok = (cat === 'All' || d.dataset.c === cat) && (!q || d.textContent.toLowerCase().indexOf(q) >= 0);
+        d.hidden = !ok; if (ok) shown++;
+      });
+      if (none) none.hidden = shown > 0;
+    }
+    $$('.fc', sec).forEach(function (b) { b.addEventListener('click', function () { cat = b.dataset.c; $$('.fc', sec).forEach(function (x) { x.classList.toggle('on', x === b); }); apply(); }); });
+    var s = $('.fs input', sec); if (s) s.addEventListener('input', function () { q = s.value.trim().toLowerCase(); apply(); });
+  });
+
+  /* ---------------- Sticky route ticket ---------------- */
+  var stk = $('.stk');
+  if (stk) {
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem('pt_stk_' + location.pathname) === '1'; } catch (e) {}
+    if (!dismissed) {
+      stk.hidden = false;
+      var onScroll = function () {
+        var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+        stk.classList.toggle('show', y > 700 && y < h - 600);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+      $('.stk-x', stk).addEventListener('click', function () {
+        stk.classList.remove('show'); setTimeout(function () { stk.hidden = true; }, 400);
+        try { sessionStorage.setItem('pt_stk_' + location.pathname, '1'); } catch (e) {}
+      });
+    }
+  }
 })();

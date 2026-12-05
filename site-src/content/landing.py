@@ -1,5 +1,6 @@
 from core import *
 from content.data import *
+from blocks import *
 
 def build():
     hdr = f'''<header class="hdr lp-hdr"><div class="wrap hdr-in"><a class="logo" href="@/" aria-label="{BRAND} home"><img src="@/assets/patmos-logo.webp" alt="Patmos" width="750" height="217"></a>
@@ -9,16 +10,13 @@ def build():
 <a class="ftel" href="tel:{TEL}">{PHONE}</a></div>
 <div class="ftr-b"><span>© {TODAY[:4]} {BRAND}. Prices shown are estimates; your quote confirms the final price.</span><span><a href="@/about/">About</a> · <a href="@/how-it-works/">How it works</a> · <a href="@/contact/">Contact</a></span></div></div></footer>
 <div class="mbar"><a class="btn btn-n" href="tel:{TEL}">Call now</a><a class="btn btn-o" href="#form">Get my price</a></div>'''
-    body = f'''<section class="lp-hero on-dark"><div class="wrap"><div class="grid"><div>
-<span class="kicker">Free car shipping quote</span>
-<h1 style="margin-top:16px">Ship your car door to door. <span class="hl">Get your price in 60 seconds.</span></h1>
-<p class="lead">Licensed, insured carriers. $0 to book — you pay nothing until a carrier is assigned. One real person handles your shipment from quote to keys.</p>
-<ul class="tlist"><li>All-in price — no surprise fees after you book</li><li>Door-to-door pickup and delivery across the U.S.</li><li>Carriers with active USDOT/MC authority and cargo insurance we check</li><li>Signed photo inspection at pickup and delivery</li><li>Real people, 7 days a week: <a href="tel:{TEL}" style="color:#fff">{PHONE}</a></li></ul></div>
-<div id="form">{qform("Get your free quote", "Takes about a minute · No credit card", heading_tag="h2", btn="Get my price")}</div></div></div></section>
-<section class="sec" style="padding:40px 0"><div class="wrap"><div class="trustbar">
+    h = hero([], 'Free quote', 'Coast to coast, door to door', 'Ship your car door to door. <span class="hl">Get your price in 60 seconds.</span>',
+             'Licensed, insured carriers. $0 to book — you pay nothing until a carrier is assigned. One real person handles your shipment from quote to keys.',
+             'hero.webp', 'Patmos car carrier truck on a highway', bg_is_asset=True)
+    body = h + f'''<section class="sec" style="padding:40px 0"><div class="wrap"><div class="trustbar">
 <div><b>$0</b><span>to book</span></div><div><b>Door to door</b><span>all 50 states*</span></div><div><b>Insured</b><span>vetted carriers</span></div><div><b>7 days</b><span>a week support</span></div></div>
 <p class="fine" style="text-align:center;margin-top:10px">*Continental U.S. door to door; call for Alaska and Hawaii.</p></div></section>
-<section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>How it works</h2><p>Three steps. No deposit, no guesswork.</p></div><ol class="steps">
+''' + process() + f'''<section class="sec sec-s" style="display:none"><div class="wrap"><ol class="steps">
 <li><h3>Get your price</h3><p>Tell us where, when and what you are shipping. Your all-in price comes back fast — book online or by phone with $0 down.</p></li>
 <li><h3>We pick up your car</h3><p>The driver calls ahead, you inspect the car together and sign the bill of lading, and it is loaded onto a licensed, insured carrier.</p></li>
 <li><h3>Delivered to your door</h3><p>Get updates on the way. At delivery, check the car against the pickup photos, sign off and drive away.</p></li></ol></div></section>
@@ -35,7 +33,7 @@ def build():
            ('Is my car insured during shipping?', '<p>Yes. Carriers we assign have cargo insurance we have checked, covering damage caused in transit.</p>'),
            ('How long does car shipping take?', '<p>About 1–3 days for short routes and 6–9 days coast to coast, after a pickup window of about 1–5 business days.</p>'),
            ('Do I need to be there for pickup and delivery?', '<p>Someone you trust who is 18 or older can hand over or receive the car and sign the inspection report.</p>')]
-    body += faq_block(faq, title='Common questions') + f'''<section class="sec"><div class="wrap"><div class="cta"><div style="position:relative;z-index:1"><h2 style="margin-bottom:10px">Get your price now</h2><p>All-in price, $0 to book. Or call and get a price on the phone.</p></div>
+    body += compare() + tickets_section([('Florida → California', [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in FL for b in CA][:6])]), ('California → Florida', [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in CA for b in FL][:6])])], title='Popular routes', kicker='Route tickets') + faq_dark(faq) + closing('Get your price now.') + f'''<section style="display:none"><div class="wrap"><div class="cta"><div style="position:relative;z-index:1"><h2 style="margin-bottom:10px">Get your price now</h2><p>All-in price, $0 to book. Or call and get a price on the phone.</p></div>
 <div class="acts"><a class="btn btn-o btn-lg" href="#form">Get my free quote</a><a class="btn btn-w btn-lg" href="tel:{TEL}">{PHONE}</a></div></div></div></section>'''
     page(slug='car-shipping-quote', title='Free Car Shipping Quote: Price in 60 Seconds | Patmos',
          desc='Get a free car shipping quote from Patmos. All-in price, $0 to book, licensed and insured carriers, door-to-door pickup and delivery across the U.S.',

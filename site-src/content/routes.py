@@ -1,17 +1,6 @@
 from core import *
+from blocks import *
 from content.data import *
-
-def month_chart(base, mult, label):
-    vals = [int(round(base * m / 5) * 5) for m in mult]
-    hi = max(vals)
-    bars = ''
-    for mo, v, m in zip(MONTHS, vals, mult):
-        color = '#FB8120' if m >= 1.1 else '#1D66AE' if m >= .95 else '#8DB8E2'
-        h = int(40 + 140 * (v - min(vals)) / max(1, hi - min(vals)))
-        bars += f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0"><span style="font-size:11px;font-weight:700;color:#3F526C">${v/1000:.1f}k</span><div style="width:100%;max-width:38px;height:{h}px;background:{color};border-radius:8px 8px 4px 4px"></div><span style="font-size:12px;font-weight:700">{mo}</span></div>'
-    cheap = [MONTHS[i] for i, m in enumerate(mult) if m == min(mult)]
-    return f'''<div class="card" style="padding:26px"><h3 style="margin-bottom:4px">{label}</h3><p class="fine" style="margin-bottom:18px">Estimated open-carrier price for a midsize car by pickup month. Orange = peak season, light blue = quietest months.</p>
-<div style="display:flex;align-items:flex-end;gap:6px;height:230px" role="img" aria-label="Monthly price estimates; cheapest in {", ".join(cheap)}">{bars}</div></div>'''
 
 def city_table(origins, dests):
     rows = []
@@ -26,19 +15,54 @@ def city_table(origins, dests):
     return table(['Route', 'Distance', 'Transit', 'Open from', 'Enclosed from'], rows,
                  'Estimated starting prices for a running midsize car, based on our online pricing model. Season and exact ZIP codes change the final price.')
 
+
+def route_tickets():
+    fl = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in FL for b in CA][:9])]
+    ca = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in CA for b in FL][:9])]
+    return fl, ca
+
+def route_page(direction):
+    fl_first = direction == 'FL'
+    O, D = (FL, CA) if fl_first else (CA, FL)
+    a0, b0 = ('miami', 'los-angeles') if fl_first else ('los-angeles', 'miami')
+    A, B = CITIES[a0], CITIES[b0]
+    m0 = miles(a0, b0)
+    slug = 'florida-to-california-car-shipping' if fl_first else 'california-to-florida-car-shipping'
+    other_slug = 'california-to-florida-car-shipping' if fl_first else 'florida-to-california-car-shipping'
+    name = 'Florida to California' if fl_first else 'California to Florida'
+    other_name = 'California to Florida' if fl_first else 'Florida to California'
+    big = ticket(A['st'], B['st'], A['name'], B['name'], m0, days(m0), price(m0), f'@/{pair_slug(a0, b0)}/', cls='big hh-ticket')
+    if fl_first:
+        h = hero([('', 'Home'), ('routes/', 'Routes'), (None, name)], 'FL → CA', 'Our core lane · door to door',
+                 'Florida to California <span class="hl">car shipping</span>',
+                 'Ship your car 2,300–3,000 miles from the Sunshine State to the Golden State without putting a single mile on it. Door-to-door pickup anywhere in Florida, delivery anywhere in California.',
+                 'florida-to-california-interstate', 'Interstate highway crossing the Arizona desert on the Florida to California route', extra=big)
+    else:
+        h = hero([('', 'Home'), ('routes/', 'Routes'), (None, name)], 'CA → FL', 'West coast → Sunshine State',
+                 'California to Florida car shipping, <span class="hl">door to door</span>',
+                 'Relocating to Florida, heading south for the winter or sending a car to family? We pick up anywhere from San Diego to Sacramento and deliver anywhere from Jacksonville to Miami — usually within 6–9 days.',
+                 'california-to-florida-coastal-highway', 'Florida coastal highway lined with palm trees at golden hour', extra=big)
+    fl_t, ca_t = route_tickets()
+    groups = [('Florida → California', fl_t), ('California → Florida', ca_t)]
+    if not fl_first: groups.reverse()
+    tks = tickets_section(groups, title=f'Popular {name} routes', sub='Tap a route to see its price, transit time and local pickup tips.', kicker='Route tickets')
+    routes = [(route_path(a, b), (a, b) == (a0, b0)) for a, b in PAIRS if CITIES[a]['st'] == direction]
+    svg = us_map(routes, hi_states={'FL', 'CA'}, aria=f'{name} car shipping routes across the southern U.S.')
+    side = f'''<div class="mstats"><div><b>~{m0:,} mi</b><span>{A["name"]} → {B["name"]}</span></div><div><b>{days(m0)}</b><span>typical transit</span></div><div><b>{money(price(m0))}</b><span>from, open</span></div></div>
+{tracking_card(A["name"] + ", " + A["st"], B["name"] + ", " + B["st"], waypoints(route_path(a0, b0)), m0, days(m0))}'''
+    mp = map_section(f'The {name} route, mile by mile', 'Almost every carrier on this lane runs Interstate 10 — the southern coast-to-coast highway that stays open all winter.', svg, side)
+    prose = PROSE[direction]
+    aside = aside_cta(f'{name} quote') + links_box(f'{name} lanes', [(pair_slug(a, b) + '/', f'{CITIES[a]["name"]} to {CITIES[b]["name"]}') for a, b in PAIRS if CITIES[a]['st'] == direction]) + links_box('Going the other way?', [(other_slug + '/', other_name + ' car shipping')])
+    cities_items = [(c + '-car-shipping/', CITIES[c]['name'] + ' car shipping', ', '.join(CITIES[c]['areas'][1:4]), CITIES[c]['img'], CITIES[c]['alt'], ('Pickup · ' if CITIES[c]['st'] == direction else 'Delivery · ') + CITIES[c]['state']) for c in O + D]
+    gsec = f'<section class="sec sec-s"><div class="wrap">{section_head("Car shipping guides", "Read before you book")}{guide_cards(["how-to-ship-a-car-to-another-state", "how-long-does-car-shipping-take", "snowbird-car-shipping-florida"])}</div></section>'
+    body = (h + brands() + tks + mp + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m0)) + prose_layout(prose, aside)
+            + vehicles(m0, f'from {A["name"]} to {B["name"]}') + options(m0, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st']) + compare()
+            + city_cards(cities_items, f'Pickup and delivery cities', f'Local tips for every city on the {name} lane.') + gsec)
+    return slug, name, body, sticky_ticket(ticket(A['st'], B['st'], A['name'], B['name'], m0, days(m0), price(m0), '#quote'))
+
+PROSE = {}
 def build():
-    # ============ FLORIDA -> CALIFORNIA ============
-    base = price(2730)
-    hero = f'''<section class="hero h-route on-dark"><div class="wrap">{crumbs_html([("", "Home"), ("routes/", "Routes"), (None, "Florida to California")])}
-<div class="grid"><div><span class="kicker">🌴 → 🌉 Our core lane</span>
-<h1 style="margin-top:16px">Florida to California car shipping</h1>
-<p class="lead">Ship your car 2,300–3,000 miles from the Sunshine State to the Golden State without putting a single mile on it. Door-to-door pickup anywhere in Florida, delivery anywhere in California.</p>
-<div class="routebar"><div class="pt">FL<small>Miami · Tampa · Orlando · Jacksonville</small></div><div class="line"></div><div class="pt" style="text-align:right">CA<small>LA · San Diego · SF · Sacramento</small></div></div>
-<div class="statrow"><div><b>{money(price(2350))}+</b><span>open, midsize</span></div><div><b>6–9 days</b><span>typical transit</span></div><div><b>$0</b><span>to book</span></div></div>
-<div class="hero-actions"><a class="btn btn-o btn-lg" href="#quote">Get my FL → CA price</a><a class="btn btn-g btn-lg" href="tel:{TEL}">{PHONE}</a></div></div>
-<div class="pic">{img("florida-to-california-interstate", "Interstate highway crossing the Arizona desert, part of the Florida to California route", eager=True, sizes="(max-width:900px) 100vw, 600px")}</div></div></div></section>'''
-    body = f'''<section class="sec"><div class="wrap layout"><div class="prose">
-<h2 id="how">How Florida to California auto transport works</h2>
+    PROSE['FL'] = f'''<h2 id="how">How Florida to California auto transport works</h2>
 <p>Florida to California is one of the longest single-carrier car shipping routes in the country — and one of the most popular. People ship cars west for new jobs in Los Angeles and the Bay Area, military transfers to San Diego, college in California, and online purchases from Florida dealers. Our dedicated FL → CA lane means we work with carriers who run this corridor week in, week out.</p>
 <h3>1. Request a shipping quote</h3>
 <p>Enter your Florida pickup ZIP, your California delivery ZIP, your vehicle and your first available date. You get an all-in estimate instantly, and you can book online or by phone with $0 down.</p>
@@ -60,7 +84,7 @@ def build():
 <p><a href="@/open-auto-transport/">Open transport</a> is the standard for this route and the best value. <a href="@/enclosed-auto-transport/">Enclosed transport</a> is worth it for exotic, classic or freshly painted cars, especially in summer when the desert stretch of I-10 regularly tops 105°F.</p>
 <h3>Seasonal shipping demand</h3>
 <p>On this lane, the price is driven by trucks leaving Florida. In spring (March–May), when snowbirds head north and trucks out of Florida fill fast, prices rise. Late summer and fall are usually the cheapest months to ship a car out of Florida.</p>
-{month_chart(base, OUT_FL, "When is it cheapest to ship from Florida to California?")}
+{season_card(price(2730), OUT_FL, "When is it cheapest to ship from Florida to California?", MONTHS, "Florida → California")}
 
 <h2 id="time">Estimated car shipping time</h2>
 <p>Plan on 6–9 days in transit for most FL → CA routes, plus a pickup window of about 1–5 business days. A carrier covers roughly 400–500 miles a day under federal hours-of-service limits. Hurricane-season storms in Florida (June–November) can occasionally delay pickups by a day or two. Need it faster? <a href="@/expedited-car-shipping/">Expedited shipping</a> prioritizes your pickup.</p>
@@ -85,32 +109,8 @@ def build():
 
 <h2 id="arrive">After your car arrives in California</h2>
 <p>New California residents are expected to register their vehicle with the California DMV within 20 days of establishing residency. Most out-of-state vehicles need a smog check and a DMV verification of the VIN before registration. Bring your Florida title (or lienholder information), proof of insurance and identification. Check the DMV website for current requirements before your appointment.</p>
-</div><aside class="aside" id="quote">{qform("Florida → California quote", "All-in estimate in 60 seconds", frm="", to="", heading_tag="p")}
-<div class="box"><h3>Florida → California lanes</h3><ul>{"".join(f'<li><a href="@/{pair_slug(a, b)}/">{CITIES[a]["name"]} to {CITIES[b]["name"]}</a></li>' for a, b in PAIRS if CITIES[a]["st"] == "FL")}</ul></div>
-<div class="box"><h3>Going the other way?</h3><ul><li><a href="@/california-to-florida-car-shipping/">California to Florida car shipping</a></li></ul></div></aside></div></section>'''
-    page(slug='florida-to-california-car-shipping', title='Florida to California Car Shipping | Patmos',
-         desc='Ship your car from Florida to California with Patmos. See route prices, transit times and pickup cities, then get a personalized door-to-door quote.',
-         h1='Florida to California car shipping', service='Florida to California car shipping',
-         area=[{'@type': 'State', 'name': 'Florida'}, {'@type': 'State', 'name': 'California'}],
-         body=hero + body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'Florida to California')], lcp='florida-to-california-interstate', priority='0.9',
-         faq=[('How much does it cost to ship a car from Florida to California?', f'<p>Most midsize cars cost about {money(price(2350))}–{money(price(3080))} on an open carrier depending on the cities and season. Enclosed transport costs roughly 40–60% more.</p>'),
-              ('How long does it take to ship a car from Florida to California?', '<p>Usually 6–9 days after pickup, plus a pickup window of about 1–5 business days.</p>'),
-              ('What is the cheapest month to ship a car from Florida to California?', '<p>Late summer and fall are usually cheapest. Spring (March–May) is peak season for trucks leaving Florida.</p>'),
-              ('Can I ship a non-running car from Florida to California?', '<p>Yes. Non-running vehicles need a carrier with a winch, which adds a fee. Tell us when you book.</p>'),
-              ('Do I need to register my car in California after shipping it?', '<p>Yes. New residents should register within 20 days, and most out-of-state vehicles need a smog check and VIN verification.</p>'),
-              ('Is my car insured from Florida to California?', '<p>Yes — carriers we assign have cargo insurance we have checked. See <a href="@/guides/car-shipping-insurance/">how car shipping insurance works</a>.</p>')])
-
-    # ============ CALIFORNIA -> FLORIDA ============
-    hero = f'''<section class="hero h-photo on-dark">{img("california-to-florida-coastal-highway", "Florida coastal highway lined with palm trees at golden hour", cls="bg", eager=True, sizes="100vw")}
-<div class="wrap">{crumbs_html([("", "Home"), ("routes/", "Routes"), (None, "California to Florida")])}<div class="grid"><div>
-<span class="kicker">West coast → Sunshine State</span>
-<h1 style="margin-top:16px">California to Florida car shipping, <span class="hl">door to door</span></h1>
-<p class="lead">Relocating to Florida, heading south for the winter or sending a car to family? We pick up anywhere from San Diego to Sacramento and deliver anywhere from Jacksonville to Miami — usually within 6–9 days.</p>
-<div class="hero-actions"><a class="btn btn-o btn-lg" href="#quote">Get my CA → FL price</a><a class="btn btn-g btn-lg" href="tel:{TEL}">{PHONE}</a></div></div>
-<div class="card" style="background:rgba(10,35,66,.85);border-color:rgba(255,255,255,.2);color:#fff"><p style="margin:0 0 6px;font-weight:800">Los Angeles → Miami</p><div style="font-size:40px;font-weight:800;line-height:1">{money(price(2730))}</div><p class="fine" style="color:#B7CBE2;margin:8px 0 14px">Estimated open-carrier price, midsize car</p>
-<div class="statrow" style="grid-template-columns:1fr 1fr"><div><b>~2,730 mi</b><span>distance</span></div><div><b>6–9 days</b><span>transit</span></div></div></div></div></div></section>'''
-    body = f'''<section class="sec"><div class="wrap layout"><div class="prose">
-<h2 id="how">How California to Florida auto transport works</h2>
+'''
+    PROSE['CA'] = f'''<h2 id="how">How California to Florida auto transport works</h2>
 <p>California to Florida is the mirror image of our core lane, with its own rhythm. Florida has been one of the fastest-growing states for new residents, and California is one of its biggest sources of newcomers — retirees, remote workers and families looking for lower costs. On top of that, every fall brings a wave of seasonal residents shipping cars south for the winter.</p>
 <h3>Get your quote</h3>
 <p>Tell us your California pickup ZIP, Florida delivery ZIP, vehicle and first available date. Your all-in price appears in about a minute, with $0 due to book.</p>
@@ -124,7 +124,7 @@ def build():
 {city_table(CA, FL)}
 <h3>The snowbird effect</h3>
 <p>The biggest price swing on this lane is seasonal. From October through December, trucks heading into Florida fill quickly as seasonal residents arrive, and prices rise by roughly 20–30% versus the quiet months. February through May is typically the cheapest time to ship a car <em>into</em> Florida.</p>
-{month_chart(price(2730), INTO_FL, "When is it cheapest to ship from California to Florida?")}
+{season_card(price(2730), INTO_FL, "When is it cheapest to ship from California to Florida?", MONTHS, "California → Florida")}
 <h3>Open or enclosed?</h3>
 <p>Most customers choose <a href="@/open-auto-transport/">open transport</a>. California has a large population of electric, luxury and collector cars, and owners of those vehicles often choose <a href="@/enclosed-auto-transport/">enclosed shipping</a>. For EVs, see the battery tips in our <a href="@/guides/how-to-prepare-your-car-for-shipping/">preparation checklist</a>.</p>
 
@@ -141,14 +141,25 @@ def build():
 
 <h2 id="arrive">Registering your car in Florida</h2>
 <p>Florida expects new residents to title and register their vehicles soon after moving — typically within 10 days of establishing residency, such as starting a job or enrolling children in school. Vehicles previously titled in another state need a VIN verification, and you will need Florida insurance before registering. Check the Florida Department of Highway Safety and Motor Vehicles (FLHSMV) website for the current requirements.</p>
-</div><aside class="aside" id="quote">{qform("California → Florida quote", "All-in estimate in 60 seconds", heading_tag="p")}
-<div class="box"><h3>California → Florida lanes</h3><ul>{"".join(f'<li><a href="@/{pair_slug(a, b)}/">{CITIES[a]["name"]} to {CITIES[b]["name"]}</a></li>' for a, b in PAIRS if CITIES[a]["st"] == "CA")}</ul></div>
-<div class="box"><h3>Going the other way?</h3><ul><li><a href="@/florida-to-california-car-shipping/">Florida to California car shipping</a></li></ul></div></aside></div></section>'''
-    page(slug='california-to-florida-car-shipping', title='California to Florida Car Shipping | Patmos',
+'''
+    slug, name, body, stk = route_page('FL')
+    page(slug=slug, title='Florida to California Car Shipping | Patmos',
+         desc='Ship your car from Florida to California with Patmos. See route prices, transit times and pickup cities, then get a personalized door-to-door quote.',
+         h1='Florida to California car shipping', service='Florida to California car shipping',
+         area=[{'@type': 'State', 'name': 'Florida'}, {'@type': 'State', 'name': 'California'}], sticky=stk,
+         body=body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'Florida to California')], lcp='florida-to-california-interstate', priority='0.9',
+         faq=[('How much does it cost to ship a car from Florida to California?', f'<p>Most midsize cars cost about {money(price(2350))}–{money(price(3080))} on an open carrier depending on the cities and season. Enclosed transport costs roughly 40–60% more.</p>'),
+              ('How long does it take to ship a car from Florida to California?', '<p>Usually 6–9 days after pickup, plus a pickup window of about 1–5 business days.</p>'),
+              ('What is the cheapest month to ship a car from Florida to California?', '<p>Late summer and fall are usually cheapest. Spring (March–May) is peak season for trucks leaving Florida.</p>'),
+              ('Can I ship a non-running car from Florida to California?', '<p>Yes. Non-running vehicles need a carrier with a winch, which adds a fee. Tell us when you book.</p>'),
+              ('Do I need to register my car in California after shipping it?', '<p>Yes. New residents should register within 20 days, and most out-of-state vehicles need a smog check and VIN verification.</p>'),
+              ('Is my car insured from Florida to California?', '<p>Yes — carriers we assign have cargo insurance we have checked. See <a href="@/guides/car-shipping-insurance/">how car shipping insurance works</a>.</p>')])
+    slug, name, body, stk = route_page('CA')
+    page(slug=slug, title='California to Florida Car Shipping | Patmos',
          desc='Ship a car from California to Florida door to door. Compare route prices, snowbird-season timing and transit times, and get your personalized quote.',
          h1='California to Florida car shipping, door to door', service='California to Florida car shipping',
-         area=[{'@type': 'State', 'name': 'California'}, {'@type': 'State', 'name': 'Florida'}],
-         body=hero + body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'California to Florida')], lcp='california-to-florida-coastal-highway', og='california-to-florida-coastal-highway', priority='0.9',
+         area=[{'@type': 'State', 'name': 'California'}, {'@type': 'State', 'name': 'Florida'}], sticky=stk,
+         body=body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'California to Florida')], lcp='california-to-florida-coastal-highway', og='california-to-florida-coastal-highway', priority='0.9',
          faq=[('How much does it cost to ship a car from California to Florida?', f'<p>Usually about {money(price(2330))}–{money(price(3080))} for a midsize car on an open carrier. Prices into Florida rise October–December.</p>'),
               ('How long does it take to ship a car from California to Florida?', '<p>About 6–9 days in transit after pickup; Bay Area and Sacramento pickups can take a day longer.</p>'),
               ('When is the cheapest time to ship a car to Florida?', '<p>February through May is usually cheapest. October through December is peak snowbird season.</p>'),
@@ -156,28 +167,25 @@ def build():
               ('Do I need to register my car in Florida after moving?', '<p>Yes. New residents should register promptly — typically within 10 days — and out-of-state vehicles need a VIN verification.</p>')])
 
     # ============ ROUTES HUB ============
-    def pair_cards(st):
-        out = ''
-        for a, b in PAIRS:
-            if CITIES[a]['st'] != st: continue
-            m = miles(a, b)
-            out += f'<a class="card" href="@/{pair_slug(a, b)}/"><span class="fine" style="margin:0">{CITIES[a]["st"]} → {CITIES[b]["st"]} · ~{m:,} mi · {days(m)}</span><h3 style="margin:6px 0 10px">{CITIES[a]["name"]} to {CITIES[b]["name"]}</h3><div style="font-size:26px;font-weight:800;color:var(--blue)">from {money(price(m))}</div><span class="more">See route →</span></a>'
-        return f'<div class="cols" style="--c:4">{out}</div>'
-    body = f'''<section class="hero h-light hero-light"><div class="wrap">{crumbs_html([("", "Home"), (None, "Routes")])}
-<div class="grid"><div><span class="kicker">Car shipping routes</span><h1 style="margin-top:16px">Car shipping routes: <span class="hlb">Florida ⇄ California</span> and beyond</h1>
-<p class="lead">We started with the lane we know best — the 2,300–3,000-mile run between Florida and California — and publish a page only for routes we actively serve. Pick your route to see prices, transit times and local pickup tips.</p>
-<div class="hero-actions"><a class="btn btn-o btn-lg" href="@/florida-to-california-car-shipping/">Florida → California</a><a class="btn btn-n btn-lg" href="@/california-to-florida-car-shipping/">California → Florida</a></div></div>
-<div class="ph">{img("florida-to-california-interstate", "Interstate highway through the desert southwest", eager=True, sizes="(max-width:900px) 100vw, 560px")}</div></div></div></section>
-<section class="sec"><div class="wrap"><div class="sec-head"><h2>Florida to California routes</h2><p>Westbound lanes from Florida’s four biggest metros.</p></div>{pair_cards("FL")}</div></section>
-<section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>California to Florida routes</h2><p>Eastbound lanes — expect higher prices October to December.</p></div>{pair_cards("CA")}</div></section>
-<section class="sec"><div class="wrap"><div class="sec-head"><h2>All Florida ⇄ California city pairs</h2><p>Estimated starting prices for every combination of our main cities.</p></div>{city_table(FL, CA)}</div></section>
-<section class="sec sec-s"><div class="wrap split"><div class="prose"><h2>Shipping somewhere else?</h2>
-<p>Our published route pages focus on Florida and California, but we arrange <a href="@/cross-country-car-shipping/">cross-country</a> and state-to-state shipping across the continental U.S. Call us or use the <a href="@/car-shipping-quote/">quote form</a> with any two ZIP codes and we will price it.</p>
-<p>Browse by state: <a href="@/florida-car-shipping/">Florida car shipping</a> · <a href="@/california-car-shipping/">California car shipping</a></p></div>
-<div>{qform("Price any route", "Any two ZIP codes in the U.S.")}</div></div></section>'''
+    fl_t, ca_t = route_tickets()
+    all_routes = [(route_path(a, b), i == 0) for i, (a, b) in enumerate(PAIRS)]
+    h = hero([('', 'Home'), (None, 'Routes')], 'Routes', 'Florida ⇄ California and beyond', 'Car shipping routes: <span class="hl">Florida ⇄ California</span>',
+             'We started with the lane we know best — the 2,300–3,000-mile run between Florida and California — and publish a page only for routes we actively serve. Pick your route for prices, transit times and local tips.',
+             'how-long-does-car-shipping-take', 'Loaded car carrier on a desert interstate at sunset')
+    side = f'''<div class="mstats"><div><b>8</b><span>city-to-city lanes</span></div><div><b>2</b><span>states, coast to coast</span></div><div><b>{money(price(2350))}+</b><span>from, open</span></div></div>
+<p style="color:#C9D8EA">Every lane runs the I-10 corridor. San Diego routes use I-8 in Arizona; Sacramento and the Bay Area connect through I-5 and the Central Valley.</p>
+<div class="hh-chips"><a href="@/florida-to-california-car-shipping/">Florida → California</a><a href="@/california-to-florida-car-shipping/">California → Florida</a><a href="@/florida-car-shipping/">Florida cities</a><a href="@/california-car-shipping/">California cities</a></div>'''
+    body = (h + tickets_section([('Florida → California', fl_t), ('California → Florida', ca_t)], title='Pick your route', sub='Every Florida ⇄ California combination with estimated prices.', kicker='Route tickets')
+            + map_section('Eight lanes, one interstate', 'Our published routes connect Florida’s four biggest metros with California’s four biggest metros.', us_map(all_routes, hi_states={'FL', 'CA'}, aria='All Patmos Florida and California routes'), side)
+            + f'<section class="sec"><div class="wrap">{section_head("Price table", "All Florida ⇄ California city pairs", "Estimated starting prices for a running midsize car.")}{city_table(FL, CA)}{city_table(CA, FL)}</div></section>'
+            + city_cards([(c + '-car-shipping/', CITIES[c]['name'], ', '.join(CITIES[c]['areas'][1:4]), CITIES[c]['img'], CITIES[c]['alt'], CITIES[c]['state']) for c in FL + CA], 'Browse by city')
+            + process() + compare())
     page(slug='routes', title='Car Shipping Routes: Florida ⇄ California Lanes | Patmos',
          desc='Browse Patmos car shipping routes between Florida and California: Miami, Tampa, Orlando, Jacksonville, Los Angeles, San Diego, San Francisco and Sacramento.',
-         h1='Car shipping routes', body=body, crumbs=[('', 'Home'), (None, 'Routes')], priority='0.8')
+         h1='Car shipping routes', body=body, crumbs=[('', 'Home'), (None, 'Routes')], priority='0.8', lcp='how-long-does-car-shipping-take',
+         faq=[('Which routes does Patmos serve?', '<p>We publish detailed pages for Florida ⇄ California lanes and arrange shipping across the continental U.S. — use the quote form with any two ZIP codes.</p>'),
+              ('How long does a Florida to California shipment take?', '<p>About 6–9 days after pickup on most city pairs.</p>'),
+              ('How much does the cheapest Florida–California route cost?', f'<p>Orlando ⇄ San Diego and Jacksonville ⇄ San Diego are the shortest pairings, from about {money(price(2330))} for a midsize car on an open carrier.</p>')])
 
     # ============ STATE HUBS ============
     for st, key, other, otherslug, img_name, alt in (
@@ -202,25 +210,31 @@ def build():
 <h3>Smog check and DMV rules</h3><p>Cars moving <em>into</em> California generally need a smog check and VIN verification before registration, and new residents are expected to register within 20 days. Cars moving <em>out</em> should be registered in the new state on that state’s timeline.</p>
 <h3>Electric vehicles</h3><p>California has the highest share of EVs in the country. Ship EVs at about 30–50% charge and turn off modes that wake the car, such as Sentry Mode. See our <a href="@/guides/how-to-prepare-your-car-for-shipping/">preparation checklist</a>.</p>
 <h3>FasTrak</h3><p>Remove your FasTrak transponder before pickup so you are not charged for bridges and express lanes the truck uses.</p>'''
-        city_cards = ''.join(f'<a class="gcard" href="@/{c}-car-shipping/">{img(CITIES[c]["img"], CITIES[c]["alt"], sizes="(max-width:600px) 100vw, 300px")}<div class="b"><h3>{CITIES[c]["name"]} car shipping</h3><p>{", ".join(CITIES[c]["areas"][1:5])} and more</p><span class="more">See {CITIES[c]["name"]} →</span></div></a>' for c in cities)
-        hero = f'''<section class="hero h-state on-dark"><div class="wrap">{crumbs_html([("", "Home"), ("routes/", "Routes"), (None, key + " car shipping")])}
-<div class="grid"><div><span class="kicker">{key} auto transport</span><h1 style="margin-top:16px">{key} car shipping: <span class="hl">to and from {key}</span></h1>
-<p class="lead">{"From Miami to Jacksonville, from the Gulf Coast to the Space Coast" if st == "FL" else "From San Diego to Sacramento, from LA to the Bay Area"} — door-to-door car transport with honest pricing and one coordinator from quote to keys.</p>
-<div class="citychips">{chips}</div>
-<div class="hero-actions"><a class="btn btn-o btn-lg" href="@/{main_route}/">{key} → {other} prices</a><a class="btn btn-g btn-lg" href="tel:{TEL}">{PHONE}</a></div></div>
-<div>{qform(f"Ship a car {'from' if st == 'FL' else 'from'} {key}", "Any city, any ZIP")}</div></div></div></section>'''
-        body = f'''<section class="sec"><div class="wrap layout"><div class="prose"><h2>Car shipping to and from {key}</h2>{intro}
-{specifics}
-<h2>{key} to {other}: our main lane</h2><p>Estimated starting prices from {key}’s main metros to {other}:</p>
-{city_table(cities, CA if st == "FL" else FL)}
-<p>See the full <a href="@/{main_route}/">{key} to {other} car shipping</a> guide for routes, timing and registration tips.</p></div>
-<aside class="aside"><div class="ph">{img(img_name, alt, sizes="340px")}</div><div class="box"><h3>Services in {key}</h3><ul><li><a href="@/open-auto-transport/">Open auto transport</a></li><li><a href="@/enclosed-auto-transport/">Enclosed auto transport</a></li><li><a href="@/door-to-door-car-shipping/">Door-to-door shipping</a></li><li><a href="@/expedited-car-shipping/">Expedited shipping</a></li></ul></div></aside></div></section>
-<section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>{key} cities we serve</h2></div><div class="cols" style="--c:4">{city_cards}</div></div></section>'''
+        hero_bg = 'snowbird-car-shipping-florida' if st == 'FL' else 'los-angeles-skyline'
+        chips = ''.join(f'<a href="@/{c}-car-shipping/">{CITIES[c]["name"]}</a>' for c in cities)
+        h = hero([('', 'Home'), ('routes/', 'Routes'), (None, key + ' car shipping')], key, 'Auto transport to & from ' + key,
+                 f'{key} car shipping, <span class="hl">city to city</span>',
+                 ('From Miami to Jacksonville, from the Gulf Coast to the Space Coast' if st == 'FL' else 'From San Diego to Sacramento, from LA to the Bay Area') + ' — door-to-door car transport with honest pricing and one coordinator from quote to keys.',
+                 hero_bg, alt, extra=f'<div class="hh-chips">{chips}</div>')
+        others = CA if st == 'FL' else FL
+        tk_out = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in cities for b in others])][:9]
+        tk_in = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in others for b in cities])][:9]
+        routes = [(route_path(a, b), i == 0) for i, (a, b) in enumerate([p for p in PAIRS if CITIES[p[0]]['st'] == st])]
+        svg = us_map(routes, hi_states={st}, dots=[(CITIES[c]['name'], CITIES[c]['st']) for c in cities], aria=f'{key} cities and routes')
+        side = f'''<div class="mstats"><div><b>{len(cities)}</b><span>main metros</span></div><div><b>{days(2700)}</b><span>to {other}</span></div><div><b>{money(price(2330))}+</b><span>from, open</span></div></div>
+<p style="color:#C9D8EA">{"Florida’s four biggest metros sit on I-95, I-75 and I-4 — all a short run from I-10, the main road west." if st == "FL" else "California’s carriers run I-5 north–south and I-10 or I-8 east — the reliable all-season roads to Florida."}</p>
+<div class="hh-chips">{chips}</div>'''
+        body = h + brands() + city_cards([(c + '-car-shipping/', CITIES[c]['name'] + ' car shipping', ', '.join(CITIES[c]['areas'][1:4]), CITIES[c]['img'], CITIES[c]['alt'], key) for c in cities], f'{key} cities we serve', 'Local pickup and delivery know-how for each metro.') \
+            + map_section(f'{key} on the map', f'Our {key} metros and the lanes that connect them to {other}.', svg, side) \
+            + tickets_section([(f'From {key}', tk_out), (f'To {key}', tk_in)], title=f'{key} route tickets', kicker='Popular routes') \
+            + prose_layout(f'<h2>Car shipping to and from {key}</h2>{intro}{specifics}<h2>{key} to {other}: our main lane</h2><p>Estimated starting prices from {key}’s main metros to {other}:</p>{city_table(cities, others)}<p>See the full <a href="@/{main_route}/">{key} to {other} car shipping</a> guide for routes, timing and registration tips.</p>',
+                           aside_cta(f'Ship a car in {key}') + links_box(f'Services in {key}', [('open-auto-transport/', 'Open auto transport'), ('enclosed-auto-transport/', 'Enclosed auto transport'), ('door-to-door-car-shipping/', 'Door-to-door shipping'), ('expedited-car-shipping/', 'Expedited shipping')])) \
+            + process() + options(2730 if st == 'FL' else 2730, 'Miami, FL' if st == 'FL' else 'Los Angeles, CA', 'Los Angeles, CA' if st == 'FL' else 'Miami, FL')
         slug = 'florida-car-shipping' if st == 'FL' else 'california-car-shipping'
         page(slug=slug, title=f'{key} Car Shipping & Auto Transport | Patmos',
              desc=(f'Car shipping to and from {key}: door-to-door auto transport in ' + ('Miami, Tampa, Orlando and Jacksonville' if st == 'FL' else 'Los Angeles, San Diego, San Francisco and Sacramento') + '. Prices, timing and tips.'),
              h1=f'{key} car shipping', service=f'{key} car shipping', area={'@type': 'State', 'name': key},
-             body=hero + body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, key + ' car shipping')], og=img_name, priority='0.8',
+             body=body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, key + ' car shipping')], og=img_name, lcp=hero_bg, priority='0.8',
              faq=[(f'How much does it cost to ship a car to {key}?', f'<p>It depends on distance. From {other}, most midsize cars cost about {money(price(2330))}–{money(price(3080))} on an open carrier. Shorter routes cost less; use the quote form for your exact price.</p>'),
                   (f'How long does car shipping to {key} take?', '<p>Coast-to-coast routes take about 6–9 days after pickup; shorter interstate routes take 1–5 days.</p>'),
                   (f'Do you pick up anywhere in {key}?', f'<p>Yes. We arrange door-to-door pickup and delivery across {key}. Remote addresses may need a nearby meeting point.</p>')])

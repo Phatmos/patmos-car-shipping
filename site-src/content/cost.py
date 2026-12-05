@@ -1,20 +1,15 @@
 from core import *
 from content.data import *
+from blocks import *
 
 def build():
     calc_rows = []
     for d in (300, 500, 750, 1000, 1500, 2000, 2500, 2730):
         calc_rows.append([f'{d:,} miles', f'<b>{money(price(d, "small"))}</b>', f'<b>{money(price(d))}</b>', f'<b>{money(price(d, "suv"))}</b>', f'<b>{money(price(d, "pickup"))}</b>', f'<b>{money(price(d, mode="enclosed"))}</b>', f'${price(d)/d:.2f}'])
-    hero = f'''<section class="hero h-light hero-light"><div class="wrap">{crumbs_html([("", "Home"), (None, "Car shipping cost")])}
-<div class="grid"><div><span class="kicker">2026 price guide</span>
-<h1 style="margin-top:16px">How much does it cost to <span class="u">ship a car?</span></h1>
-<p class="lead">Most people pay about <strong>$500–$1,000</strong> to ship a car a few hundred miles and <strong>{money(price(2350))}–{money(price(3080))}</strong> coast to coast on an open carrier. Here is exactly what moves the price — and how to get yours.</p>
-<div class="cols" style="--c:3;gap:12px;margin-top:24px;max-width:600px">
-<div class="pcard"><span class="fine" style="margin:0">~500 mi</span><div class="p" style="font-size:28px">{money(price(500))}</div></div>
-<div class="pcard"><span class="fine" style="margin:0">~1,000 mi</span><div class="p" style="font-size:28px">{money(price(1000))}</div></div>
-<div class="pcard" style="border:2px solid var(--orange)"><span class="fine" style="margin:0">FL → CA</span><div class="p" style="font-size:28px">{money(price(2730))}</div></div></div>
-<p class="fine">Midsize car, open carrier, estimated starting prices.</p></div>
-{qform("Car shipping cost calculator", "Enter your route for an all-in price", btn="Calculate my price")}</div></div></section>'''
+    pcards = f'''<div class="hh-chips" style="margin-top:22px"><span>~500 mi · from {money(price(500))}</span><span>~1,000 mi · from {money(price(1000))}</span><span>FL → CA · from {money(price(2730))}</span></div>'''
+    hero_html = hero([("", "Home"), (None, "Car shipping cost")], "2026 price guide", "Real numbers, no teaser prices", 'How much does it cost to <span class="hl">ship a car?</span>',
+        f"Most people pay about $500–$1,000 to ship a car a few hundred miles and {money(price(2350))}–{money(price(3080))} coast to coast on an open carrier. Here is exactly what moves the price — and how to get yours.",
+        "cheapest-way-to-ship-a-car", "Car keys, a U.S. road map and a calculator on a table", extra=pcards)
     body = f'''<section class="sec"><div class="wrap layout"><div class="prose">
 <h2 id="table">Car shipping cost by distance and vehicle</h2>
 <p>The table below uses the same pricing model as our online calculator. It shows estimated starting prices for running vehicles on open carriers, plus enclosed for a midsize car. The last column shows the cost per mile — notice how it falls as distance grows.</p>
@@ -49,11 +44,11 @@ def build():
 
 <h2 id="vs-drive">Is it cheaper to ship or drive?</h2>
 <p>For trips under 500 miles, driving yourself is often cheaper. For cross-country moves, add up 2,500+ miles of fuel, 4–5 nights in hotels, meals, time off work and the wear of a quarter-year’s mileage in one week — shipping usually comes out close, and it saves you the trip.</p>
-</div><aside class="aside"><div class="box toc"><h3>On this page</h3><ol><li><a href="#table">Cost by distance</a></li><li><a href="#factors">7 price factors</a></li><li><a href="#routes">FL ⇄ CA examples</a></li><li><a href="#included">What is included</a></li><li><a href="#hidden">Hidden fees</a></li><li><a href="#vs-drive">Ship vs. drive</a></li></ol></div>
+</div><aside class="aside">{aside_cta("Get your exact price")}<div class="box toc"><h3>On this page</h3><ol><li><a href="#table">Cost by distance</a></li><li><a href="#factors">7 price factors</a></li><li><a href="#routes">FL ⇄ CA examples</a></li><li><a href="#included">What is included</a></li><li><a href="#hidden">Hidden fees</a></li><li><a href="#vs-drive">Ship vs. drive</a></li></ol></div>
 <div class="box"><h3>Price a specific route</h3><ul><li><a href="@/florida-to-california-car-shipping/">Florida to California</a></li><li><a href="@/california-to-florida-car-shipping/">California to Florida</a></li><li><a href="@/cross-country-car-shipping/">Cross-country shipping</a></li></ul></div></aside></div></section>'''
     page(slug='car-shipping-cost', title='Car Shipping Cost 2026: How Much to Ship a Car? | Patmos',
          desc='How much does it cost to ship a car? See 2026 prices by distance and vehicle, cost per mile, the 7 factors that change your quote and route examples.',
-         h1='How much does it cost to ship a car?', body=hero + body, service='Car shipping', crumbs=[('', 'Home'), (None, 'Car shipping cost')], priority='0.9',
+         h1='How much does it cost to ship a car?', body=hero_html + brands() + body.replace('</aside></div></section>', '</aside></div></section>', 1) + vehicles(2730, 'from Florida to California') + options(2730, 'Miami, FL', 'Los Angeles, CA') + f'<section class="sec"><div class="wrap">{season_card(price(2730), OUT_FL, "Seasonal prices: Florida → California", MONTHS, "midsize car, open carrier")}</div></section>' + tickets_section([('Florida → California', [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in FL for b in CA][:6])]), ('California → Florida', [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in CA for b in FL][:6])])], title='Price examples by route', kicker='Route tickets') + compare(), service='Car shipping', crumbs=[('', 'Home'), (None, 'Car shipping cost')], priority='0.9',
          faq=[('How much does it cost to ship a car?', f'<p>Roughly $500–$1,000 for routes of a few hundred miles and about {money(price(2350))}–{money(price(3080))} coast to coast for a midsize car on an open carrier.</p>'),
               ('What is the average cost to ship a car per mile?', '<p>It falls with distance: often more than $1 per mile on short routes and about $0.55–$0.65 per mile on cross-country routes.</p>'),
               ('How much does it cost to ship a car to another state?', '<p>Most interstate shipments cost $600–$1,500 depending on distance; coast-to-coast routes cost more.</p>'),

@@ -55,7 +55,8 @@ def rel(slug):
 def url(slug):
     return SITE_URL + '/' + (slug.strip('/') + '/' if slug else '')
 def fix_links(s, slug):
-    return s.replace('"@/', '"' + rel(slug)).replace("'@/", "'" + rel(slug))
+    r = rel(slug)
+    return re.sub(r'(?<=[\s"\'(,=])@/', lambda m: r, s)
 def img(name, alt, cls='', eager=False, sizes='(max-width: 900px) 100vw, 1240px', w=IMG_W, h=IMG_H):
     load = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
     return (f'<img src="@/assets/img/{name}.webp" srcset="@/assets/img/{name}-800.webp 800w, @/assets/img/{name}.webp {w}w" '
@@ -108,8 +109,8 @@ MENU = [
       ('sacramento-to-jacksonville-car-shipping/', 'Sacramento to Jacksonville', ''),
     ]),
     ('Locations', [
-      ('florida-car-shipping/', 'Florida car shipping', 'Miami, Tampa, Orlando, Jacksonville'),
-      ('california-car-shipping/', 'California car shipping', 'LA, San Diego, SF, Sacramento'),
+      ('florida-car-shipping/', 'All Florida', ''),
+      ('california-car-shipping/', 'All California', ''),
       ('miami-car-shipping/', 'Miami', ''), ('tampa-car-shipping/', 'Tampa', ''), ('orlando-car-shipping/', 'Orlando', ''), ('jacksonville-car-shipping/', 'Jacksonville', ''),
       ('los-angeles-car-shipping/', 'Los Angeles', ''), ('san-diego-car-shipping/', 'San Diego', ''), ('san-francisco-car-shipping/', 'San Francisco', ''), ('sacramento-car-shipping/', 'Sacramento', ''),
     ]),
@@ -134,29 +135,31 @@ MENU = [
   ]),
 ]
 
-def header(slug):
+def header(slug, home=False):
+    cta = '#quote' if home else '@/car-shipping-quote/'
     lis, mob = [], []
     for i, (label, cols, groups) in enumerate(MENU):
         pid = f'mega{i}'
         g_html, m_html = [], []
         for gname, items in groups:
             if gname == 'cta':
-                g_html.append(f'<div class="mega-cta"><h3 style="color:#B7CBE2">Free quote</h3><p style="font-size:20px;color:#fff;font-weight:800;margin:0 0 6px;line-height:1.25">Get your price in 60 seconds</p><p>$0 to book. Insured carriers. Door to door.</p><a class="btn btn-o" href="@/car-shipping-quote/">Get a free quote</a><p style="margin:14px 0 0"><a href="tel:{TEL}" style="color:#fff;font-weight:800;text-decoration:none">{PHONE}</a></p></div>')
+                g_html.append(f'<div class="mega-cta"><h3 style="color:#B7CBE2">Free quote</h3><p class="big">Get your price in 60 seconds</p><p>$0 to book · Insured carriers · Door to door</p><a class="hbtn" href="{cta}">Get a free quote</a><p style="margin:14px 0 0"><a href="tel:{TEL}" style="color:#fff;font-weight:800;text-decoration:none">{PHONE}</a></p><img src="@/assets/dax-mascot.webp" alt="" width="480" height="474" loading="lazy"></div>')
                 continue
-            links = ''.join(f'<li><a href="@/{s}"><b>{esc(t)}</b>{"<span>"+esc(d)+"</span>" if d else ""}</a></li>' for s, t, d in items)
-            g_html.append(f'<div><h3>{esc(gname)}</h3><ul>{links}</ul></div>')
-            m_html.extend(f'<li><a href="@/{s}">{esc(t)}</a></li>' for s, t, d in items)
-        lis.append(f'<li><button type="button" aria-expanded="false" aria-controls="{pid}">{label}</button><div class="mega" id="{pid}"><div class="wrap mega-in" style="--cols:{cols}">{"".join(g_html)}</div></div></li>')
+            two = ' class="two"' if len(items) > 6 else ''
+            links = ''.join(f'<li><a href="@/{s_}"><b>{esc(t)}</b>{"<span>"+esc(d)+"</span>" if d else ""}</a></li>' for s_, t, d in items)
+            g_html.append(f'<div><h3>{esc(gname)}</h3><ul{two}>{links}</ul></div>')
+            m_html.extend(f'<li><a href="@/{s_}">{esc(t)}</a></li>' for s_, t, d in items)
+        lis.append(f'<li><button type="button" aria-expanded="false" aria-controls="{pid}">{label}</button><div class="mega" id="{pid}"><div class="mega-in" style="--cols:{cols}">{"".join(g_html)}</div></div></li>')
         mob.append(f'<details><summary>{label}</summary><ul>{"".join(m_html)}</ul></details>')
+    phone_svg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>'
     return f'''<a class="skip" href="#main">Skip to content</a>
 <header class="hdr"><div class="wrap hdr-in">
 <a class="logo" href="@/" aria-label="{BRAND} home"><img src="@/assets/patmos-logo.webp" alt="Patmos" width="750" height="217"></a>
-<nav aria-label="Main"><ul class="nav">{"".join(lis)}</ul></nav>
-<div class="hdr-r"><a class="tel" href="tel:{TEL}">📞 {PHONE}</a><a class="btn btn-o" href="@/car-shipping-quote/">Get a free quote</a>
+<nav class="main" aria-label="Main"><ul class="nav">{"".join(lis)}</ul></nav>
+<div class="hdr-r"><a class="tel" href="tel:{TEL}">{phone_svg} {PHONE}</a><a class="hbtn" href="{cta}">Get a free quote</a>
 <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button></div>
-</div>
-<div class="mnav" id="mnav">{"".join(mob)}<a class="btn btn-o" href="@/car-shipping-quote/">Get a free quote</a><a class="btn btn-n" href="tel:{TEL}">Call {PHONE}</a></div>
-</header>'''
+</div></header>
+<div class="mnav" id="mnav">{"".join(mob)}<a class="hbtn" href="{cta}">Get a free quote</a><a class="hbtn n" href="tel:{TEL}">Call {PHONE}</a></div>'''
 
 def footer():
     cols = [
@@ -174,31 +177,9 @@ def footer():
 <div class="mbar"><a class="btn btn-n" href="tel:{TEL}">Call now</a><a class="btn btn-o" href="@/car-shipping-quote/">Free quote</a></div>'''
 
 # ---- Reusable blocks -----------------------------------------------------
-VEH_OPTIONS = ['Sedan / small car', 'Midsize car', 'SUV / crossover', 'Pickup truck', 'Minivan / van', 'Luxury / exotic', 'Classic car', 'Motorcycle', 'Other']
-_qid = [0]
-def qform(title='Get your free quote', sub='Price in 60 seconds. No credit card.', frm='', to='', heading_tag='p', btn='See my price'):
-    _qid[0] += 1
-    n = _qid[0]
-    vopts = ''.join(f'<option{" selected" if v == "Midsize car" else ""}>{v}</option>' for v in VEH_OPTIONS)
-    ht = f'<{heading_tag} class="qt">{title}</{heading_tag}>'
-    return f'''<div class="qcard">{ht}<p class="qs">{sub}</p>
-<form class="qform" novalidate>
-<div class="step1"><div class="qgrid">
-<div class="fld full"><label for="f{n}">Pickup city or ZIP</label><input id="f{n}" name="from" required autocomplete="off" placeholder="e.g. Miami, FL or 33101" value="{esc(frm)}"></div>
-<div class="fld full"><label for="t{n}">Delivery city or ZIP</label><input id="t{n}" name="to" required autocomplete="off" placeholder="e.g. Los Angeles, CA or 90001" value="{esc(to)}"></div>
-<div class="fld"><label for="v{n}">Vehicle</label><select id="v{n}" name="vehicle">{vopts}</select></div>
-<div class="fld"><label for="d{n}">First pickup date</label><input id="d{n}" name="pickup_date" type="date" required></div>
-<div class="full"><div class="seg" role="radiogroup" aria-label="Carrier type"><input type="radio" id="o{n}" name="carrier" value="Open" checked><label for="o{n}">Open carrier</label><input type="radio" id="e{n}" name="carrier" value="Enclosed"><label for="e{n}">Enclosed</label></div></div>
-</div><button class="btn btn-o btn-lg qnext" type="button">{btn} →</button></div>
-<div class="step2"><button class="qback" type="button">← Edit route</button><div class="qgrid">
-<div class="fld full"><label for="n{n}">Your name</label><input id="n{n}" name="name" required autocomplete="name"></div>
-<div class="fld"><label for="p{n}">Phone</label><input id="p{n}" name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9()+\\-. ]{{10,}}"></div>
-<div class="fld"><label for="m{n}">Email</label><input id="m{n}" name="email" type="email" required autocomplete="email"></div>
-</div><button class="btn btn-o btn-lg" type="submit">Get my price</button>
-<p class="qconsent">By submitting, you agree that Patmos may contact you by phone, text or email about your shipment. No spam, no sharing your details with lead sellers.</p></div>
-<div class="qmsg" role="status" aria-live="polite"></div>
-</form>
-<ul class="qtrust"><li>$0 to book</li><li>No credit card</li><li>Free to compare</li></ul></div>'''
+def qform(title='Get your instant<br>car shipping quote', sub='', frm='', to='', heading_tag='p', btn=''):
+    from blocks import hform
+    return hform(title=title, frm=frm, to=to)
 
 def faq_block(items, dark=False, title='Frequently asked questions', sid='faq'):
     d = ''.join(f'<details><summary>{esc(q)}</summary><div class="a">{a}</div></details>' for q, a in items)
@@ -265,10 +246,12 @@ def render(p):
     robots = '<meta name="robots" content="noindex,follow">' if p.get('noindex') else '<meta name="robots" content="index,follow,max-image-preview:large">'
     hdr = p.get('header_html') or header(slug)
     body = p['body']
+    from blocks import faq_dark, closing
     if p.get('faq') and p.get('faq_auto', True):
-        body += faq_block(p['faq'], dark=p.get('faq_dark', False))
+        body += faq_dark(p['faq'])
     if p.get('cta', True):
-        body += cta_band(*p.get('cta_text', ()))
+        body += closing()
+    body += p.get('sticky', '')
     preload = f'<link rel="preload" as="image" href="@/assets/img/{p["lcp"]}.webp" imagesrcset="@/assets/img/{p["lcp"]}-800.webp 800w, @/assets/img/{p["lcp"]}.webp {IMG_W}w" imagesizes="100vw" fetchpriority="high">' if p.get('lcp') else ''
     doc = f'''<!DOCTYPE html>
 <html lang="en-US">
@@ -290,6 +273,7 @@ def render(p):
 <link rel="icon" href="@/assets/logo.png">
 <link rel="preload" href="@/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 {preload}
+<link rel="stylesheet" href="@/assets/header.css">
 <link rel="stylesheet" href="@/assets/site.css">
 <script type="application/ld+json">{ld_for(p)}</script>
 </head>
@@ -299,6 +283,7 @@ def render(p):
 {body}
 </main>
 {p.get("footer_html") or footer()}
+<script src="@/assets/quote.js" defer></script>
 <script src="@/assets/site.js" defer></script>
 </body>
 </html>
@@ -306,6 +291,40 @@ def render(p):
     return fix_links(doc, slug)
 
 # ---- Build ---------------------------------------------------------------
+HOME_HANDOFF = r'''<script>
+/* Quote hand-off: content pages send ?from=&to=&veh=&carrier=&trip= here; fill the hero form and start the quote flow. */
+(function(){var p=new URLSearchParams(location.search);if(!p.get('from')||!p.get('to'))return;
+var tries=0;function byText(sel,txt){return Array.prototype.find.call(document.querySelectorAll(sel),function(e){return e.textContent.replace(/\s+/g,' ').trim().indexOf(txt)>=0;});}
+function go(){var f=document.getElementById('patmos-quote');if(!f||!f.elements.origin||!window.patmosResolvePlace){if(tries++<100)setTimeout(go,100);return;}
+setTimeout(function(){var steps=[];
+if(p.get('carrier')==='enclosed')steps.push(function(){var b=byText('#patmos-quote button','Enclosed carrier');if(b)b.click();});
+if(p.get('trip')==='round')steps.push(function(){var b=byText('#patmos-quote button','Round trip');if(b)b.click();});
+var veh=p.get('veh');if(veh&&veh!=='Midsize car'){steps.push(function(){var t=document.querySelector('#patmos-quote button[aria-expanded]');if(t)t.click();});steps.push(function(){var v=byText('#patmos-quote .pt-veh',veh);if(v)v.click();});}
+steps.push(function(){var f=document.getElementById('patmos-quote');f.elements.origin.value=p.get('from');f.elements.destination.value=p.get('to');
+history.replaceState(null,'',location.pathname);document.getElementById('quote').scrollIntoView({block:'start'});if(f.requestSubmit)f.requestSubmit();else f.querySelector('button[type=submit]').click();});
+(function run(i){if(i>=steps.length)return;steps[i]();setTimeout(function(){run(i+1);},160);})(0);},500);}
+go();})();
+</script>'''
+
+def patch_home():
+    path = os.path.join(ROOT, 'index.html')
+    h = open(path).read()
+    def put(h, tag, content, anchor_before=None, anchor_after=None):
+        a, b = f'<!--PT:{tag}-->', f'<!--/PT:{tag}-->'
+        block = a + content + b
+        if a in h:
+            i, j = h.index(a), h.index(b) + len(b)
+            return h[:i] + block + h[j:]
+        if anchor_after:
+            i = h.index(anchor_after) + len(anchor_after); return h[:i] + block + h[i:]
+        i = h.index(anchor_before); return h[:i] + block + h[i:]
+    head = ('<link rel="stylesheet" href="assets/header.css">'
+            '<style>header:not(.hdr){display:none!important}[id]{scroll-margin-top:90px}.patmos-mobile-menu,.pt-mobile-menu{display:none!important}</style>')
+    h = put(h, 'HEAD', head, anchor_before='</head>')
+    h = put(h, 'HEADER', fix_links(header('', home=True), ''), anchor_after='<body>')
+    h = put(h, 'JS', '<script src="assets/site.js" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
+    open(path, 'w').write(h)
+
 def main():
     from content import load_all
     load_all()
@@ -334,6 +353,7 @@ def main():
         f'  <url><loc>{url(s)}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n' for s, pr in urls) + '</urlset>\n'
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(sm)
     open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n')
+    patch_home()
     print(f'Built {len(PAGES)} pages.')
     if problems:
         print('SEO checks:'); [print('  -', x) for x in problems]
