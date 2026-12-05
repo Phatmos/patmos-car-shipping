@@ -1,70 +1,35 @@
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 94px; }
 :focus-visible { outline: 3px solid #147dc9; outline-offset: 4px; }
-.pt-hdr a:hover, .pt-mobile-menu a:hover { text-decoration: underline !important; }
-.pt-mobile-menu { display: none; }
-#quote.patmos-hero { background: #07376d !important; isolation: isolate; }
-.patmos-hero-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  z-index: -2;
-}
-.patmos-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(4, 28, 60, .64), rgba(4, 30, 62, .25) 62%, transparent 88%);
-  pointer-events: none;
-}
-.patmos-hero .pt-herotxt { padding-bottom: clamp(165px, 16vw, 250px) !important; }
-.patmos-result:empty { display: none; }
-.patmos-result { background: #eaf4ff; border-radius: 12px; padding: 12px; font-weight: 650; line-height: 1.5; }
-.patmos-cta-caption { margin: -8px 0 0; color: #ffc28f; font-weight: 800; font-size: 18px; }
-.pt-marq, .pt-marqr { animation-duration: 65s !important; }
-.pt-marq:hover, .pt-marqr:hover { animation-play-state: paused; }
 
-.patmos-vehicle-scene {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  min-width: 0;
+.patmos-result:empty, .patmos-result[data-message=""] { display: none; }
+.patmos-result { background: #eaf4ff; border-radius: 12px; padding: 12px; font-weight: 650; line-height: 1.5; }
+
+.pt-mobile-menu { display: none; }
+.pt-marq .patmos-brand-icon, .pt-marqr .patmos-brand-icon {
+  display: block; width: auto; max-width: 74px; height: 29px; object-fit: contain;
 }
-.patmos-vehicle-scene::before {
-  content: "";
-  position: absolute;
-  inset: 6px 0 0;
-  border-radius: 13px;
-  z-index: -1;
-  background: linear-gradient(180deg, transparent 20%, rgba(5,26,46,.22)),
-    url("hero.webp") right bottom / 245% auto no-repeat #a7d3ec;
+.pt-marq, .pt-marqr { animation-duration: 65s !important; }
+
+#pt-vgrid { gap: 12px !important; padding-top: 0 !important; }
+#pt-vgrid .pt-tile {
+  background: #fff !important;
+  color: #0a2342 !important;
+  box-shadow: none !important;
+  border-radius: 16px !important;
 }
-.pt-vgrid .patmos-vehicle-scene { height: 82px; }
-.patmos-vehicle-scene img {
-  display: block;
-  position: absolute;
-  inset: auto -6% 0;
-  width: 112%;
-  height: 112%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 5px 4px rgba(4, 22, 41, .43));
+#pt-vgrid .pt-tile[aria-pressed="true"] {
+  background: #eef7ff !important;
+  border-color: #176fb7 !important;
 }
-.patmos-vehicle-scene .patmos-photo-framed {
-  inset: 6px 0 0;
-  width: 100%;
-  height: calc(100% - 6px);
-  object-fit: cover;
-  border-radius: 13px;
-  filter: none;
+#pt-vgrid .patmos-white-tile img {
+  display: block; width: 100%; height: 100%; object-fit: contain;
 }
-.patmos-vehicle-detail { height: 205px; margin-top: 15px; }
-.patmos-vehicle-detail::before { border-radius: 22px; background-size: 215% auto; }
-.patmos-vehicle-detail img { height: 120%; bottom: 4%; }
+#pt-vsel { margin-top: 0 !important; }
+@media (min-width: 1100px) {
+  #pt-vgrid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; flex-basis: 700px !important; }
+  #pt-vsel { flex-basis: 325px !important; }
+}
 @media (max-width: 980px) {
   .pt-mobile-menu { display: block; position: relative; margin-left: auto; }
   .pt-nav { display: none !important; }
@@ -73,138 +38,10 @@ html { scroll-behavior: smooth; }
   .pt-mobile-menu a { display: block; color: #0a2342; padding: 9px; text-decoration: none; font-size: 14px; }
 }
 @media (max-width: 760px) {
-  .patmos-hero-photo { height: 560px; object-position: 29% bottom; }
-  .patmos-hero::before { background: linear-gradient(180deg, #052c58c4, #052c5850 42%, transparent 62%); }
-  .patmos-hero .pt-herotxt { padding-bottom: 115px !important; }
-  .patmos-hero .pt-hero { padding-top: 30px !important; gap: 22px !important; }
-  .pt-hdr { gap: 6px !important; padding: 9px 12px !important; }
-  .pt-hdr > a img { height: 31px !important; }
-  .pt-hdr div a.pt-btn { padding: 10px !important; font-size: 13px; }
-  .pt-vgrid img { max-height: none !important; }
-  .patmos-vehicle-detail { height: 155px; }
+  #pt-vgrid { gap: 7px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .pt-marq, .pt-marqr, .pt-drive, .pt-float, .pt-roadln { animation: none !important; }
   .pt-car { transition: none !important; }
 }
-.patmos-result[data-message=""] { display: none; }
-
-/* Keep the truck in its source-image proportions at wide widths. */
-#quote.patmos-hero { background: linear-gradient(#0a386a, #1c588e) !important; }
-.patmos-hero-photo { object-fit: cover; object-position: center bottom; }
-.patmos-hero::before { background: linear-gradient(180deg, #0423474d 0%, #0423471a 54%, transparent 80%); }
-@media (min-width: 1000px) {
-  .patmos-hero .pt-hero { min-height: min(700px, 51vw); padding-top: 52px !important; }
-}
-.pt-marq .patmos-brand-icon, .pt-marqr .patmos-brand-icon {
-  display: block; width: auto; max-width: 74px; height: 29px; object-fit: contain; border-radius: 4px;
-}
-.patmos-brands .pt-marq > span, .patmos-brands .pt-marqr > span { gap: 9px !important; padding: 9px 17px !important; font-size: 16px !important; }
-#how { padding-block: 68px !important; }
-#how .pt-row3 { min-height: 285px !important; }
-#how .pt-row3 > div { transform: none !important; opacity: 1 !important; transition: none !important; }
-#how .pt-row3 > div > div { animation-duration: .55s; }
-#how .pt-steps > svg path { stroke-width: 14px; }
-#vehicles { padding-block: 72px !important; }
-#pt-vgrid { gap: 12px !important; padding-top: 0 !important; }
-#pt-vgrid .pt-tile {
-  gap: 2px !important; padding: 6px 5px 10px !important; border-radius: 16px !important;
-  background: linear-gradient(180deg,#fff,#f5f9fd) !important; box-shadow: none !important;
-}
-#pt-vgrid .pt-tile[aria-pressed="true"] {
-  background: #104776 !important; border-color: #fb8120 !important;
-  box-shadow: 0 7px 18px #0b2a4c20 !important;
-}
-#pt-vgrid .patmos-vehicle-scene::before { display: none; }
-#pt-vgrid .patmos-tile-photo {
-  inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
-  filter: none;
-}
-#pt-vgrid .pt-tile[aria-pressed="true"] .patmos-tile-photo { width: 95%; left: 2.5%; }
-#pt-vgrid .pt-tile:hover .patmos-tile-photo { transform: translateY(-2px) scale(1.03); }
-#pt-vsel { margin-top: 0 !important; gap: 14px !important; }
-.patmos-vehicle-detail::before { background-size: 180% auto; }
-.patmos-vehicle-detail .patmos-photo-framed { object-fit: contain; background: #bed5e9; }
-.patmos-transport-photo { aspect-ratio: 4.22 !important; }
-#options { padding-block: 76px !important; }
-@media (max-width: 760px) {
-  .patmos-hero-photo { object-position: 30% bottom; }
-  #how, #vehicles, #options { padding-block: 52px !important; }
-  #how .pt-row3 { min-height: 0 !important; }
-  #pt-vgrid { gap: 7px !important; }
-  #pt-vgrid .pt-tile { padding-bottom: 8px !important; font-size: 11px !important; }
-  #pt-vsel { padding: 20px !important; }
-  .patmos-transport-photo { aspect-ratio: 3.25 !important; }
-}
-
-.patmos-hero-photo { filter: brightness(1.13) saturate(1.09); }
-.patmos-hero::before { background: linear-gradient(180deg, #03396b25 0%, transparent 68%); }
-.patmos-hero-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; font-weight: 700; }
-.patmos-hero-contact a { color: #fff; border: 1px solid #d9ecff; border-radius: 12px; padding: 9px 14px; text-decoration: none; font-size: 18px; }
-.patmos-hero-contact a:hover { background: #ffffff20; }
-.pt-marq:hover, .pt-marqr:hover { animation-play-state: running; }
-#pt-vgrid .pt-tile { color: #0a2342 !important; padding: 9px 6px 12px !important; font-size: clamp(12px,1.1vw,15px) !important; }
-#pt-vgrid .pt-tile[aria-pressed="true"] { color: #0a2342 !important; background: #e8f4ff !important; border-color: #176fb7 !important; }
-#pt-vgrid .patmos-tile-photo { inset: 0 4%; width: 92%; object-position: center; filter: drop-shadow(0 3px 2px #0a23422a); }
-#pt-vgrid .pt-tile[aria-pressed="true"] .patmos-tile-photo { inset: 0 4%; width: 92%; }
-#how .pt-steps > svg path:nth-child(1), #how .pt-steps > svg path:nth-child(3) { stroke-width: 15px; }
-#how .pt-steps > svg path:nth-child(2) { stroke-width: 1.5px; }
-@media (min-width: 1100px) {
-  #pt-vgrid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; flex-basis: 700px !important; }
-  #pt-vsel { flex-basis: 325px !important; }
-}
-@media (max-width: 760px) {
-  .patmos-hero::before { background: linear-gradient(180deg,#042b5880,transparent 57%); }
-  .patmos-hero-contact { gap: 8px; }
-  #pt-vgrid .pt-tile { font-size: 11px !important; }
-}
-
-/* Separate the text and truck vertically at every aspect ratio. */
-#quote.patmos-hero { background: #0b3e75 !important; }
-.patmos-hero-photo { filter: none; max-width: 2400px; margin-inline: auto; }
-.patmos-hero::before {
-  background: linear-gradient(180deg, #082b5352 0%, #082f6054 43%, #0a396e1a 64%, transparent 78%);
-}
-.patmos-hero .pt-hero { max-width: 1380px !important; }
-.patmos-hero .pt-herotxt { padding-bottom: 240px !important; }
-.patmos-hero-contact a { background: #0b386cbd; }
-.dax-mascot {
-  display: block; height: auto; transform-origin: 50% 95%;
-  animation: dax-greeting 4.8s ease-in-out infinite;
-  filter: drop-shadow(0 5px 7px #06193055); pointer-events: none;
-}
-.dax-quote {
-  position: absolute; z-index: 1; width: 104px;
-  right: 18px; bottom: -114px;
-}
-.dax-photo-panel { position: relative; padding-bottom: 98px !important; }
-.dax-photo { position: absolute; width: 102px; right: 18px; bottom: 8px; }
-@keyframes dax-greeting {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  25% { transform: translateY(-5px) rotate(-3deg); }
-  38% { transform: translateY(-6px) rotate(3deg); }
-  55% { transform: translateY(0) rotate(0); }
-}
-#how .pt-steps > svg path:nth-child(1), #how .pt-steps > svg path:nth-child(2) { stroke-width: 15px; }
-#how .pt-steps > svg path:nth-child(3) { stroke-width: 1.5px; }
-@media (min-width: 1000px) {
-  .patmos-hero .pt-hero { min-height: clamp(755px, 49vw, 1080px); padding-top: clamp(48px, 4vw, 72px) !important; }
-  .patmos-hero .pt-heroform { flex-basis: 385px !important; }
-}
-@media (min-width: 1500px) {
-  .patmos-hero .pt-hero { width: 87%; }
-}
-@media (max-width: 999px) {
-  .patmos-hero .pt-herotxt { padding-bottom: 205px !important; }
-  .patmos-hero-photo { height: 680px; object-position: 28% bottom; }
-  .patmos-hero::before { background: linear-gradient(180deg,#082b5380,#082e5e65 39%,transparent 63%); }
-  .patmos-hero .pt-heroform { flex-basis: 100% !important; margin-inline: auto; margin-bottom: 94px; }
-  .dax-quote { width: 78px; bottom: -91px; }
-}
-@media (max-width: 520px) {
-  .patmos-hero-photo { height: 655px; object-position: 30% bottom; }
-  .patmos-hero .pt-herotxt { padding-bottom: 164px !important; }
-  .patmos-hero .pt-herotxt p { font-size: 16px !important; }
-}
-@media (prefers-reduced-motion: reduce) { .dax-mascot { animation: none; } }
