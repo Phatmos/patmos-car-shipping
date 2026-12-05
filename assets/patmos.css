@@ -132,3 +132,23 @@ html { scroll-behavior: smooth; }
   .patmos-closing-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .patmos-closing-form button { grid-column: 1 / -1; }
 }
+
+#pt-vgrid .patmos-white-tile { background: #fff; }
+.patmos-studio-photo {
+  aspect-ratio: 1.85;
+  display: grid;
+  align-items: center;
+  border-radius: 18px;
+  background: #fff;
+}
+.patmos-studio-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+.patmos-studio-pickup img {
+  width: 110%;
+  max-width: none;
+  margin-inline: -5%;
+}

@@ -450,7 +450,7 @@ input,select,button{font:inherit}
 .pt-hdr img{height:34px!important}
 }
 </style>
-<link rel="stylesheet" href="assets/patmos.css?v=dax-feature">
+<link rel="stylesheet" href="assets/patmos.css?v=studio-vehicles">
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -790,10 +790,7 @@ input,select,button{font:inherit}
       </div>
       <div id="pt-vsel" style="flex: 1 1 360px; background: #0161B0; color: #FFFFFF; border-radius: 30px; padding: 30px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: visible; scroll-margin-top: 80px; margin-top: 18px">
         <button class="pt-onlym" sc-camel-on-click="{{backVeh}}" style="align-self: flex-start; cursor: pointer; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #FFFFFF; font-weight: 800; font-size: 14px">↑ Change vehicle</button>
-        <div style="position: relative; height: 200px; border-radius: 22px; margin-top: 26px">
-          <div style="position: absolute; inset: 0; border-radius: 22px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2)"><svg sc-camel-view-box="0 0 400 200" sc-camel-preserve-aspect-ratio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%"><defs><linearGradient id="ptskyp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC3F0"></stop><stop offset="1" stop-color="#DDEFFC"></stop></linearGradient><linearGradient id="ptgrp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB65A"></stop><stop offset="1" stop-color="#5A9A40"></stop></linearGradient></defs><rect width="400" height="200" fill="url(#ptskyp)"></rect><path d="M0 104 Q20 88 40 98 Q58 80 80 96 Q100 84 120 99 Q142 82 166 97 Q186 86 206 98 Q230 80 252 96 Q272 86 292 98 Q316 82 338 97 Q360 86 380 98 Q392 92 400 96 V124 H0z" fill="#3F7A3A" opacity=".85"></path><rect y="118" width="400" height="34" fill="url(#ptgrp)"></rect><rect y="150" width="400" height="50" fill="#8A95A3"></rect><rect y="150" width="400" height="3" fill="#C9D1DA"></rect><path d="M0 176 H400" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="22 16" opacity=".85"></path></svg></div>
-          <img src="{{selImg}}" alt="{{selVehName}}" style="position: absolute; left: -2%; width: 104%; bottom: 14px; max-height: 220px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 16px 12px rgba(0,0,0,.45))">
-        </div>
+        <div class="patmos-studio-photo {{selStudioClass}}"><img src="{{selImg}}" alt="{{selVehName}}"></div>
         <div><div style="font-size: 14px; font-weight: 800; letter-spacing: .08em; color: #FFCFA5">{{selVehGroup}}</div><div style="font-size: 30px; font-weight: 800; margin-top: 4px">{{selVehName}}</div></div>
         <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
           <div style="padding: 14px; background: #0A2342; border-radius: 16px"><div style="font-size: 12px; color: #B9CCE3; font-weight: 700">Open carrier</div><div style="font-size: 24px; font-weight: 800; margin-top: 4px">{{vehOpenPrice}}</div></div>
@@ -1206,9 +1203,8 @@ PT_V.forEach(function (g) { g[1].forEach(function (v) {
 }); });
 var PT_ROUTE = [[823,573],[789,515],[777,475],[726,480],[653,482],[614,501],[510,509],[449,516],[297,453],[213,431],[197,400],[87,363]];
 var PT_CITY = ['Miami, FL','Orlando, FL','Jacksonville, FL','Tallahassee, FL','Mobile, AL','New Orleans, LA','Houston, TX','San Antonio, TX','El Paso, TX','Tucson, AZ','Phoenix, AZ','Los Angeles, CA'];
-var PT_PHOTO_CROP = new Set(['large','ssuv','msuv','lsuv','dually','minivan']);
 var PT_IMG = Object.fromEntries(PT_V.flatMap(function (group) {
-  return group[1].map(function (vehicle) { return [vehicle[0], 'assets/' + vehicle[0] + '.webp']; });
+  return group[1].map(function (vehicle) { return [vehicle[0], 'assets/studio-' + vehicle[0] + '.webp']; });
 }));
 function ptQuoteState(value) {
   var key = value.trim().toUpperCase();
@@ -1437,7 +1433,7 @@ class Component extends DCLogic {
     var groups = PT_V.map(function (g) { return { name: g[0], items: g[1].map(function (v) { var on = s.veh === v[0]; return { name: v[1], img: PT_IMG[v[0]], dw: PT_DRAW[v[0]], body: on ? '#FB8120' : '#176FB7', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#FFF1E4' : '#FFFFFF', pick: function () { self.setState({ veh: v[0], vehOpen: false }); } }; }) }; });
     var vehTiles = [];
     var TINT = ['#E9F2FC', '#E6F1F8', '#ECEFF6', '#EEF3F9', '#FFF0E2', '#E8F5EE'];
-    PT_V.forEach(function (g, gi) { g[1].forEach(function (v) { var on = s.showVeh === v[0]; vehTiles.push({ name: v[1], photoClass: 'patmos-tile-photo', img: 'assets/cutout-' + v[0] + '.webp', on: on ? 'true' : 'false', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#0A2342' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A2342', sh: on ? '0 18px 40px rgba(10,35,66,.3)' : '0 6px 18px rgba(10,35,66,.06)', shadow: on ? 'rgba(0,0,0,.55)' : 'rgba(10,35,66,.3)', pick: function () { self.setState({ showVeh: v[0] }); ptMobScroll('#pt-vsel'); } }); }); });
+    PT_V.forEach(function (g, gi) { g[1].forEach(function (v) { var on = s.showVeh === v[0]; vehTiles.push({ name: v[1], photoClass: 'patmos-tile-photo', img: PT_IMG[v[0]], on: on ? 'true' : 'false', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#0A2342' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A2342', sh: on ? '0 18px 40px rgba(10,35,66,.3)' : '0 6px 18px rgba(10,35,66,.06)', shadow: on ? 'rgba(0,0,0,.55)' : 'rgba(10,35,66,.3)', pick: function () { self.setState({ showVeh: v[0] }); ptMobScroll('#pt-vsel'); } }); }); });
     var sv = s.showVeh, svm = PT_VMULT[sv];
     var vehTips = { boat: 'Boats ship on dedicated trailers — tell us length, beam and trailer details for a custom quote.', moto: 'Motorcycles are crated or strapped on soft-tie mounts — no need to drain the tank.', golf: 'Golf carts ship on open carriers; we load them with a winch or ramp.', exotic: 'For low-clearance and high-value cars we recommend enclosed transport with lift-gate loading.', sports: 'Enclosed transport keeps paint and carbon trim safe from road debris.', dually: 'Dually and lifted trucks need extra deck height — mention any modifications.' };
 
@@ -1580,7 +1576,7 @@ class Component extends DCLogic {
       stText: wp >= last ? 'DELIVERED' : (wp > 2 ? 'IN TRANSIT' : wp === 2 ? 'PICKED UP' : 'BOOKED'), stBg: wp >= last ? '#D6F2E0' : (wp > 0 ? '#FFE7D1' : '#E6EEF7'),
       eta: wp >= last ? 'arrived' : (Math.max(1, Math.round((last - wp) * 0.8)) + ' days'),
       stages: stages, toasts: toasts, replay: function () { self.startLoop(); },
-      vehTiles: vehTiles, selVehIcon: PT_ICON[sv], selVehName: PT_VNAME[sv], selImg: PT_PHOTO_CROP.has(sv) ? 'assets/cutout-' + sv + '.webp' : PT_IMG[sv], selVehGroup: PT_VGROUP[sv],
+      vehTiles: vehTiles, selVehIcon: PT_ICON[sv], selVehName: PT_VNAME[sv], selImg: PT_IMG[sv], selStudioClass: sv === 'mpick' ? 'patmos-studio-pickup' : '', selVehGroup: PT_VGROUP[sv],
       vehOpenPrice: svm ? ptMoney(flca(svm)) : 'Custom', vehEncPrice: svm ? ptMoney(flca(svm * 1.45)) : 'Custom',
       vehTip: vehTips[sv] || 'Ships on open or enclosed carriers, door to door, in all 50 states. Prices are sample estimates for the route you pick.',
       opts: opts, optName: od.name, optBadge: od.badge, optDesc: od.desc, optBest: od.best, optPrice: ptMoney(flca(od.mult)),
