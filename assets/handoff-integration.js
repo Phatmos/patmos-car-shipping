@@ -49,14 +49,18 @@ function quotePatch(src,d){
   src=replace(src,"var v = PT_V.filter(function (x) { return x[0] === s.veh; })[0];","var v = (PT_V.filter(function (x) { return x[0] === s.veh; })[0] || PT_V[0]).slice(); v[1] = window.__ptData.vehicle;");
   src=replace(src,"(Math.round(((190 + miles * rate) * v[5] * PT_CARR[k][1] + adj) / 5) * 5) * (s.ret ? 2 : 1)","Math.round((window.__ptData.price * PT_CARR[k][1] + adj * (s.ret ? 2 : 1)) / 5) * 5");
   const initial="this.state = { step: -1, fromV: 'Morehead, KY 40351', toV: 'Gatesville, TX 76596', veh: 'mid', vehOpen: false, pIdx: 0, ret: true, carrier: 'open', runs: '', when: '', calc: 0, name: '', phone: '', email: '', err: false, tipOn: true };";
-  src=replace(src,initial,"this.state = Object.assign({ step: 0, fromV: window.__ptData.from, toV: window.__ptData.to, veh: window.__ptData.vehKey, vehOpen: false, pIdx: 0, ret: window.__ptData.roundTrip, carrier: window.__ptData.carrier || 'open', runs: '', when: '', calc: 0, name: '', phone: '', email: '', err: false, tipOn: true }, window.__ptData.saved || {});");
+  src=replace(src,initial,"this.state = Object.assign({ step: 0, fromV: window.__ptData.from, toV: window.__ptData.to, veh: window.__ptData.vehKey, vehOpen: false, pIdx: 0, ret: window.__ptData.roundTrip, carrier: window.__ptData.carrier || 'open', runs: '', when: '', calc: 0, name: '', phone: '', email: '', err: false, tipOn: true }, window.__ptData.saved || {}); this.state.step = Math.min(this.state.step, 3);");
   src=replace(src,"this.qv = setInterval(function () { self.poke(); }, 9000);","this.qv = setInterval(function () { self.poke(); }, 9000); this.poke();");
-  const save="parent.postMessage({patmosHandoff:'quote-close', saved:{step:Math.min(self.state.step===4?3:self.state.step,5),runs:self.state.runs,when:self.state.when,carrier:self.state.carrier}},window.__ptOrigin);";
+  const save="parent.postMessage({patmosHandoff:'quote-close', saved:{step:Math.min(self.state.step,3),runs:self.state.runs,when:self.state.when,carrier:self.state.carrier}},window.__ptOrigin);";
   src=replace(src,"closeFlow: function () { self.timers.forEach(clearTimeout); self.setState({ step: -1 }); },","closeFlow: function () { self.timers.forEach(clearTimeout); "+save+" },");
   src=replace(src,"restart: function () { self.setState({ name: '', phone: '', email: '', runs: '', when: '' }); self.go(-1); },","restart: function () { parent.postMessage({patmosHandoff:'quote-close',finished:true},window.__ptOrigin); },");
   src=src.split("PT_DATES[s.pIdx]").join("(window.__ptData.pickupLabel || 'Flexible pickup')");
   src=src.replace("returnTxt: s.ret ? 'Thu, Dec 17' : 'Optional'","returnTxt: s.ret ? (window.__ptData.returnLabel || 'Return date flexible') : 'Optional'");
-  src=src.split("s.phone.length < 7").join("s.phone.replace(/\\D/g,'').length < 7");
+  src=replace(src,"var emailOk = /.+@.+\\..+/.test(s.email);","var emailOk = /.+@.+\\..+/.test(s.email); var phoneOk = /^(?:1)?[2-9]\\d{2}[2-9]\\d{6}$/.test(s.phone.replace(/\\D/g,'')); var contactOk = !!s.name.trim() && phoneOk && emailOk;");
+  src=src.split("s.phone.length < 7").join("!phoneOk");
+  src=replace(src,"s5: st === 5, s6: st === 6","s5: st === 5 && contactOk, s6: st === 6 && contactOk");
+  src=replace(src,"price: T.price, carrierName:","price: st >= 5 && contactOk ? T.price : '', carrierName:");
+  src=replace(src,"p: T.money(T.priceOf(c[0]))","p: st >= 5 && contactOk ? T.money(T.priceOf(c[0])) : ''");
   src=src.split("!s.name").join("!s.name.trim()");
   src=src.replace("'Request sent to your coordinator'","'Checking your shipment details'").replace("'Holding a spot on a ' + T.carrierName.toLowerCase() + ' carrier'","'Comparing ' + T.carrierName.toLowerCase() + ' carrier estimates'").replace("'Applying this week’s best rate'","'Calculating your estimated rate'");
   src=src.replace("Price by text + email. No spam calls.","Estimate only — your details are not sent yet.").replace("Fill in all three so we can send your price.","Enter a valid name, phone number and email.").replace("Reserve my spot — free","Finish estimate — free").replace("Price locked for 7 days!","Your estimate is ready!").replace("Booking your truck…","Calculating your price…").replace("No spam. Duck\\u2019s honor.","One more step!");
@@ -89,6 +93,11 @@ async function prepare(name,data){
   commonStyle(doc,root,kind);
   if(kind==='quote'){
     Array.from(root.children).filter(el=>el.getAttribute('value')!=='{{showModal}}').forEach(el=>el.remove());
+    const carrierStep=root.querySelector('sc-if[value="{{s2}}"]');
+    if(!carrierStep)throw new Error('Carrier selection unavailable');
+    carrierStep.querySelectorAll('span').forEach(el=>{
+      if(el.textContent.trim()==='{{c.p}}')el.remove();
+    });
     script.textContent=quotePatch(script.textContent,data);
     if(name==='quote-desktop'){root.style.width='1000px';root.style.height='700px';const modal=root.querySelector('.pt-pop');modal.style.left='0';modal.style.top='0';}
     root.querySelectorAll('h2').forEach(el=>{if(el.textContent.trim()==='Spot reserved!')el.textContent='Estimate ready!'});
@@ -180,7 +189,7 @@ window.patmosStartFlow=async function(d){
   if(existing?.open)existing.close();
   const data={...d,pickupLabel:formatDate(d.pickup),returnLabel:formatDate(d.returnDate),saved:quoteSaved};
   const ok=await showOverlay(name,data,name==='quote-phone'?390:1000,name==='quote-phone'?844:700,'quote');
-  if(!ok){window.patmosOpenQuote?.(document.querySelector('#patmos-quote button[type=submit]'),true);const result=document.querySelector('#patmos-quote .patmos-result');if(result){result.textContent='Estimated total: $'+Math.round(d.price).toLocaleString('en-US')+'. Please try again for the detailed estimate.';result.dataset.message=result.textContent;}}
+  if(!ok){window.patmosOpenQuote?.(document.querySelector('#patmos-quote button[type=submit]'),true);const result=document.querySelector('#patmos-quote .patmos-result');if(result){result.textContent='The quote form is temporarily unavailable. Please try again.';result.dataset.message=result.textContent;}}
 };
 function trackBox(){return document.querySelector('#patmos-handoff-tracking');}
 function resizeTracking(){if(!tracking)return;const width=tracking.box.parentElement.clientWidth;const s=width/tracking.w;Object.assign(tracking.box.style,{width:width+'px',height:tracking.h*s+'px'});Object.assign(tracking.frame.style,{width:tracking.w+'px',height:tracking.h+'px',transform:'scale('+s+')'});}
