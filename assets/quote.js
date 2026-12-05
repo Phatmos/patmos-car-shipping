@@ -56,6 +56,7 @@
     state.request++;
     state.rows = [];
     state.index = -1;
+    state.touch = null;
     const list = document.getElementById(input.getAttribute('aria-controls'));
     if (list) { list.hidden = true; list.replaceChildren(); }
     input.setAttribute('aria-expanded', 'false');
@@ -95,7 +96,26 @@
         zip.textContent = option.zip;
         item.append(zip);
       }
-      item.addEventListener('pointerdown', event => event.preventDefault());
+      item.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse') {
+          event.preventDefault();
+          return;
+        }
+        state.touch = {id: event.pointerId, x: event.clientX, y: event.clientY};
+      });
+      item.addEventListener('pointerup', event => {
+        const touch = state.touch;
+        if (!touch || touch.id !== event.pointerId) return;
+        state.touch = null;
+        if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 12) {
+          event.preventDefault();
+          choose(input, option);
+        } else if (document.activeElement !== input) closeList(input);
+      });
+      item.addEventListener('pointercancel', () => {
+        state.touch = null;
+        if (document.activeElement !== input) closeList(input);
+      });
       item.addEventListener('click', () => choose(input, option));
       return item;
     }));
@@ -110,7 +130,7 @@
     if (event.target.matches(selectors)) loadPlaces().catch(() => {});
   });
   document.addEventListener('focusout', event => {
-    if (event.target.matches(selectors)) closeList(event.target);
+    if (event.target.matches(selectors) && !stateFor(event.target).touch) closeList(event.target);
   });
   document.addEventListener('keydown', event => {
     const input = event.target;
