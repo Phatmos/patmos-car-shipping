@@ -80,3 +80,53 @@ html { scroll-behavior: smooth; }
   .dax-photo-perch { width: 50px; top: -61px; right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .dax-bob { animation: none; } }
+
+#quote { background: #0a3a71 !important; }
+#patmos-quote, #patmos-quote button[type="submit"] { box-shadow: none !important; }
+@media (min-width: 1000px) {
+  #quote .pt-hero { min-height: calc(475px + 16vw); }
+}
+.patmos-closing-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px;
+  background: #fff;
+  border-radius: 16px;
+}
+.patmos-closing-form label {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 750;
+  color: #3f526c;
+}
+.patmos-closing-form label + label { border-left: 1px solid #dce6f2; }
+.patmos-closing-form input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #0a2342;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+}
+.patmos-closing-form button {
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 11px;
+  background: #fb8120;
+  color: #0a2342;
+  font-weight: 800;
+  cursor: pointer;
+}
+.patmos-closing-caption { margin: -12px 0 0; font-weight: 800; color: #ffbf8a; }
+@media (max-width: 520px) {
+  .patmos-closing-form { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .patmos-closing-form button { grid-column: 1 / -1; }
+}
