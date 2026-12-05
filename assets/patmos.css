@@ -137,3 +137,25 @@ html { scroll-behavior: smooth; }
   #pt-vsel { padding: 20px !important; }
   .patmos-transport-photo { aspect-ratio: 3.25 !important; }
 }
+
+.patmos-hero-photo { filter: brightness(1.13) saturate(1.09); }
+.patmos-hero::before { background: linear-gradient(180deg, #03396b25 0%, transparent 68%); }
+.patmos-hero-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; font-weight: 700; }
+.patmos-hero-contact a { color: #fff; border: 1px solid #d9ecff; border-radius: 12px; padding: 9px 14px; text-decoration: none; font-size: 18px; }
+.patmos-hero-contact a:hover { background: #ffffff20; }
+.pt-marq:hover, .pt-marqr:hover { animation-play-state: running; }
+#pt-vgrid .pt-tile { color: #0a2342 !important; padding: 9px 6px 12px !important; font-size: clamp(12px,1.1vw,15px) !important; }
+#pt-vgrid .pt-tile[aria-pressed="true"] { color: #0a2342 !important; background: #e8f4ff !important; border-color: #176fb7 !important; }
+#pt-vgrid .patmos-tile-photo { inset: 0 4%; width: 92%; object-position: center; filter: drop-shadow(0 3px 2px #0a23422a); }
+#pt-vgrid .pt-tile[aria-pressed="true"] .patmos-tile-photo { inset: 0 4%; width: 92%; }
+#how .pt-steps > svg path:nth-child(1), #how .pt-steps > svg path:nth-child(3) { stroke-width: 15px; }
+#how .pt-steps > svg path:nth-child(2) { stroke-width: 1.5px; }
+@media (min-width: 1100px) {
+  #pt-vgrid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; flex-basis: 700px !important; }
+  #pt-vsel { flex-basis: 325px !important; }
+}
+@media (max-width: 760px) {
+  .patmos-hero::before { background: linear-gradient(180deg,#042b5880,transparent 57%); }
+  .patmos-hero-contact { gap: 8px; }
+  #pt-vgrid .pt-tile { font-size: 11px !important; }
+}
