@@ -108,46 +108,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="assets/runtime.js"></script>
 <script defer src="assets/marquee.js"></script>
 <script defer src="assets/quote.js?v=touch-selection"></script>
-<meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="1440"><meta name="hz:canvas-height" content="8000"><style>
-#tracking>div{max-width:1380px!important;display:grid!important;grid-template-columns:minmax(260px,.8fr) minmax(0,1.65fr) 300px;gap:24px!important;align-items:center!important}
-#tracking .pt-track-wide{position:relative;background:#cfe3f3;border-radius:24px;overflow:hidden;box-shadow:0 20px 55px #0a234225;padding:12px;min-width:0}
-#tracking .pt-track-wide svg{display:block;width:100%;height:auto;aspect-ratio:1.55}
-#tracking .pt-track-wide .pt-gps{position:absolute;top:16px;left:16px;background:white;border-radius:12px;padding:10px 13px;box-shadow:0 4px 18px #0a234220;font-size:13px;font-weight:800}
-#tracking .pt-track-wide .pt-gps small{display:block;color:#0161b0;margin-top:4px}
-#tracking .patmos-tracking-phone{width:300px!important;height:650px!important;grid-column:3;grid-row:1;max-width:100%}
-#tracking>div>div:last-child{grid-column:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none!important;gap:10px!important}
-#tracking>div>div:last-child>div{padding:12px!important}
-#tracking .patmos-tracking-map{background:#cfe3f3!important;box-shadow:none!important}
-#tracking .patmos-map-states{fill:#f6f4ec;stroke:#c9c2b5;stroke-dasharray:2 2}
-#tracking .patmos-map-road-base{stroke:#f4c55c}
-#tracking .patmos-map-road-lines{stroke:#fff;opacity:.8}
-#tracking .patmos-map-city{background:white!important;color:#0a2342!important;border:0!important}
-#tracking #patmos-trip-path{stroke:#9cc6f0;stroke-dasharray:5 3}
-#tracking #patmos-trip-progress{stroke:#176fb7;filter:none}
-@media(max-width:1100px){#tracking>div{grid-template-columns:minmax(0,1fr) 300px}#tracking>div>div:first-child{grid-column:1/-1;max-width:640px!important}#tracking .patmos-tracking-phone{grid-column:2;grid-row:2/4}#tracking>div>div:last-child{grid-column:1}}
-@media(max-width:700px){#tracking>div{display:flex!important;flex-direction:column;gap:24px!important}#tracking .pt-track-wide{width:100%;box-sizing:border-box}#tracking .patmos-tracking-phone{width:300px!important;height:650px!important}#tracking>div>div:last-child{width:100%;display:flex!important}}
-.pt-flow-dialog,.pt-promo-dialog{border:0;border-radius:28px;padding:0;color:#0a2342;width:min(940px,94vw);max-height:92dvh;overflow:auto;box-shadow:0 30px 100px #0a234255;font-family:inherit}
-.pt-flow-dialog::backdrop,.pt-promo-dialog::backdrop{background:#061a35a6;backdrop-filter:blur(5px)}
-.pt-flow-layout{display:grid;grid-template-columns: .85fr 1.15fr;background:#fff;min-height:510px}
-.pt-flow-side{background:#eef5fd;padding:28px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
-.pt-flow-side svg{width:100%;height:auto;background:#cfe3f3;border-radius:16px}.pt-flow-side .pt-flow-duck{width:100px;align-self:flex-start;margin-top:auto}
-.pt-flow-tip{font-size:13px;font-weight:700;background:white;padding:10px;border-radius:12px}
-.pt-flow-main{padding:30px;display:flex;flex-direction:column;gap:18px}
-.pt-flow-main h2{margin:0;font-size:28px;line-height:1.2}
-.pt-flow-steps{display:flex;gap:6px;justify-content:space-between;font-size:11px;font-weight:800}
-.pt-flow-steps span{display:grid;justify-items:center;gap:5px;color:#65778c}.pt-flow-steps b{border:2px solid #dce6f2;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}.pt-flow-steps .active b{background:#0161b0;color:white;border-color:#0161b0}.pt-flow-steps .done b{background:#1e9e5a;color:white;border-color:#1e9e5a}
-.pt-flow-close{position:absolute;right:12px;top:12px;background:#edf3fa;color:#0a2342;border:0;border-radius:50%;height:36px;width:36px;font-size:24px;cursor:pointer;z-index:2}
-.pt-flow-options{display:grid;gap:10px}.pt-flow-options button{background:#fff;color:#0a2342;border:1.5px solid #dce6f2;border-radius:14px;text-align:left;padding:14px;font:inherit;font-weight:800;cursor:pointer;min-height:48px}
-.pt-flow-options button[aria-pressed=true]{border-color:#0161b0;background:#eef5fd}
-.pt-flow-options img{width:95px;height:60px;object-fit:cover;border-radius:8px;float:left;margin-right:12px}
-.pt-flow-main input{width:100%;padding:13px;border:1.5px solid #dce6f2;border-radius:12px;font:inherit;box-sizing:border-box}.pt-flow-main label{display:grid;gap:5px;font-weight:700;font-size:14px}
-.pt-flow-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}.pt-flow-nav button,.pt-promo-cta{border:0;border-radius:12px;padding:14px 20px;background:#fb8120;color:#0a2342;font:inherit;font-weight:800;cursor:pointer}.pt-flow-nav button:disabled{opacity:.45;cursor:default}.pt-flow-nav button:first-child{background:#eef3f9}
-.pt-promo-dialog{background:linear-gradient(115deg,#0a3f7a,#0161b0 55%,#fb8120);color:white;overflow:hidden}.pt-promo-inner{position:relative;padding:48px;min-height:340px;display:flex;align-items:center;isolation:isolate}.pt-promo-inner h2{font-size:clamp(40px,6vw,68px);line-height:1;margin:15px 0}.pt-promo-inner p{max-width:340px;line-height:1.6}.pt-promo-inner img.pt-promo-duck{position:absolute;width:38%;right:5%;bottom:0;z-index:-1;animation:pt-duck-enter .7s ease-out both}.pt-promo-inner .pt-promo-map{position:absolute;width:75%;right:0;top:0;opacity:.22;z-index:-2}.pt-promo-inner .pt-promo-later{display:block;background:none;border:0;color:#fff;cursor:pointer;margin-top:14px;padding:8px 0}
-.pt-nudge{position:fixed;right:16px;bottom:20px;z-index:9999;display:flex;align-items:center;gap:10px;background:white;border:1px solid #dce6f2;border-radius:18px;padding:12px;box-shadow:0 10px 40px #0a234230;color:#0a2342;animation:pt-duck-enter .4s ease-out}.pt-nudge img{width:64px}.pt-nudge button{border:0;border-radius:8px;padding:8px;background:#fb8120;color:#0a2342;font-weight:800;cursor:pointer}.pt-nudge .pt-nudge-close{background:transparent;font-size:20px}
-@keyframes pt-duck-enter{from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
-@media(max-width:700px){.pt-flow-dialog{width:100%;height:100dvh;max-width:100%;max-height:100dvh;border-radius:0;margin:0}.pt-flow-layout{display:flex;flex-direction:column;min-height:100%}.pt-flow-side{padding:14px 45px 14px 16px;gap:5px}.pt-flow-side svg{max-height:100px}.pt-flow-side .pt-flow-duck,.pt-flow-tip{display:none}.pt-flow-main{padding:18px;flex:1}.pt-flow-main h2{font-size:24px}.pt-promo-inner{padding:28px 20px 160px;min-height:300px}.pt-promo-inner img.pt-promo-duck{width:45%}.pt-nudge{max-width:calc(100vw - 32px);box-sizing:border-box}}
-@media(prefers-reduced-motion:reduce){.pt-promo-duck,.pt-nudge{animation:none!important}}
-</style></head>
+<meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="1440"><meta name="hz:canvas-height" content="8000"><style>.patmos-hero-carrier button{background:transparent;color:#0A2342}.patmos-hero-carrier button[aria-pressed="true"]{background:#0A3F7A;color:white;box-shadow:0 4px 10px #0a234233}</style>
+<script defer src="assets/handoff-integration.js?v=original-1"></script>
+</head>
 <body>
 <x-dc>
 <helmet>
@@ -584,6 +547,7 @@ input,select,button{font:inherit}
           <button type="button" sc-camel-on-click="{{pickOneWay}}" aria-pressed="{{isOneWay}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{openBg}}; color: {{openFg}}; box-shadow: {{openSh}}">One way</button>
           <button type="button" sc-camel-on-click="{{pickRoundTrip}}" aria-pressed="{{isRoundTrip}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{encBg}}; color: {{encFg}}; box-shadow: {{encSh}}">Round trip</button>
         </div>
+        <div class="patmos-hero-carrier" style="display:flex;gap:5px;padding:5px;background:#EEF3F9;border-radius:14px"><button type="button" sc-camel-on-click="{{chooseCarrierOpen}}" aria-pressed="{{carrierOpen}}" style="flex:1;border:0;border-radius:10px;padding:12px;cursor:pointer;font-size:15px;font-weight:800">Open carrier</button><button type="button" sc-camel-on-click="{{chooseCarrierEnc}}" aria-pressed="{{carrierEnc}}" style="flex:1;border:0;border-radius:10px;padding:12px;cursor:pointer;font-size:15px;font-weight:800">Enclosed carrier</button></div>
         <button type="submit" class="pt-btn" style="border: 0; cursor: pointer; padding: 18px; border-radius: 14px; background: linear-gradient(180deg, #FF9440 0%, #FB8120 100%); color: #0A2342; font-weight: 800; font-size: 18px; box-shadow: none">Get My Instant Quote →</button>
         <div class="patmos-quote-benefits"><span>✓ No credit card</span><span>✓ No spam calls</span><span>✓ Free to compare</span></div>
         <div class="patmos-result" data-message="{{quoteResult}}" role="status" aria-live="polite">{{quoteResult}}</div>
@@ -743,76 +707,8 @@ input,select,button{font:inherit}
   </div>
 </section>
 
-<!-- TRACKING -->
-<section class="pt-sec" id="tracking" style="padding: 100px 24px; background: #F3F7FC; overflow: hidden">
-  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; justify-content: center">
-    <div style="flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 20px">
-      <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 14px; border-radius: 999px; background: #0A2342; color: #FFFFFF; font-size: 14px; font-weight: 800; letter-spacing: .1em"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FB8120" stroke-width="2.4" aria-hidden="true"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"></path></svg>TRACKING DEMO</span>
-      <h2 style="margin: 0; font-weight: 800; font-size: clamp(36px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.03em">Follow your car across the <span style="position: relative; display: inline-block; color: #0161B0; white-space: nowrap">United States<svg sc-camel-view-box="0 0 300 20" sc-camel-preserve-aspect-ratio="none" aria-hidden="true" style="position: absolute; left: 0; bottom: -12px; width: 100%; height: 16px"><path d="M4 13C90 4 210 3 296 9" fill="none" stroke="#FB8120" stroke-width="7" stroke-linecap="round"></path></svg></span></h2>
-      <p style="margin: 0; font-size: 19px; line-height: 1.6; color: #3F526C">See your carrier's status, real-time GPS updates and the estimated delivery window — right on your phone.</p>
-      <div style="display: flex; flex-direction: column; gap: 14px; font-weight: 600; font-size: 18px">
-        <span style="display: flex; gap: 12px; align-items: center"><span style="width: 28px; height: 28px; border-radius: 50%; background: #FB8120; display: grid; place-items: center"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>GPS location updates on the route</span>
-        <span style="display: flex; gap: 12px; align-items: center"><span style="width: 28px; height: 28px; border-radius: 50%; background: #FB8120; display: grid; place-items: center"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Text alerts at pickup and delivery</span>
-        <span style="display: flex; gap: 12px; align-items: center"><span style="width: 28px; height: 28px; border-radius: 50%; background: #FB8120; display: grid; place-items: center"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Inspection photos in your order</span>
-      </div>
-    </div>
-
-<div class="pt-track-wide"><svg sc-camel-view-box="{{trkVB}}" aria-label="Animated demo route across the United States"><g fill="#F6F4EC" stroke="#D3CCBB" stroke-dasharray="2 2"><sc-for list="{{states48}}" as="s"><path d="{{s.d}}" vector-effect="non-scaling-stroke"></path></sc-for></g><path d="{{roadsD}}" fill="none" stroke="#F4C55C" stroke-width="2" vector-effect="non-scaling-stroke"></path><path id="pt-wide-route" d="{{routeAll}}" fill="none" stroke="#fff" stroke-width="7" vector-effect="non-scaling-stroke"></path><path id="pt-wide-progress" d="{{routeAll}}" pathLength="1000" stroke-dasharray="0 1000" fill="none" stroke="#1A73E8" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path><g transform="{{pinA}}"><circle r="8" fill="#FB8120" stroke="white" stroke-width="2"></circle></g><g transform="{{pinB}}"><circle r="8" fill="#1E9E5A" stroke="white" stroke-width="2"></circle></g><g id="pt-wide-marker"><circle r="19" fill="#176FB7" opacity=".2" class="pt-pulse"></circle><circle r="11" fill="#176FB7" stroke="white" stroke-width="3"></circle><g id="pt-wide-truck"><path d="M-7 2v-7h8v3h3l3 3v1z" fill="#fff"></path><circle cx="-4" cy="3" r="1.8" fill="#fff"></circle><circle cx="4" cy="3" r="1.8" fill="#fff"></circle></g></g></svg><div class="pt-gps">GPS DEMO · {{nowCity}}<small>{{pct}}% of route complete</small></div></div>
-    <div class="patmos-tracking-phone" style="flex: 0 0 auto; width: 340px; height: 700px; background: #0A1424; border-radius: 56px; padding: 12px; box-sizing: border-box; box-shadow: 0 50px 100px rgba(10,35,66,.35), inset 0 0 0 2px #2A3A55; position: relative">
-      <div style="position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 108px; height: 32px; background: #0A1424; border-radius: 20px; z-index: 3"></div>
-      <div style="width: 100%; height: 100%; background: #FFFFFF; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column">
-        <div style="padding: 20px 26px 0; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700"><span>9:41</span><span style="display: flex; gap: 5px; align-items: center"><svg width="18" height="12" sc-camel-view-box="0 0 18 12" aria-hidden="true"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3H9zM13 11h2V1h-2z" fill="#0A2342"></path></svg><svg width="16" height="12" sc-camel-view-box="0 0 24 18" fill="none" stroke="#0A2342" stroke-width="2.6" aria-hidden="true"><path d="M2 6a15 15 0 0 1 20 0M5.5 9.5a10 10 0 0 1 13 0M9 13a5 5 0 0 1 6 0"></path></svg><svg width="24" height="12" sc-camel-view-box="0 0 24 12" aria-hidden="true"><rect x="1" y="1" width="19" height="10" rx="3" fill="none" stroke="#0A2342" stroke-width="1.4"></rect><rect x="3" y="3" width="15" height="6" rx="1.5" fill="#0A2342"></rect></svg></span></div>
-        <div style="padding: 22px 18px 4px; display: flex; justify-content: space-between; align-items: center"><img src="assets/patmos-logo.webp" alt="Patmos" style="height: 28px"><span style="padding: 6px 11px; border-radius: 999px; background: {{stBg}}; font-size: 12px; font-weight: 800">{{stText}}</span></div>
-        <div style="padding: 0 18px; font-size: 14px; color: #3F526C; font-weight: 600">Order #PT-48291 · {{trkVehShort}}</div>
-        <div class="patmos-tracking-map" style="position: relative; margin: 10px 12px 0; border-radius: 18px; overflow: hidden; background: #EDF2F7; box-shadow: inset 0 0 0 1px #E1E9F3">
-          <svg sc-camel-view-box="{{trkVB}}" aria-label="Map of your car's route" style="width: 100%; height: auto; aspect-ratio: 1.75; display: block">
-            <g class="patmos-map-states" fill="#F8FAFC" stroke="#D6E1EC" stroke-width="1.2" vector-effect="non-scaling-stroke"><sc-for list="{{states48}}" as="s" hint-placeholder-count="50"><path d="{{s.d}}" vector-effect="non-scaling-stroke"></path></sc-for></g>
-            <path class="patmos-map-road-base" d="{{roadsD}}" fill="none" stroke="#DCE4EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
-            <path class="patmos-map-road-lines" d="{{roadsD}}" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
-            <path id="patmos-trip-path" d="{{routeAll}}" fill="none" stroke="#9CC6F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
-            <path id="patmos-trip-progress" d="{{routeAll}}" pathLength="1000" stroke-dasharray="0 1000" fill="none" stroke="#176FB7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
-            <g transform="{{pinA}}"><path d="M0 0C-5 -7 -9 -11 -9 -16a9 9 0 1 1 18 0c0 5 -4 9 -9 16z" fill="#FB8120" stroke="#FFFFFF" stroke-width="2"></path><circle cy="-16" r="3.5" fill="#FFFFFF"></circle></g>
-            <g transform="{{pinB}}"><path d="M0 0C-5 -7 -9 -11 -9 -16a9 9 0 1 1 18 0c0 5 -4 9 -9 16z" fill="#176FB7" stroke="#FFFFFF" stroke-width="2"></path><circle cy="-16" r="3.5" fill="#FFFFFF"></circle></g>
-            <g id="patmos-trip-marker">
-              <circle r="20" fill="#176FB7" opacity=".2" class="pt-pulse"></circle>
-              <circle r="13" fill="#176FB7" stroke="#FFFFFF" stroke-width="3"></circle>
-              <g id="patmos-trip-truck"><path d="M-7 2v-7h8v3h3l3 3v1z" fill="#FFFFFF"></path><circle cx="-4" cy="3" r="1.8" fill="#FFFFFF"></circle><circle cx="4" cy="3" r="1.8" fill="#FFFFFF"></circle></g>
-            </g>
-          </svg>
-          <span class="patmos-map-city" style="position: absolute; left: {{labAl}}%; top: {{labAt}}%; transform: translate(-50%, 6px); padding: 4px 9px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 4px 10px rgba(10,35,66,.18); font-size: 11px; font-weight: 800; white-space: nowrap">{{trkFrom}}</span>
-          <span class="patmos-map-city" style="position: absolute; left: {{labBl}}%; top: {{labBt}}%; transform: translate(-50%, 6px); padding: 4px 9px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 4px 10px rgba(10,35,66,.18); font-size: 11px; font-weight: 800; white-space: nowrap">{{trkTo}}</span>
-        </div>
-        <div style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 6px">
-          <div style="font-weight: 800; font-size: 21px; letter-spacing: -0.01em">{{trkTitle}}</div>
-          <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #3F526C"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#3F526C" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg>Est. delivery: <strong style="color: #0A2342">{{etaDate}}</strong></div>
-        </div>
-        <div style="padding: 10px 14px 0; display: flex; flex-direction: column; gap: 2px">
-          <sc-for list="{{stages}}" as="st" hint-placeholder-count="5">
-            <div style="display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; background: {{st.rowBg}}">
-              <span style="width: 20px; height: 20px; border-radius: 50%; background: {{st.dot}}; border: 2px solid {{st.ring}}; box-sizing: border-box; display: grid; place-items: center; flex-shrink: 0"><svg width="11" height="11" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="4" aria-hidden="true" style="display: {{st.chk}}"><path d="M20 6 9 17l-5-5"></path></svg></span>
-              <span style="font-size: 14px; font-weight: 700; color: {{st.fg}}">{{st.label}}</span>
-            </div>
-          </sc-for>
-        </div>
-        <div style="margin: auto 12px 14px; padding: 12px; background: #0A2342; border-radius: 18px; display: flex; align-items: center; gap: 12px; color: #FFFFFF">
-          <img src="assets/driver.png" alt="Driver Michael R." style="width: 44px; height: 44px; border-radius: 50%">
-          <div style="flex: 1; font-size: 14px; line-height: 1.35">Your driver<br><strong style="font-size: 15px">Michael R.</strong></div>
-          <span style="display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #FB8120; color: #0A2342; border-radius: 12px; font-size: 15px; font-weight: 800"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="#0A2342" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>Call</span>
-        </div>
-      </div>
-    </div>
-
-    <div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 14px">
-      <sc-for list="{{toasts}}" as="n" hint-placeholder-count="4">
-        <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 16px 40px rgba(10,35,66,.1); opacity: {{n.op}}; transform: translateX({{n.tx}}px) scale({{n.sc}}); transition: all .5s ease">
-          <div style="width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; background: {{n.bg}}; display: grid; place-items: center"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="{{n.icon}}"></path></svg></div>
-          <div style="flex: 1"><div style="display: flex; justify-content: space-between; font-size: 13px; color: #51657F; font-weight: 700"><span>PATMOS</span><span>{{n.time}}</span></div><div style="font-weight: 800; font-size: 17px; margin-top: 2px">{{n.title}}</div><div style="font-size: 14px; color: #3F526C; margin-top: 2px; line-height: 1.45">{{n.body}}</div></div>
-        </div>
-      </sc-for>
-      <button sc-camel-on-click="{{replay}}" style="align-self: flex-start; margin-top: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 14px; border: 2px solid #0161B0; background: #FFFFFF; color: #0161B0; font-weight: 800; font-size: 16px"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0161B0" stroke-width="2.2" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"></path></svg>Replay the trip</button>
-    </div>
-  </div>
-</section>
+<!-- TRACKING — imported from the approved Patmos handoff -->
+<section id="tracking" style="background:#F3F7FC;overflow:hidden"><div id="patmos-handoff-tracking" style="max-width:1440px;margin:0 auto;min-height:120px" aria-label="Vehicle tracking demonstration"></div></section>
 
 <!-- VEHICLES -->
 <section class="pt-sec" id="vehicles" style="padding: 100px 24px; background: #FFFFFF">
@@ -1382,55 +1278,13 @@ class Component extends DCLogic {
   }
   componentDidMount() { var self = this; this.watchTrip(); window.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.mt = setTimeout(function () { self.measure(); }, 250); }
   componentWillUnmount() { clearTimeout(this.mobileStepTimer); cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); this.photoRequest = (this.photoRequest || 0) + 1; if (this.photoBlob) URL.revokeObjectURL(this.photoBlob); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
-  watchTrip() {
-    var section = document.getElementById('tracking');
-    if (!section || !window.IntersectionObserver) { this.startLoop(); return; }
-    var self = this;
-    this.tripObserver = new IntersectionObserver(function (entries) {
-      self.tripVisible = entries[0].isIntersecting;
-      if (self.tripVisible) self.startLoop();
-      else cancelAnimationFrame(self.tripFrame);
-    }, {threshold: .12});
-    this.tripObserver.observe(section);
-  }
+  watchTrip() { this.startLoop(); }
   startLoop() {
-    cancelAnimationFrame(this.tripFrame);
-    this.setState({ wp: 0 });
-    if (this.tripVisible === false) return;
-    var self = this, start, currentStage = 0;
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function frame(now) {
-      var path = document.getElementById('patmos-trip-path');
-      var marker = document.getElementById('patmos-trip-marker');
-      var truck = document.getElementById('patmos-trip-truck');
-      var trail = document.getElementById('patmos-trip-progress');
-      if (path && marker && truck && path.getAttribute('d')) {
-        if (start === undefined) start = now;
-        var elapsed = now - start;
-        var progress = Math.min(1, Math.max(0, (elapsed - 650) / 10000));
-        var length = path.getTotalLength(), distance = length * progress;
-        var point = path.getPointAtLength(distance);
-        var before = path.getPointAtLength(Math.max(0, distance - 6));
-        var after = path.getPointAtLength(Math.min(length, distance + 6));
-        var dx = after.x - before.x, dy = after.y - before.y;
-        var facing = dx < 0 ? -1 : 1;
-        var angle = Math.atan2(dy * facing, Math.abs(dx)) * 180 / Math.PI;
-        var scale = path.ownerSVGElement.viewBox.baseVal.width / 300 || 1;
-        marker.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ') scale(' + scale + ')');
-        truck.setAttribute('transform', 'rotate(' + angle + ') scale(' + facing + ' 1)');
-        if (trail) trail.setAttribute('stroke-dasharray', (progress * 1000) + ' 1000');
-        var wm = document.getElementById('pt-wide-marker'), wt = document.getElementById('pt-wide-truck'), wp2 = document.getElementById('pt-wide-progress');
-        if (wm) wm.setAttribute('transform', marker.getAttribute('transform'));
-        if (wt) wt.setAttribute('transform', truck.getAttribute('transform'));
-        if (wp2) wp2.setAttribute('stroke-dasharray', (progress * 1000) + ' 1000');
-        var stage = elapsed < 300 ? 0 : elapsed < 650 ? 1 : 2 + Math.floor(progress * 9);
-        if (stage !== currentStage) { currentStage = stage; self.setState({ wp: stage }); }
-        if (reduce) { self.setState({ wp: 11 }); return; }
-        if (elapsed > 13200) { self.startLoop(); return; }
-      }
-      self.tripFrame = requestAnimationFrame(frame);
-    }
-    this.tripFrame = requestAnimationFrame(frame);
+    var self=this; setTimeout(function(){
+      var a=self.state.origin,b=self.state.pin;
+      if(a&&b&&a!==b&&a!=='AK'&&a!=='HI'&&b!=='AK'&&b!=='HI') window.patmosSetTrack?.({from:a,to:b,miles:ptMiles(a,b)});
+      else window.patmosSetTrack?.({from:'FL',to:'CA',miles:2730});
+    },0);
   }
   renderVals() {
     var s = this.state, self = this, scale = this.props.priceScale ?? 1;
@@ -1611,6 +1465,7 @@ class Component extends DCLogic {
       openBg: s.trip === 'one-way' ? '#0B3F7A' : 'transparent', openFg: s.trip === 'one-way' ? '#FFFFFF' : '#0A2342', openSh: s.trip === 'one-way' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
       encBg: s.trip === 'round-trip' ? '#0B3F7A' : 'transparent', encFg: s.trip === 'round-trip' ? '#FFFFFF' : '#0A2342', encSh: s.trip === 'round-trip' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
       isOneWay: s.trip === 'one-way', isRoundTrip: s.trip === 'round-trip',
+      carrierOpen: s.quoteCarrier !== 'enc', carrierEnc: s.quoteCarrier === 'enc', chooseCarrierOpen: function(){self.setState({quoteCarrier:'open'});}, chooseCarrierEnc: function(){self.setState({quoteCarrier:'enc'});},
       pickOneWay: function () { self.setState({ trip: 'one-way', rDate: '', cal: null, quoteResult: '' }); },
       pickRoundTrip: function () { self.setState({ trip: 'round-trip', cal: null, quoteResult: '' }); },
       closeMobileMenu: function (event) {
@@ -1651,7 +1506,7 @@ class Component extends DCLogic {
         var roundTrip = self.state.trip === 'round-trip';
         var legPrice = ptPrice(ptMiles(origin, destination), multiplier, scale);
         var price = roundTrip ? legPrice * 2 : legPrice;
-        if (window.patmosStartFlow) { window.patmosStartFlow({from:originText,to:destinationText,vehicle:PT_VNAME[s.veh],pickup:self.state.pDate || '',returnDate:self.state.rDate || '',roundTrip:roundTrip,miles:ptMiles(origin,destination),price:price,origin:origin,destination:destination,route:ptTrack(origin,destination).poly,states:PT_GEO_LIST.filter(function(g){return g.ab!=='AK'&&g.ab!=='HI'}),roads:PT_ROADS}); return; }
+        if (window.patmosStartFlow) { window.patmosStartFlow({from:originText,to:destinationText,vehicle:PT_VNAME[s.veh],vehKey:s.veh,carrier:self.state.quoteCarrier || 'open',pickup:self.state.pDate || '',returnDate:self.state.rDate || '',roundTrip:roundTrip,miles:ptMiles(origin,destination),price:price,origin:origin,destination:destination,route:ptTrack(origin,destination).poly,states:PT_GEO_LIST.filter(function(g){return g.ab!=='AK'&&g.ab!=='HI'}),roads:PT_ROADS}); return; }
         window.patmosOpenQuote(quoteTrigger,true);
         self.setState({ quoteResult: PT_NAMES[origin] + (roundTrip ? ' ↔ ' : ' → ') + PT_NAMES[destination] + ': ' + ptMoney(price) + ' approximate ' + (roundTrip ? 'round-trip total' : 'one-way total') + ' for ' + PT_VNAME[s.veh].toLowerCase() + '. Final pricing depends on your exact locations and dates.' });
       },
@@ -1762,38 +1617,5 @@ class Component extends DCLogic {
 </script>
 
 
-<script>
-(function(){
-'use strict';
-const labels=['Car','Timing','Carrier','Contact','Price'],tips=['Tell us if your vehicle runs.','Pick the timing that works for you.','Choose your preferred carrier.','Check your contact details.','Your estimate is ready.'];
-let flow,details,step=0,answers={},previousKey='',buildTimer,tipTimer,opener;
-const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
-function mapHTML(d,progress){if(!d?.route?.length)return '';const p=d.route, path=p.map((v,i)=>(i?'L':'M')+v.join(' ')).join(' '),xs=p.map(v=>v[0]),ys=p.map(v=>v[1]),x=Math.min(...xs)-60,y=Math.min(...ys)-60,w=Math.max(...xs)-x+60,h=Math.max(...ys)-y+60,point=p[Math.min(p.length-1,Math.round((p.length-1)*progress))];return '<svg viewBox="'+[x,y,w,h].join(' ')+'" aria-label="Your estimated route"><g fill="#f6f4ec" stroke="#d3ccbb" stroke-width="1">'+d.states.map(s=>'<path d="'+esc(s.d)+'" fill="'+(s.ab===d.origin?'#fb8120':s.ab===d.destination?'#82b8ed':'#f6f4ec')+'"/>').join('')+'</g><path d="'+esc(d.roads)+'" fill="none" stroke="#f4c55c" stroke-width="1.5"/><path d="'+path+'" stroke="#0161b0" stroke-width="5" fill="none" stroke-linecap="round"/><g transform="translate('+point.join(' ')+')"><circle r="12" fill="#0161b0" stroke="white" stroke-width="2"/><path d="M-7 2v-7h8v3h3l3 3v1z" fill="white"/><circle cx="-4" cy="3" r="1.8" fill="white"/><circle cx="4" cy="3" r="1.8" fill="white"/></g></svg>'}
-function estimate(carrier=answers.carrier){const mult={open:1,enclosed:1.45,expedited:1.25}[carrier]||1;return Math.round((details.price*mult+(answers.runs==='no'?150:0)+(answers.timing==='asap'?175:0))/5)*5}
-function choose(name,value){answers[name]=value;render();if(step<2)setTimeout(()=>{if(flow.open&&answers[name]===value){step++;render()}},300)}
-function option(name,value,title,extra=''){return '<button type="button" data-name="'+name+'" data-value="'+value+'" aria-pressed="'+(answers[name]===value)+'">'+extra+esc(title)+'</button>'}
-function render(){if(!flow?.open)return;clearInterval(tipTimer);const active=Math.min(step,4);let body='',next='Next →',disabled=false;
-if(step===0){body='<h2>Does your '+esc(details.vehicle.toLowerCase())+' run?</h2><div class="pt-flow-options">'+option('runs','yes','Yes, it runs and drives')+option('runs','no','No, it needs special handling')+'</div>';disabled=!answers.runs}
-if(step===1){body='<h2>How soon do you need pickup?</h2><div class="pt-flow-options">'+[['asap','ASAP'],['this_week','This week'],['two_weeks','Within 2 weeks'],['checking','Just checking']].map(v=>option('timing',v[0],v[1])).join('')+'</div>';disabled=!answers.timing}
-if(step===2){body='<h2>Choose your carrier</h2><div class="pt-flow-options">'+[['open','Open carrier','assets/transport-open.webp'],['enclosed','Enclosed carrier','assets/transport-enclosed.webp'],['expedited','Expedited','assets/open-carrier.webp']].map(v=>option('carrier',v[0],v[1]+' · '+money(estimate(v[0])),'<img src="'+v[2]+'" alt="">')).join('')+'</div>'}
-if(step===3){body='<h2>Where should we send your quote?</h2><form id="pt-flow-contact" class="pt-flow-options"><label>Full name<input name="name" autocomplete="name" required value="'+esc(answers.name)+'"></label><label>Mobile phone<input name="phone" type="tel" autocomplete="tel" required value="'+esc(answers.phone)+'"></label><label>Email<input name="email" type="email" autocomplete="email" required value="'+esc(answers.email)+'"></label><small>Contact submission is not connected yet. Your information stays in this form.</small></form>';next='Show my price →'}
-if(step===4){body='<h2>Building your price…</h2><progress id="pt-build-progress" max="5" value="0" style="width:100%;height:16px"></progress><div id="pt-build-checks">Checking route…</div>';next='Calculating…';disabled=true}
-if(step===5){body='<h2>Your estimated shipping price</h2><div style="font-size:44px;font-weight:800;color:#0161b0">'+money(estimate())+'</div><p>Estimated total · final price subject to carrier availability. No payment collected.</p><div class="pt-flow-options">'+[['open','Open'],['enclosed','Enclosed'],['expedited','Expedited']].map(v=>option('carrier',v[0],v[1]+' · '+money(estimate(v[0])))).join('')+'</div>';next='Finish estimate →'}
-if(step===6){body='<h2>Your estimate is ready!</h2><p>'+money(estimate())+' estimated total. This is not a confirmed reservation.</p><img src="assets/dax-mascot.webp" alt="" style="width:120px">';next='Done'}
-flow.innerHTML='<button type="button" class="pt-flow-close" aria-label="Close">×</button><div class="pt-flow-layout"><aside class="pt-flow-side"><strong>YOUR ROUTE</strong>'+mapHTML(details,active/4)+'<strong>'+esc(details.from)+' → '+esc(details.to)+'</strong><small>Approx. '+Math.round(details.miles).toLocaleString()+' mi · '+(details.roundTrip?'Round trip':'One way')+'</small><small>'+esc(details.vehicle)+' · '+esc(details.pickup||'Pickup date flexible')+'</small><small>'+esc(details.returnDate?'Return: '+details.returnDate:'')+'</small><div class="pt-flow-tip">'+tips[active]+'</div><img class="pt-flow-duck" src="assets/dax-mascot.webp" alt=""></aside><div class="pt-flow-main"><div class="pt-flow-steps">'+labels.map((v,i)=>'<span class="'+(i===active?'active':i<active?'done':'')+'"><b>'+(i<active?'✓':i+1)+'</b>'+v+'</span>').join('')+'</div>'+body+'<div class="pt-flow-nav"><button type="button" data-back '+(step===0||step===4?'disabled':'')+'>Back</button><small>Step '+(active+1)+' of 5</small><button type="button" data-next '+(disabled?'disabled':'')+'>'+next+'</button></div></div></div>';
-flow.querySelector('.pt-flow-close').onclick=()=>flow.close();flow.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>choose(b.dataset.name,b.dataset.value));
-flow.querySelector('[data-back]').onclick=()=>{step=step===5?3:Math.max(0,step-1);render()};
-flow.querySelector('[data-next]').onclick=()=>{if(step===3){const f=flow.querySelector('form');if(!f.reportValidity())return;if(f.elements.phone.value.replace(/\D/g,'').length<7){f.elements.phone.setCustomValidity('Enter a valid phone number');f.elements.phone.reportValidity();f.elements.phone.setCustomValidity('');return}Object.assign(answers,Object.fromEntries(new FormData(f)));step=4;render();let t=0;clearInterval(buildTimer);buildTimer=setInterval(()=>{if(!flow.open){clearInterval(buildTimer);return}t++;const bar=flow.querySelector('progress');if(bar)bar.value=t;const checks=flow.querySelector('#pt-build-checks');if(checks)checks.textContent=['Checking route…','✓ Route calculated','✓ Vehicle verified','✓ Carrier option selected','✓ Estimate calculated','Complete'][t];if(t>=5){clearInterval(buildTimer);step=5;render()}},1000);return}if(step===6){flow.close();return}step++;render()};
-const form=flow.querySelector('form');if(form){form.addEventListener('input',e=>{if(e.target.name)answers[e.target.name]=e.target.value});form.addEventListener('submit',e=>{e.preventDefault();flow.querySelector('[data-next]').click()})}
-tipTimer=setInterval(()=>{const tip=flow.querySelector('.pt-flow-tip'),duck=flow.querySelector('.pt-flow-duck');if(tip)tip.textContent=tips[active];if(duck&&duck.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)duck.animate([{transform:'translateY(0)'},{transform:'translateY(-8px)'},{transform:'translateY(0)'}],{duration:450})},9000);
-}
-window.patmosStartFlow=function(d){details=d;const key=[d.from,d.to,d.vehicle,d.pickup,d.returnDate,d.roundTrip].join('|');if(key!==previousKey){answers={carrier:'open'};step=0;previousKey=key}if(step===4)step=3;const existing=document.getElementById('patmos-quote-dialog');opener=document.activeElement;if(existing?.open)existing.close();if(!flow){flow=document.createElement('dialog');flow.className='pt-flow-dialog';flow.setAttribute('aria-label','Car shipping quote');document.body.append(flow);flow.addEventListener('close',()=>{clearInterval(buildTimer);clearInterval(tipTimer);opener?.focus?.()})}flow.showModal();render()};
-function busy(){return !!document.querySelector('dialog[open]')||!!document.activeElement?.closest('#patmos-quote')}
-function openQuote(trigger){document.querySelector('.pt-promo-dialog[open]')?.close();document.querySelector('.pt-nudge')?.remove();window.patmosOpenQuote?.(trigger)}
-function promo(){if(busy()){setTimeout(promo,10000);return}try{if(sessionStorage.getItem('pt-promo-shown'))return;sessionStorage.setItem('pt-promo-shown','1')}catch(e){}const d=document.createElement('dialog');d.className='pt-promo-dialog';d.setAttribute('aria-label','Free car shipping quote');const svg=document.querySelector('.pt-track-wide svg')?.cloneNode(true);if(svg){svg.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));svg.classList.add('pt-promo-map')}d.innerHTML='<button class="pt-flow-close" aria-label="Close">×</button><div class="pt-promo-inner"><div><img src="assets/patmos-logo.webp" alt="Patmos" style="width:110px;background:white;border-radius:8px;padding:7px"><h2>Save your<br><span style="color:#ffbc80">nerves.</span></h2><p>Shipping a car across the U.S.?<br>Get your free estimate in minutes.</p><button class="pt-promo-cta">Get a free quote →</button><button class="pt-promo-later">Maybe later</button></div><img class="pt-promo-duck" src="assets/dax-mascot.webp" alt=""></div>';if(svg)d.querySelector('.pt-promo-inner').prepend(svg);document.body.append(d);d.querySelector('.pt-flow-close').onclick=()=>d.close();d.querySelector('.pt-promo-later').onclick=()=>d.close();d.querySelector('.pt-promo-cta').onclick=()=>openQuote(document.querySelector('#patmos-quote button[type=submit]'));d.addEventListener('close',()=>d.remove());d.showModal()}
-let n=0;function nudge(){if(n>=3||busy()||document.querySelector('.pt-nudge'))return;n++;const a=document.createElement('div');a.className='pt-nudge';a.innerHTML='<img src="assets/dax-mascot.webp" alt=""><div><strong>Quack-quack! Car ship?</strong><br><button>Free quote →</button></div><button class="pt-nudge-close" aria-label="Dismiss">×</button>';document.body.append(a);a.querySelector('div button').onclick=()=>openQuote(document.querySelector('#patmos-quote button[type=submit]'));a.querySelector('.pt-nudge-close').onclick=()=>a.remove();setTimeout(()=>a.remove(),9000)}
-setTimeout(promo,60000);setInterval(nudge,180000);
-})();
-</script>
+
 </body></html>
