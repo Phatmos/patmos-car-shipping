@@ -518,7 +518,7 @@ input,select,button{font:inherit}
           </sc-if>
         </div>
         <div style="position: relative">
-          <div style="display: flex; gap: 10px"><button type="button" sc-camel-on-click="{{calPOpen}}" style="flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid {{calPBd}}; border-radius: 14px; background: #FFFFFF; cursor: pointer; text-align: left; color: #0A2342"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A3F7A" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">Pickup date</span><span style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pDateTxt}}</span></span><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A2342" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" sc-camel-on-click="{{calROpen}}" style="flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid {{calRBd}}; border-radius: 14px; background: #FFFFFF; cursor: pointer; text-align: left; color: #0A2342"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A3F7A" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">Return date</span><span style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rDateTxt}}</span></span><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A2342" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
+          <div style="display: flex; gap: 10px"><button type="button" sc-camel-on-click="{{calPOpen}}" style="flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid {{calPBd}}; border-radius: 14px; background: #FFFFFF; cursor: pointer; text-align: left; color: #0A2342"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A3F7A" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">Pickup date</span><span style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pDateTxt}}</span></span><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A2342" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><sc-if value="{{isRoundTrip}}" hint-placeholder-val="{{ false }}"><button type="button" sc-camel-on-click="{{calROpen}}" style="flex: 1 1 0; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1.5px solid {{calRBd}}; border-radius: 14px; background: #FFFFFF; cursor: pointer; text-align: left; color: #0A2342"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A3F7A" stroke-width="2" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">Return date</span><span style="font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{rDateTxt}}</span></span><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0A2342" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if></div>
           <sc-if value="{{calOpen}}" hint-placeholder-val="{{ false }}">
             <div class="pt-cal" style="position: absolute; left: -8px; right: -8px; top: calc(100% + 10px); z-index: 30; background: #FFFFFF; border-radius: 22px; padding: 18px; box-shadow: 0 30px 70px rgba(10,35,66,.3); border: 1px solid #E1E9F3; animation: ptPop .18s ease-out">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
@@ -542,8 +542,8 @@ input,select,button{font:inherit}
           </sc-if>
         </div>
         <div style="display: flex; gap: 6px; padding: 5px; background: #EEF3F9; border-radius: 14px">
-          <button type="button" sc-camel-on-click="{{pickOpen}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{openBg}}; color: {{openFg}}; box-shadow: {{openSh}}">Open carrier</button>
-          <button type="button" sc-camel-on-click="{{pickEnc}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{encBg}}; color: {{encFg}}; box-shadow: {{encSh}}">Enclosed carrier</button>
+          <button type="button" sc-camel-on-click="{{pickOneWay}}" aria-pressed="{{isOneWay}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{openBg}}; color: {{openFg}}; box-shadow: {{openSh}}">One way</button>
+          <button type="button" sc-camel-on-click="{{pickRoundTrip}}" aria-pressed="{{isRoundTrip}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{encBg}}; color: {{encFg}}; box-shadow: {{encSh}}">Round trip</button>
         </div>
         <button type="submit" class="pt-btn" style="border: 0; cursor: pointer; padding: 18px; border-radius: 14px; background: linear-gradient(180deg, #FF9440 0%, #FB8120 100%); color: #0A2342; font-weight: 800; font-size: 18px; box-shadow: none">Get My Instant Quote →</button>
         <div class="patmos-quote-benefits"><span>✓ No credit card</span><span>✓ No spam calls</span><span>✓ Free to compare</span></div>
@@ -1282,7 +1282,7 @@ var PT_BRANDS = ['Toyota', 'Ford', 'Chevrolet', 'Honda', 'Tesla', 'BMW', 'Merced
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { origin: null, hover: null, pin: null, veh: 'mid', vehOpen: false, trans: 'open', faq: 0, faqCat: 0, wp: 0, showVeh: 'mpick', opt: 'open', fdir: 'in', month: 9, rdir: 'FL', exr: 0, ck: {}, hp: 1, snx: 50, sny: 100, dash: 100000, faqQ: '' };
+    this.state = { origin: null, hover: null, pin: null, veh: 'mid', vehOpen: false, trip: 'one-way', faq: 0, faqCat: 0, wp: 0, showVeh: 'mpick', opt: 'open', fdir: 'in', month: 9, rdir: 'FL', exr: 0, ck: {}, hp: 1, snx: 50, sny: 100, dash: 100000, faqQ: '' };
     var self = this;
     this.howRef = function (el) { self.howEl = el; };
     this.snakeRef = function (el) { self.snakeEl = el; };
@@ -1534,9 +1534,11 @@ class Component extends DCLogic {
       popular: popList.map(function (ab) { var on = ab === dest; return { label: o + ' → ' + ab, bg: on ? '#FB8120' : 'transparent', bd: on ? '#FB8120' : '#2F4E7A', go: function () { self.setState({ pin: ab }); self.startLoop(); } }; }),
       vehGroups: groups, vehOpen: s.vehOpen, vehName: PT_VNAME[s.veh], vehImg: PT_IMG[s.veh], vehIcon: PT_ICON[s.veh], vehBd: s.vehOpen ? '#0161B0' : '#DCE6F2', chev: s.vehOpen ? 180 : 0,
       toggleVeh: function () { self.setState({ vehOpen: !self.state.vehOpen }); },
-      openBg: s.trans === 'open' ? '#0B3F7A' : 'transparent', openFg: s.trans === 'open' ? '#FFFFFF' : '#0A2342', openSh: s.trans === 'open' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
-      encBg: s.trans === 'enclosed' ? '#0B3F7A' : 'transparent', encFg: s.trans === 'enclosed' ? '#FFFFFF' : '#0A2342', encSh: s.trans === 'enclosed' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
-      pickOpen: function () { self.setState({ trans: 'open' }); }, pickEnc: function () { self.setState({ trans: 'enclosed' }); },
+      openBg: s.trip === 'one-way' ? '#0B3F7A' : 'transparent', openFg: s.trip === 'one-way' ? '#FFFFFF' : '#0A2342', openSh: s.trip === 'one-way' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
+      encBg: s.trip === 'round-trip' ? '#0B3F7A' : 'transparent', encFg: s.trip === 'round-trip' ? '#FFFFFF' : '#0A2342', encSh: s.trip === 'round-trip' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
+      isOneWay: s.trip === 'one-way', isRoundTrip: s.trip === 'round-trip',
+      pickOneWay: function () { self.setState({ trip: 'one-way', rDate: '', cal: null, quoteResult: '' }); },
+      pickRoundTrip: function () { self.setState({ trip: 'round-trip', cal: null, quoteResult: '' }); },
       closeMobileMenu: function (event) {
         if (event.target.closest('a')) event.currentTarget.open = false;
       },
@@ -1570,8 +1572,10 @@ class Component extends DCLogic {
           self.setState({ quoteResult: 'This shipment requires custom pricing.' });
           return;
         }
-        var price = ptPrice(ptMiles(origin, destination), multiplier * (s.trans === 'enclosed' ? 1.45 : 1), scale);
-        self.setState({ quoteResult: PT_NAMES[origin] + ' → ' + PT_NAMES[destination] + ': ' + ptMoney(price) + ' estimated for ' + PT_VNAME[s.veh].toLowerCase() + ' via ' + s.trans + ' transport. Final pricing depends on your exact locations and dates.' });
+        var roundTrip = self.state.trip === 'round-trip';
+        var legPrice = ptPrice(ptMiles(origin, destination), multiplier, scale);
+        var price = roundTrip ? legPrice * 2 : legPrice;
+        self.setState({ quoteResult: PT_NAMES[origin] + (roundTrip ? ' ↔ ' : ' → ') + PT_NAMES[destination] + ': ' + ptMoney(price) + ' approximate ' + (roundTrip ? 'round-trip total' : 'one-way total') + ' for ' + PT_VNAME[s.veh].toLowerCase() + '. Final pricing depends on your exact locations and dates.' });
       },
       flcaPrice: ptMoney(flca(1)), inspect: inspIcons.map(function (x) { return { label: x[0], icon: x[1] }; }),
       routeAll: all, routeDone: done, roadsD: PT_ROADS, trkVB: [vx0, vy0, vw, vh2].map(function (v) { return Math.round(v); }).join(' '), trkFrom: fromC, trkTo: toC, trkVeh: PT_VNAME[s.veh].toUpperCase(), trkVehShort: PT_VNAME[s.veh],
