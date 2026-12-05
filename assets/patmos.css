@@ -45,3 +45,38 @@ html { scroll-behavior: smooth; }
   .pt-marq, .pt-marqr, .pt-drive, .pt-float, .pt-roadln { animation: none !important; }
   .pt-car { transition: none !important; }
 }
+
+.dax-bob {
+  display: block;
+  height: auto;
+  pointer-events: none;
+  animation: dax-bob 3.8s ease-in-out infinite;
+}
+.dax-quote-perch {
+  position: absolute;
+  z-index: 3;
+  width: clamp(50px, 5vw, 78px);
+  top: -66px;
+  right: 18px;
+}
+.dax-quote-title { padding-right: 18px; }
+.dax-photo-panel { position: relative; }
+.dax-photo-perch {
+  position: absolute;
+  z-index: 1;
+  width: 62px;
+  top: -76px;
+  right: 18px;
+  animation-delay: -.9s;
+}
+@keyframes dax-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (max-width: 760px) {
+  .dax-quote-perch { top: -49px; right: 12px; }
+  .dax-quote-title { padding-right: 34px; }
+  .dax-photo-panel { margin-top: 20px; }
+  .dax-photo-perch { width: 50px; top: -61px; right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .dax-bob { animation: none; } }
