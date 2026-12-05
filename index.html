@@ -451,7 +451,7 @@ input,select,button{font:inherit}
 .pt-hdr img{height:34px!important}
 }
 </style>
-<link rel="stylesheet" href="assets/patmos.css?v=mobile-night-route">
+<link rel="stylesheet" href="assets/patmos.css?v=mobile-stage-stops">
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -1288,6 +1288,37 @@ class Component extends DCLogic {
     this.snakeRef = function (el) { self.snakeEl = el; };
     this.onScroll = function () { if (self.raf) return; self.raf = requestAnimationFrame(function () { self.raf = 0; self.measure(); }); };
   }
+  mobileStepProgress(container, top, viewportHeight) {
+    var rail = container.querySelector('.pt-msnake');
+    var railHeight = rail.clientHeight || 1;
+    var target = Math.max(0, Math.min(1, (viewportHeight * .7 - top) / railHeight));
+    var stops = Array.from(container.querySelectorAll('.pt-row3'), function (row) {
+      return (row.getBoundingClientRect().top + 30 - top) / railHeight;
+    });
+    var previous = this.mobileStepTarget ?? 0;
+    this.mobileStepTarget = target;
+    if (target < previous - .003) {
+      clearTimeout(this.mobileStepTimer);
+      this.mobileStepHold = null;
+      this.mobileStepNext = stops.filter(function (stop) { return stop < target; }).length;
+    }
+    var next = this.mobileStepNext ?? 0;
+    if (this.mobileStepHold == null && next < stops.length && target >= stops[next]) {
+      var self = this;
+      this.mobileStepHold = next;
+      this.mobileStepNext = next + 1;
+      this.mobileStepTimer = setTimeout(function () {
+        self.mobileStepHold = null;
+        self.measure();
+      }, 420);
+    }
+    var progress = this.mobileStepHold == null ? target : stops[this.mobileStepHold];
+    container.querySelectorAll('.pt-row3').forEach(function (row, index) {
+      row.toggleAttribute('data-step-reached', progress >= stops[index]);
+      row.toggleAttribute('data-step-stop', index === this.mobileStepHold);
+    }, this);
+    return progress;
+  }
   measure() {
     var el = this.howEl, path = this.snakeEl; if (!el) return;
     var r = el.getBoundingClientRect(), vh = window.innerHeight || 800;
@@ -1297,9 +1328,7 @@ class Component extends DCLogic {
     var mp = Math.max(0, Math.min(1, (vh * 0.7 - r.top) / Math.max(1, r.height)));
     if ((window.innerWidth || 1200) <= 760) {
       p = 1;
-      el.querySelectorAll('.pt-row3').forEach(function (row) {
-        row.toggleAttribute('data-step-reached', row.getBoundingClientRect().top + 30 <= vh * .7);
-      });
+      mp = this.mobileStepProgress(el, r.top, vh);
     }
     p = Math.max(0, Math.min(1, p));
     var nx = 50, ny = p * 100, dash = p >= 1 ? 100000 : 0;
@@ -1315,7 +1344,7 @@ class Component extends DCLogic {
     if (Math.abs(p - this.state.hp) > 0.002 || Math.abs(dash - this.state.dash) > 2 || Math.abs(mp - (this.state.mp || 0)) > 0.004) this.setState({ hp: p, snx: nx, sny: ny, dash: dash, mp: mp });
   }
   componentDidMount() { var self = this; this.watchTrip(); window.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.mt = setTimeout(function () { self.measure(); }, 250); }
-  componentWillUnmount() { cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); clearTimeout(this.aiT); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
+  componentWillUnmount() { clearTimeout(this.mobileStepTimer); cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); clearTimeout(this.aiT); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
   runAi(src) { var self = this; clearTimeout(this.aiT); this.setState({ aiImg: src, aiStage: 'scan', aiVeh: this.state.veh }); this.aiT = setTimeout(function () { self.setState({ aiStage: 'done' }); }, 1800); }
   watchTrip() {
     var section = document.getElementById('tracking');

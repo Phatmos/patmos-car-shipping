@@ -412,3 +412,14 @@ html.patmos-dialog-open { overflow: hidden; }
     box-shadow: 0 2px 8px #051121aa !important;
   }
 }
+
+@media (max-width: 760px) {
+  #quote .pt-heroform { margin-top: 78px; }
+  #quote .dax-quote-perch { width: clamp(111px, 29vw, 133px); }
+  #how .patmos-step-progress { transition: height .15s ease-out; }
+  #how .patmos-step-truck { transition: top .15s ease-out; }
+  #how .pt-row3[data-step-stop] { border-color: #f6b676; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #how .patmos-step-progress, #how .patmos-step-truck { transition: none; }
+}
