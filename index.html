@@ -549,14 +549,14 @@ input,select,button{font:inherit}
 </section>
 
 <!-- BRANDS -->
-<section style="background: #FFFFFF; padding: 72px 0 24px; overflow: hidden">
+<section class="patmos-brands" style="background: #FFFFFF; padding: 52px 0 24px; overflow: hidden">
   <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center">
     <h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 800; letter-spacing: -0.02em">We ship every make and model</h2>
     <p style="margin: 0; font-size: 19px; color: #3F526C; display: flex; align-items: center; gap: 18px">From a family Honda to a Lamborghini — door to door.</p>
   </div>
   <div style="margin-top: 26px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)">
-    <div class="pt-marq" style="display: flex; width: max-content; padding: 8px 0 8px"><sc-for list="{{brandsA}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap">{{br.n}}</span></sc-for></div>
-    <div class="pt-marqr" style="display: flex; width: max-content; padding: 8px 0 14px"><sc-for list="{{brandsB}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap">{{br.n}}</span></sc-for></div>
+    <div class="pt-marq" style="display: flex; width: max-content; padding: 8px 0 8px"><sc-for list="{{brandsA}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" loading="lazy">{{br.n}}</span></sc-for></div>
+    <div class="pt-marqr" style="display: flex; width: max-content; padding: 8px 0 14px"><sc-for list="{{brandsB}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" loading="lazy">{{br.n}}</span></sc-for></div>
   </div>
 </section>
 
@@ -723,14 +723,14 @@ input,select,button{font:inherit}
             <g fill="#F8FAFC" stroke="#D6E1EC" stroke-width="1.2" vector-effect="non-scaling-stroke"><sc-for list="{{states48}}" as="s" hint-placeholder-count="50"><path d="{{s.d}}" vector-effect="non-scaling-stroke"></path></sc-for></g>
             <path d="{{roadsD}}" fill="none" stroke="#DCE4EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
             <path d="{{roadsD}}" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
-            <path d="{{routeAll}}" fill="none" stroke="#9CC6F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+            <path id="patmos-trip-path" d="{{routeAll}}" fill="none" stroke="#9CC6F0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
             <path d="{{routeDone}}" fill="none" stroke="#176FB7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
             <g transform="{{pinA}}"><path d="M0 0C-5 -7 -9 -11 -9 -16a9 9 0 1 1 18 0c0 5 -4 9 -9 16z" fill="#FB8120" stroke="#FFFFFF" stroke-width="2"></path><circle cy="-16" r="3.5" fill="#FFFFFF"></circle></g>
             <g transform="{{pinB}}"><path d="M0 0C-5 -7 -9 -11 -9 -16a9 9 0 1 1 18 0c0 5 -4 9 -9 16z" fill="#176FB7" stroke="#FFFFFF" stroke-width="2"></path><circle cy="-16" r="3.5" fill="#FFFFFF"></circle></g>
-            <g style="transform: {{truckTf}}; transition: transform 1.3s ease-in-out">
+            <g id="patmos-trip-marker">
               <circle r="20" fill="#176FB7" opacity=".2" class="pt-pulse"></circle>
               <circle r="13" fill="#176FB7" stroke="#FFFFFF" stroke-width="3"></circle>
-              <path d="M-7 3v-8h8v3h3l3 3v2z" fill="#FFFFFF"></path><circle cx="-4" cy="4" r="1.8" fill="#FFFFFF"></circle><circle cx="4" cy="4" r="1.8" fill="#FFFFFF"></circle>
+              <g id="patmos-trip-truck"><path d="M-7 2v-7h8v3h3l3 3v1z" fill="#FFFFFF"></path><circle cx="-4" cy="3" r="1.8" fill="#FFFFFF"></circle><circle cx="4" cy="3" r="1.8" fill="#FFFFFF"></circle></g>
             </g>
           </svg>
           <span style="position: absolute; left: {{labAl}}%; top: {{labAt}}%; transform: translate(-50%, 6px); padding: 4px 9px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 4px 10px rgba(10,35,66,.18); font-size: 11px; font-weight: 800; white-space: nowrap">{{trkFrom}}</span>
@@ -820,7 +820,7 @@ input,select,button{font:inherit}
         </sc-for>
       </div>
       <div style="flex: 1 1 600px; min-width: 0; border-radius: 32px; overflow: hidden; background: #0A2342; color: #FFFFFF; box-shadow: 0 30px 70px rgba(10,35,66,.25); display: flex; flex-direction: column">
-        <div style="position: relative; aspect-ratio: 1252 / 300; overflow: hidden; background: {{optBg}}">
+        <div class="patmos-transport-photo" style="position: relative; aspect-ratio: 1252 / 300; overflow: hidden; background: {{optBg}}">
           <img src="{{optPhoto}}" alt="{{optPhotoAlt}}" style="width: 100%; height: 100%; object-fit: {{optFit}}; object-position: center; padding: {{optPad}}; box-sizing: border-box; display: block; filter: {{optFilter}}">
           <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, rgba(10,35,66,0), #0A2342)"></div>
         </div>
@@ -1271,7 +1271,11 @@ function ptISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padS
 function ptNice(iso) { var p = iso.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
 function ptMobScroll(sel) { if ((window.innerWidth || 1200) >= 760) return; setTimeout(function () { var el = document.querySelector(sel); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 140); }
 var PT_LOGOS_A = [['Tesla','',32],['BMW','',32],['Mercedes-Benz','',32],['Jeep','',24],['Ram','',32],['Nissan','',32],['Hyundai','',22],['Kia','',18],['Toyota','',26]], PT_LOGOS_B = [['Honda','',32],['Ford','',24],['Chevrolet','',20],['Audi','',22],['Lexus','',32],['Porsche','',32],['Subaru','',24],['Volkswagen','',32],['GMC','',20]];
-function ptBr(l) { var o = []; for (var r = 0; r < 4; r++) l.forEach(function (b) { o.push({ n: b[0], img: b[1], h: b[2] }); }); return o; }
+function ptBr(list) {
+  return Array.from({length: 4}, function () { return list; }).flat().map(function (brand) {
+    return { n: brand[0], img: 'assets/brand-' + brand[0].toLowerCase() + '.webp' };
+  });
+}
 var PT_BRANDS = ['Toyota', 'Ford', 'Chevrolet', 'Honda', 'Tesla', 'BMW', 'Mercedes-Benz', 'Jeep', 'Ram', 'Nissan', 'Hyundai', 'Kia', 'Subaru', 'Lexus', 'Audi', 'Volkswagen', 'Porsche', 'Cadillac', 'GMC', 'Mazda', 'Rivian', 'Ferrari', 'Lamborghini', 'Harley-Davidson'];
 class Component extends DCLogic {
   constructor(p) {
@@ -1303,17 +1307,51 @@ class Component extends DCLogic {
     }
     if (Math.abs(p - this.state.hp) > 0.002 || Math.abs(dash - this.state.dash) > 2 || Math.abs(mp - (this.state.mp || 0)) > 0.004) this.setState({ hp: p, snx: nx, sny: ny, dash: dash, mp: mp });
   }
-  componentDidMount() { var self = this; this.startLoop(); window.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.mt = setTimeout(function () { self.measure(); }, 250); }
-  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.to); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
+  componentDidMount() { var self = this; this.watchTrip(); window.addEventListener('scroll', this.onScroll, true); window.addEventListener('resize', this.onScroll); this.mt = setTimeout(function () { self.measure(); }, 250); }
+  componentWillUnmount() { cancelAnimationFrame(this.tripFrame); this.tripObserver?.disconnect(); clearTimeout(this.aiT); clearTimeout(this.mt); window.removeEventListener('scroll', this.onScroll, true); window.removeEventListener('resize', this.onScroll); if (this.raf) cancelAnimationFrame(this.raf); }
   runAi(src) { var self = this; clearTimeout(this.aiT); this.setState({ aiImg: src, aiStage: 'scan', aiVeh: this.state.veh }); this.aiT = setTimeout(function () { self.setState({ aiStage: 'done' }); }, 1800); }
+  watchTrip() {
+    var section = document.getElementById('tracking');
+    if (!section || !window.IntersectionObserver) { this.startLoop(); return; }
+    var self = this;
+    this.tripObserver = new IntersectionObserver(function (entries) {
+      self.tripVisible = entries[0].isIntersecting;
+      if (self.tripVisible) self.startLoop();
+      else cancelAnimationFrame(self.tripFrame);
+    }, {threshold: .12});
+    this.tripObserver.observe(section);
+  }
   startLoop() {
-    var self = this; clearInterval(this.iv); clearTimeout(this.to);
+    cancelAnimationFrame(this.tripFrame);
     this.setState({ wp: 0 });
-    this.iv = setInterval(function () {
-      var n = self.state.wp + 1;
-      if (n >= PT_ROUTE.length - 1) { clearInterval(self.iv); self.setState({ wp: PT_ROUTE.length - 1 }); self.to = setTimeout(function () { self.startLoop(); }, 4500); }
-      else self.setState({ wp: n });
-    }, 1400);
+    if (this.tripVisible === false) return;
+    var self = this, start, currentStage = 0;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function frame(now) {
+      var path = document.getElementById('patmos-trip-path');
+      var marker = document.getElementById('patmos-trip-marker');
+      var truck = document.getElementById('patmos-trip-truck');
+      if (path && marker && truck && path.getAttribute('d')) {
+        if (start === undefined) start = now;
+        var elapsed = now - start;
+        var progress = Math.min(1, Math.max(0, (elapsed - 650) / 10000));
+        var length = path.getTotalLength(), distance = length * progress;
+        var point = path.getPointAtLength(distance);
+        var before = path.getPointAtLength(Math.max(0, distance - 6));
+        var after = path.getPointAtLength(Math.min(length, distance + 6));
+        var dx = after.x - before.x, dy = after.y - before.y;
+        var angle = Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI;
+        var scale = path.ownerSVGElement.viewBox.baseVal.width / 300 || 1;
+        marker.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ') scale(' + scale + ')');
+        truck.setAttribute('transform', 'rotate(' + angle + ') scale(' + (dx < 0 ? -1 : 1) + ' 1)');
+        var stage = elapsed < 300 ? 0 : elapsed < 650 ? 1 : 2 + Math.floor(progress * 9);
+        if (stage !== currentStage) { currentStage = stage; self.setState({ wp: stage }); }
+        if (reduce) return;
+        if (elapsed > 14000) { self.startLoop(); return; }
+      }
+      self.tripFrame = requestAnimationFrame(frame);
+    }
+    this.tripFrame = requestAnimationFrame(frame);
   }
   renderVals() {
     var s = this.state, self = this, scale = this.props.priceScale ?? 1;
@@ -1384,15 +1422,15 @@ class Component extends DCLogic {
     var groups = PT_V.map(function (g) { return { name: g[0], items: g[1].map(function (v) { var on = s.veh === v[0]; return { name: v[1], img: PT_IMG[v[0]], dw: PT_DRAW[v[0]], body: on ? '#FB8120' : '#176FB7', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#FFF1E4' : '#FFFFFF', pick: function () { self.setState({ veh: v[0], vehOpen: false }); } }; }) }; });
     var vehTiles = [];
     var TINT = ['#E9F2FC', '#E6F1F8', '#ECEFF6', '#EEF3F9', '#FFF0E2', '#E8F5EE'];
-    PT_V.forEach(function (g, gi) { g[1].forEach(function (v) { var on = s.showVeh === v[0]; vehTiles.push({ name: v[1], photoClass: ptPhotoClass(v[0]), img: PT_IMG[v[0]], on: on ? 'true' : 'false', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#0A2342' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A2342', sh: on ? '0 18px 40px rgba(10,35,66,.3)' : '0 6px 18px rgba(10,35,66,.06)', shadow: on ? 'rgba(0,0,0,.55)' : 'rgba(10,35,66,.3)', pick: function () { self.setState({ showVeh: v[0] }); ptMobScroll('#pt-vsel'); } }); }); });
+    PT_V.forEach(function (g, gi) { g[1].forEach(function (v) { var on = s.showVeh === v[0]; vehTiles.push({ name: v[1], photoClass: 'patmos-tile-photo', img: v[0] === 'fvan' ? PT_IMG.fvan : 'assets/tile-' + v[0] + '.webp', on: on ? 'true' : 'false', bd: on ? '#FB8120' : '#E1E9F3', bg: on ? '#0A2342' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A2342', sh: on ? '0 18px 40px rgba(10,35,66,.3)' : '0 6px 18px rgba(10,35,66,.06)', shadow: on ? 'rgba(0,0,0,.55)' : 'rgba(10,35,66,.3)', pick: function () { self.setState({ showVeh: v[0] }); ptMobScroll('#pt-vsel'); } }); }); });
     var sv = s.showVeh, svm = PT_VMULT[sv];
     var vehTips = { boat: 'Boats ship on dedicated trailers — tell us length, beam and trailer details for a custom quote.', moto: 'Motorcycles are crated or strapped on soft-tie mounts — no need to drain the tank.', golf: 'Golf carts ship on open carriers; we load them with a winch or ramp.', exotic: 'For low-clearance and high-value cars we recommend enclosed transport with lift-gate loading.', sports: 'Enclosed transport keeps paint and carbon trim safe from road debris.', dually: 'Dually and lifted trucks need extra deck height — mention any modifications.' };
 
     var CHI = { usd: 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', pin: 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', gem: 'M6 3h12l4 6-10 13L2 9zM2 9h20M12 22 8 9l4-6 4 6z', car: 'M5 17h14M3 13l2-5h14l2 5v4H3zM7 17v2M17 17v2', check: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4', bolt: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z', watch: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2 2M10 2h4' };
     var optDefs = {
-      open: { name: 'Open auto transport', left: 'Open', short: 'Best value', badge: 'MOST POPULAR', mult: 1, photo: 'assets/open-carrier.webp', alt: 'Patmos open car carrier loaded with six cars', ic1: 'M3 30h44v4H3zM48 17h13l8 9v8H48z', ic2: 'M8 23l4-6h15l5 6h4v6H6v-6z', ic3: '', desc: 'The most affordable, everyday option for standard vehicles. Your car rides on a multi-car carrier — a reliable, cost-effective way to ship your car anywhere in the U.S.', chips: [['usd', 'Lower cost'], ['shield', 'Trusted & safe'], ['pin', 'Nationwide']], m: [['Affordability', 95], ['Protection', 60], ['Pickup speed', 80]] },
-      enclosed: { name: 'Enclosed transport', left: 'Enclosed', short: 'Full protection', badge: 'FULL PROTECTION', mult: 1.45, photo: 'assets/volvo-studio.webp', fit: 'contain', pad: '18px 26px 12px', bg: 'radial-gradient(120% 130% at 50% 0%, #4B8FD1 0%, #1C5394 45%, #0A2342 100%)', alt: 'Patmos Volvo with a closed trailer', ic1: 'M3 8h43v26H3zM48 17h13l8 9v8H48z', ic2: 'M51 20h7l4 5H51z', ic3: '', desc: 'Vehicles are completely shielded from weather and road debris inside a secure, enclosed trailer — maximum protection and peace of mind for high-value cars.', chips: [['gem', 'Luxury & exotic'], ['car', 'Collector cars'], ['shield', 'New vehicles']], m: [['Protection', 95], ['Affordability', 60], ['Pickup speed', 65]] },
-      expedited: { name: 'Expedited transport', left: 'Expedited', short: 'Fastest pickup', badge: 'FASTEST PICKUP', mult: 1.25, photo: 'assets/mountain-volvo.webp', alt: 'Patmos truck on a mountain highway', ic1: 'M22 31h30v3H22zM44 18h12l7 8v8H44z', ic2: 'M24 25l3-5h11l4 5h2v5H22v-5z', ic3: 'M2 14h14M6 22h12M2 30h10', desc: 'Faster scheduling and priority pickup for time-sensitive moves. Your vehicle gets on the road quickly, with priority handling all the way to delivery.', chips: [['bolt', 'Priority route'], ['check', 'Direct delivery'], ['watch', 'Time-sensitive']], m: [['Pickup speed', 95], ['Protection', 70], ['Affordability', 70]] }
+      open: { name: 'Open auto transport', left: 'Open', short: 'Best value', badge: 'MOST POPULAR', mult: 1, photo: 'assets/transport-open.webp', alt: 'Patmos open car carrier loaded with six cars', ic1: 'M3 30h44v4H3zM48 17h13l8 9v8H48z', ic2: 'M8 23l4-6h15l5 6h4v6H6v-6z', ic3: '', desc: 'The most affordable, everyday option for standard vehicles. Your car rides on a multi-car carrier — a reliable, cost-effective way to ship your car anywhere in the U.S.', chips: [['usd', 'Lower cost'], ['shield', 'Trusted & safe'], ['pin', 'Nationwide']], m: [['Affordability', 95], ['Protection', 60], ['Pickup speed', 80]] },
+      enclosed: { name: 'Enclosed transport', left: 'Enclosed', short: 'Full protection', badge: 'FULL PROTECTION', mult: 1.45, photo: 'assets/transport-enclosed.webp', bg: 'radial-gradient(120% 130% at 50% 0%, #4B8FD1 0%, #1C5394 45%, #0A2342 100%)', alt: 'Patmos Volvo with a closed trailer', ic1: 'M3 8h43v26H3zM48 17h13l8 9v8H48z', ic2: 'M51 20h7l4 5H51z', ic3: '', desc: 'Vehicles are completely shielded from weather and road debris inside a secure, enclosed trailer — maximum protection and peace of mind for high-value cars.', chips: [['gem', 'Luxury & exotic'], ['car', 'Collector cars'], ['shield', 'New vehicles']], m: [['Protection', 95], ['Affordability', 60], ['Pickup speed', 65]] },
+      expedited: { name: 'Expedited transport', left: 'Expedited', short: 'Fastest pickup', badge: 'FASTEST PICKUP', mult: 1.25, photo: 'assets/transport-expedited.webp', alt: 'Patmos pickup towing an SUV on a flatbed', ic1: 'M22 31h30v3H22zM44 18h12l7 8v8H44z', ic2: 'M24 25l3-5h11l4 5h2v5H22v-5z', ic3: 'M2 14h14M6 22h12M2 30h10', desc: 'Faster scheduling and priority pickup for time-sensitive moves. Your vehicle gets on the road quickly, with priority handling all the way to delivery.', chips: [['bolt', 'Priority route'], ['check', 'Direct delivery'], ['watch', 'Time-sensitive']], m: [['Pickup speed', 95], ['Protection', 70], ['Affordability', 70]] }
     };
     var opts = ['open', 'enclosed', 'expedited'].map(function (k) { var d = optDefs[k], on = s.opt === k; return { name: d.left, short: d.short, on: on, ic1: d.ic1, ic2: d.ic2, ic3: d.ic3, price: ptMoney(flca(d.mult)), bd: on ? '#176FB7' : '#FFFFFF', bg: on ? '#EAF3FD' : '#FFFFFF', sh: on ? '0 16px 40px rgba(23,111,183,.18)' : '0 10px 30px rgba(10,35,66,.06)', pick: function () { self.setState({ opt: k }); } }; });
     var od = optDefs[s.opt];
@@ -1527,7 +1565,7 @@ class Component extends DCLogic {
       stText: wp >= last ? 'DELIVERED' : (wp > 2 ? 'IN TRANSIT' : wp === 2 ? 'PICKED UP' : 'BOOKED'), stBg: wp >= last ? '#D6F2E0' : (wp > 0 ? '#FFE7D1' : '#E6EEF7'),
       eta: wp >= last ? 'arrived' : (Math.max(1, Math.round((last - wp) * 0.8)) + ' days'),
       stages: stages, toasts: toasts, replay: function () { self.startLoop(); },
-      vehTiles: vehTiles, selVehIcon: PT_ICON[sv], selVehName: PT_VNAME[sv], selImg: PT_IMG[sv], selPhotoClass: ptPhotoClass(sv), selVehGroup: PT_VGROUP[sv],
+      vehTiles: vehTiles, selVehIcon: PT_ICON[sv], selVehName: PT_VNAME[sv], selImg: ['golf','fvan'].includes(sv) ? 'assets/detail-' + sv + '.webp' : PT_IMG[sv], selPhotoClass: ['golf','fvan'].includes(sv) ? 'patmos-photo-framed' : ptPhotoClass(sv), selVehGroup: PT_VGROUP[sv],
       vehOpenPrice: svm ? ptMoney(flca(svm)) : 'Custom', vehEncPrice: svm ? ptMoney(flca(svm * 1.45)) : 'Custom',
       vehTip: vehTips[sv] || 'Ships on open or enclosed carriers, door to door, in all 50 states. Prices are sample estimates for the route you pick.',
       opts: opts, optName: od.name, optBadge: od.badge, optDesc: od.desc, optBest: od.best, optPrice: ptMoney(flca(od.mult)),

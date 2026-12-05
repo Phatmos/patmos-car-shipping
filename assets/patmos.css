@@ -89,3 +89,51 @@ html { scroll-behavior: smooth; }
   .pt-car { transition: none !important; }
 }
 .patmos-result[data-message=""] { display: none; }
+
+/* Keep the truck in its source-image proportions at wide widths. */
+#quote.patmos-hero { background: linear-gradient(#0a386a, #1c588e) !important; }
+.patmos-hero-photo { object-fit: cover; object-position: center bottom; }
+.patmos-hero::before { background: linear-gradient(180deg, #0423474d 0%, #0423471a 54%, transparent 80%); }
+@media (min-width: 1000px) {
+  .patmos-hero .pt-hero { min-height: min(700px, 51vw); padding-top: 52px !important; }
+}
+.pt-marq .patmos-brand-icon, .pt-marqr .patmos-brand-icon {
+  display: block; width: auto; max-width: 74px; height: 29px; object-fit: contain; border-radius: 4px;
+}
+.patmos-brands .pt-marq > span, .patmos-brands .pt-marqr > span { gap: 9px !important; padding: 9px 17px !important; font-size: 16px !important; }
+#how { padding-block: 68px !important; }
+#how .pt-row3 { min-height: 285px !important; }
+#how .pt-row3 > div { transform: none !important; opacity: 1 !important; transition: none !important; }
+#how .pt-row3 > div > div { animation-duration: .55s; }
+#how .pt-steps > svg path { stroke-width: 14px; }
+#vehicles { padding-block: 72px !important; }
+#pt-vgrid { gap: 12px !important; padding-top: 0 !important; }
+#pt-vgrid .pt-tile {
+  gap: 2px !important; padding: 6px 5px 10px !important; border-radius: 16px !important;
+  background: linear-gradient(180deg,#fff,#f5f9fd) !important; box-shadow: none !important;
+}
+#pt-vgrid .pt-tile[aria-pressed="true"] {
+  background: #104776 !important; border-color: #fb8120 !important;
+  box-shadow: 0 7px 18px #0b2a4c20 !important;
+}
+#pt-vgrid .patmos-vehicle-scene::before { display: none; }
+#pt-vgrid .patmos-tile-photo {
+  inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
+  filter: none;
+}
+#pt-vgrid .pt-tile[aria-pressed="true"] .patmos-tile-photo { width: 95%; left: 2.5%; }
+#pt-vgrid .pt-tile:hover .patmos-tile-photo { transform: translateY(-2px) scale(1.03); }
+#pt-vsel { margin-top: 0 !important; gap: 14px !important; }
+.patmos-vehicle-detail::before { background-size: 180% auto; }
+.patmos-vehicle-detail .patmos-photo-framed { object-fit: contain; background: #bed5e9; }
+.patmos-transport-photo { aspect-ratio: 4.22 !important; }
+#options { padding-block: 76px !important; }
+@media (max-width: 760px) {
+  .patmos-hero-photo { object-position: 30% bottom; }
+  #how, #vehicles, #options { padding-block: 52px !important; }
+  #how .pt-row3 { min-height: 0 !important; }
+  #pt-vgrid { gap: 7px !important; }
+  #pt-vgrid .pt-tile { padding-bottom: 8px !important; font-size: 11px !important; }
+  #pt-vsel { padding: 20px !important; }
+  .patmos-transport-photo { aspect-ratio: 3.25 !important; }
+}
