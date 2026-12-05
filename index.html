@@ -107,6 +107,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="assets/react-dom.js"></script>
 <script src="assets/runtime.js"></script>
 <script defer src="assets/marquee.js"></script>
+<script defer src="assets/quote.js"></script>
 <meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="1440"><meta name="hz:canvas-height" content="8000"></head>
 <body>
 <x-dc>
@@ -450,7 +451,7 @@ input,select,button{font:inherit}
 .pt-hdr img{height:34px!important}
 }
 </style>
-<link rel="stylesheet" href="assets/patmos.css?v=studio-vehicles">
+<link rel="stylesheet" href="assets/patmos.css?v=quote-dialog">
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -488,10 +489,11 @@ input,select,button{font:inherit}
     </div>
     <div class="pt-heroform" style="flex: 1 1 400px; max-width: 470px; min-width: 0; position: relative">
       <img class="dax-bob dax-quote-perch" src="assets/dax-mascot.webp" alt="DAX, the Patmos mascot">
+      <dialog id="patmos-quote-dialog" aria-labelledby="patmos-quote-title"><button type="button" class="patmos-dialog-close" aria-label="Close quote form">×</button></dialog>
       <form id="patmos-quote" sc-camel-on-submit="{{submitQuote}}" style="position: relative; z-index: 2; background: #FFFFFF; color: #0A2342; border-radius: 26px; padding: 30px; display: flex; flex-direction: column; gap: 12px">
-        <div class="dax-quote-title" style="font-weight: 800; font-size: 26px; line-height: 1.18; letter-spacing: -0.01em; margin-bottom: 4px">Get your instant<br>car shipping quote</div>
-        <label style="display: flex; gap: 12px; align-items: center; padding: 11px 14px; border: 1.5px solid #DCE6F2; border-radius: 14px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0161B0" stroke-width="2.2" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">From</span><input name="origin" required list="patmos-states" placeholder="City or state, e.g. Miami, FL" style="width: 100%; min-width: 0; border: 0; outline: none; font-size: 16px; padding: 2px 0 0; color: #0A2342; background: transparent"></span></label>
-        <label style="display: flex; gap: 12px; align-items: center; padding: 11px 14px; border: 1.5px solid #DCE6F2; border-radius: 14px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FB8120" stroke-width="2.2" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">To</span><input name="destination" required list="patmos-states" placeholder="City or state, e.g. Los Angeles, CA" style="width: 100%; min-width: 0; border: 0; outline: none; font-size: 16px; padding: 2px 0 0; color: #0A2342; background: transparent"></span></label>
+        <div class="dax-quote-title" id="patmos-quote-title" style="font-weight: 800; font-size: 26px; line-height: 1.18; letter-spacing: -0.01em; margin-bottom: 4px">Get your instant<br>car shipping quote</div>
+        <div class="patmos-place-field"><label style="display: flex; gap: 12px; align-items: center; padding: 11px 14px; border: 1.5px solid #DCE6F2; border-radius: 14px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#0161B0" stroke-width="2.2" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">From</span><input inputmode="search" name="origin" required data-quote-location="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quote-origin-places" placeholder="City or state, e.g. Miami, FL" style="width: 100%; min-width: 0; border: 0; outline: none; font-size: 16px; padding: 2px 0 0; color: #0A2342; background: transparent"></span></label><div class="patmos-place-list" id="quote-origin-places" role="listbox" aria-label="Suggested locations" hidden></div></div>
+        <div class="patmos-place-field"><label style="display: flex; gap: 12px; align-items: center; padding: 11px 14px; border: 1.5px solid #DCE6F2; border-radius: 14px"><svg width="22" height="22" sc-camel-view-box="0 0 24 24" fill="none" stroke="#FB8120" stroke-width="2.2" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 700; color: #3F526C">To</span><input inputmode="search" name="destination" required data-quote-location="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quote-destination-places" placeholder="City or state, e.g. Los Angeles, CA" style="width: 100%; min-width: 0; border: 0; outline: none; font-size: 16px; padding: 2px 0 0; color: #0A2342; background: transparent"></span></label><div class="patmos-place-list" id="quote-destination-places" role="listbox" aria-label="Suggested locations" hidden></div></div>
         <div style="position: relative">
           <button type="button" sc-camel-on-click="{{toggleVeh}}" aria-expanded="{{vehOpen}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1.5px solid {{vehBd}}; border-radius: 14px; background: #FFFFFF; cursor: pointer; color: #0A2342; text-align: left">
             <img src="{{vehImg}}" alt="" style="width: 64px; height: 34px; object-fit: contain">
@@ -544,8 +546,7 @@ input,select,button{font:inherit}
           <button type="button" sc-camel-on-click="{{pickEnc}}" style="flex: 1; cursor: pointer; padding: 12px; border-radius: 10px; border: 0; font-weight: 800; font-size: 16px; background: {{encBg}}; color: {{encFg}}; box-shadow: {{encSh}}">Enclosed carrier</button>
         </div>
         <button type="submit" class="pt-btn" style="border: 0; cursor: pointer; padding: 18px; border-radius: 14px; background: linear-gradient(180deg, #FF9440 0%, #FB8120 100%); color: #0A2342; font-weight: 800; font-size: 18px; box-shadow: none">Get My Instant Quote →</button>
-        <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 14px; font-weight: 600; color: #3F526C"><span>✓ No credit card</span><span>✓ No spam calls</span><span>✓ Free to compare</span></div>
-        <datalist id="patmos-states"><sc-for list="{{quoteStates}}" as="state"><option value="{{state}}"></option></sc-for></datalist>
+        <div class="patmos-quote-benefits"><span>✓ No credit card</span><span>✓ No spam calls</span><span>✓ Free to compare</span></div>
         <div class="patmos-result" data-message="{{quoteResult}}" role="status" aria-live="polite">{{quoteResult}}</div>
       </form>
     </div>
@@ -1082,8 +1083,8 @@ input,select,button{font:inherit}
     <div style="position: relative; z-index: 2; max-width: 620px; display: flex; flex-direction: column; gap: 22px">
       <h2 style="margin: 0; font-weight: 800; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.04; letter-spacing: -0.03em">Your car, your door.</h2>
       <form class="patmos-closing-form" sc-camel-on-submit="{{continueQuote}}">
-        <label>From<input name="origin" required list="patmos-states" placeholder="City or state"></label>
-        <label>To<input name="destination" required list="patmos-states" placeholder="City or state"></label>
+        <div class="patmos-place-field"><label>From<input inputmode="search" name="origin" required data-quote-location="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="closing-origin-places" placeholder="City or state"></label><div class="patmos-place-list" id="closing-origin-places" role="listbox" aria-label="Suggested locations" hidden></div></div>
+        <div class="patmos-place-field"><label>To<input inputmode="search" name="destination" required data-quote-location="" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="closing-destination-places" placeholder="City or state"></label><div class="patmos-place-list" id="closing-destination-places" role="listbox" aria-label="Suggested locations" hidden></div></div>
         <button type="submit" class="pt-btn">Get pricing →</button>
       </form>
       <p class="patmos-closing-caption">Price in 60 seconds.</p>
@@ -1099,7 +1100,7 @@ input,select,button{font:inherit}
       <div style="flex: 1.4 1 260px; display: flex; flex-direction: column; gap: 16px">
         <div style="background: #FFFFFF; border-radius: 14px; padding: 10px 14px; align-self: flex-start"><img src="assets/patmos-logo.webp" alt="Patmos" style="height: 34px; display: block"></div>
         <p style="margin: 0; font-size: 14px; line-height: 1.65; max-width: 300px">Patmos is a car shipping company offering door-to-door auto transport across all 50 states, with a Florida ⇄ California express lane.</p>
-        <a href="tel:+18885550100" style="color: #FFFFFF; font-weight: 800; font-size: 22px; text-decoration: none">(888) 555-0100</a><small>Sample phone number</small>
+        <a href="tel:+18885550100" style="color: #FFFFFF; font-weight: 800; font-size: 22px; text-decoration: none">(888) 555-0100</a><small>Sample phone number</small> <small>ZIP and city data by <a href="https://www.geonames.org/export/zip/" style="color:inherit">GeoNames</a> (CC BY 3.0)</small>
       </div>
       <nav aria-label="Routes" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong style="color: #FFFFFF; margin-bottom: 4px">Popular routes</strong><a href="#routes" style="color: #B9CCE3; text-decoration: none">Florida to California</a><a href="#routes" style="color: #B9CCE3; text-decoration: none">California to Florida</a><a href="#routes" style="color: #B9CCE3; text-decoration: none">Miami to Los Angeles</a><a href="#routes" style="color: #B9CCE3; text-decoration: none">Los Angeles to Miami</a><a href="#routes" style="color: #B9CCE3; text-decoration: none">Orlando to San Diego</a><a href="#routes" style="color: #B9CCE3; text-decoration: none">Tampa to Los Angeles</a></nav>
       <nav aria-label="Services" style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 10px; font-size: 14px"><strong style="color: #FFFFFF; margin-bottom: 4px">Services</strong><a href="#options" style="color: #B9CCE3; text-decoration: none">Open auto transport</a><a href="#options" style="color: #B9CCE3; text-decoration: none">Enclosed car transport</a><a href="#options" style="color: #B9CCE3; text-decoration: none">Expedited car shipping</a><a href="#how" style="color: #B9CCE3; text-decoration: none">Door-to-door shipping</a><a href="#prices" style="color: #B9CCE3; text-decoration: none">Car shipping cost</a><a href="#quote" style="color: #B9CCE3; text-decoration: none">Car shipping quote</a></nav>
@@ -1539,7 +1540,6 @@ class Component extends DCLogic {
       closeMobileMenu: function (event) {
         if (event.target.closest('a')) event.currentTarget.open = false;
       },
-      quoteStates: Object.values(PT_NAMES).sort(),
       quoteResult: s.quoteResult || '',
       quoteSelectedVehicle: function () { self.setState({ veh: sv, quoteResult: '' }); },
       continueQuote: function (event) {
@@ -1548,16 +1548,22 @@ class Component extends DCLogic {
         var form = document.getElementById('patmos-quote');
         form.elements.origin.value = fields.origin.value;
         form.elements.destination.value = fields.destination.value;
-        document.getElementById('quote').scrollIntoView();
-        form.elements.origin.focus({preventScroll:true});
+        window.patmosOpenQuote(event.submitter || event.currentTarget.querySelector('button'));
       },
-      submitQuote: function (event) {
+      submitQuote: async function (event) {
         event.preventDefault();
         var fields = event.currentTarget.elements;
-        var origin = ptQuoteState(fields.origin.value), destination = ptQuoteState(fields.destination.value);
+        var originText = fields.origin.value, destinationText = fields.destination.value;
+        window.patmosOpenQuote(event.submitter || fields.origin, true);
+        var locations = await Promise.all([originText, destinationText].map(async function (value) {
+          var state = ptQuoteState(value);
+          return state || (await window.patmosResolvePlace(value))?.state;
+        }));
+        if (fields.origin.value !== originText || fields.destination.value !== destinationText) return;
+        var origin = locations[0], destination = locations[1];
         var multiplier = PT_VMULT[s.veh];
         if (!origin || !destination) {
-          self.setState({ quoteResult: 'Enter a state name or a city with its two-letter state code, such as Miami, FL.' });
+          self.setState({ quoteResult: 'Enter a 5-digit ZIP code or choose a suggested city, such as Miami, FL.' });
           return;
         }
         if (!multiplier || [origin, destination].some(function (state) { return state === 'AK' || state === 'HI'; })) {
