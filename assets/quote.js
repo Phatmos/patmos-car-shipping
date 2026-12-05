@@ -20,8 +20,11 @@
   function search(places, value) {
     const query = clean(value);
     if (/^\d{3,5}$/.test(query)) {
-      return places.flatMap(place => place.zips.filter(zip => zip.startsWith(query))
+      const matches = prefix => places.flatMap(place => place.zips.filter(zip => zip.startsWith(prefix))
         .map(zip => ({...place, zip}))).sort((a, b) => a.zip.localeCompare(b.zip)).slice(0, 8);
+      const exact = matches(query);
+      // A partial ZIP can land in a gap. Offer valid ZIPs in the same three-digit area.
+      return exact.length || query.length !== 4 ? exact : matches(query.slice(0, 3));
     }
     if (query.length < 2 || !/^[a-z]/.test(query)) return [];
     const [city, state] = query.split(',').map(part => part.trim());
