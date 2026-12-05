@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://phatmos.github.io/patmos-car-shipping/sitemap.xml

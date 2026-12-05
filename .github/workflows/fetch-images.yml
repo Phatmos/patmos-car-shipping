@@ -1,0 +1,47 @@
+name: Fetch site images
+
+# Downloads the generated images listed in site-src/images.json,
+# converts them to WebP (1344px + 800px) and commits them to assets/img/.
+on:
+  push:
+    paths:
+      - 'site-src/images.json'
+      - '.github/workflows/fetch-images.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Download and convert
+        run: |
+          python - <<'EOF'
+          import json, os, urllib.request, io
+          from PIL import Image
+          cfg = json.load(open('site-src/images.json'))
+          os.makedirs('assets/img', exist_ok=True)
+          for name, file in cfg['images'].items():
+              out = f'assets/img/{name}.webp'
+              if os.path.exists(out) and os.path.exists(f'assets/img/{name}-800.webp'):
+                  continue
+              raw = urllib.request.urlopen(cfg['base'] + file, timeout=60).read()
+              im = Image.open(io.BytesIO(raw)).convert('RGB')
+              w, h = im.size
+              im.save(out, 'WEBP', quality=78, method=6)
+              im.resize((800, round(h * 800 / w)), Image.LANCZOS).save(f'assets/img/{name}-800.webp', 'WEBP', quality=76, method=6)
+              print(name, im.size)
+          EOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/img
+          git diff --cached --quiet || (git commit -m "Add optimized site images" && git push)

@@ -197,7 +197,7 @@ async function mountTracking(){
   const parent=trackBox();if(!parent)return;
   const mobile=innerWidth<=760, generation=++trackingGeneration;
   try{
-    const html=await prepare('tracking',{...route,mobile});if(generation!==trackingGeneration||!parent.isConnected)return;
+    const html=await prepare('tracking',{...route,mobile});if(generation!==trackingGeneration)return;if(!parent.isConnected){if(trackBox())mountTracking();return;}
     const frame=iframe('Animated car shipping tracking demo'),box=document.createElement('div');box.style.cssText='position:relative;overflow:hidden;margin:auto;';box.append(frame);parent.replaceChildren(box);
     tracking={frame,box,w:mobile?390:1440,h:mobile?1280:900,mobile};
     frame.addEventListener('load',()=>{if(tracking?.frame===frame)frame.contentWindow.postMessage({patmosHandoff:'track-route',route},ORIGIN)});
@@ -227,8 +227,12 @@ async function nudge(){
   if(await showOverlay('duck-popup',{...data,mode:'quack'},490,300,'nudge'))nudgeCount++;
 }
 function boot(){
-  const t=new MutationObserver(()=>{if(trackBox()&&!tracking){t.disconnect();mountTracking();}});
-  if(trackBox())mountTracking();else t.observe(document.body,{childList:true,subtree:true});
+  // The page runtime can re-render and replace the tracking container after boot,
+  // so keep watching and remount whenever the demo is missing from the live container.
+  let pending=false;
+  const ensureTracking=()=>{const box=trackBox();if(!box||pending)return;if(tracking&&tracking.box.isConnected&&box.contains(tracking.box))return;pending=true;tracking=null;setTimeout(()=>{pending=false;mountTracking();},50);};
+  new MutationObserver(ensureTracking).observe(document.body,{childList:true,subtree:true});
+  ensureTracking();
   setTimeout(()=>{load(innerWidth<=760?'quote-phone':'quote-desktop').catch(()=>{});},1500);
   setTimeout(()=>{load('duck-popup').catch(()=>{});},12000);
   setTimeout(promo,60000);setInterval(nudge,180000);
