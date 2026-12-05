@@ -51,9 +51,9 @@ function quotePatch(src,d){
   const initial="this.state = { step: -1, fromV: 'Morehead, KY 40351', toV: 'Gatesville, TX 76596', veh: 'mid', vehOpen: false, pIdx: 0, ret: true, carrier: 'open', runs: '', when: '', calc: 0, name: '', phone: '', email: '', err: false, tipOn: true };";
   src=replace(src,initial,"this.state = Object.assign({ step: 0, fromV: window.__ptData.from, toV: window.__ptData.to, veh: window.__ptData.vehKey, vehOpen: false, pIdx: 0, ret: window.__ptData.roundTrip, carrier: window.__ptData.carrier || 'open', runs: '', when: '', calc: 0, name: '', phone: '', email: '', err: false, tipOn: true }, window.__ptData.saved || {});");
   src=replace(src,"this.qv = setInterval(function () { self.poke(); }, 9000);","this.qv = setInterval(function () { self.poke(); }, 9000); this.poke();");
-  const save="parent.postMessage({patmosHandoff:'quote-close', saved:{step:Math.min(self.state.step===4?3:self.state.step,5),runs:self.state.runs,when:self.state.when,carrier:self.state.carrier}},location.origin);";
+  const save="parent.postMessage({patmosHandoff:'quote-close', saved:{step:Math.min(self.state.step===4?3:self.state.step,5),runs:self.state.runs,when:self.state.when,carrier:self.state.carrier}},window.__ptOrigin);";
   src=replace(src,"closeFlow: function () { self.timers.forEach(clearTimeout); self.setState({ step: -1 }); },","closeFlow: function () { self.timers.forEach(clearTimeout); "+save+" },");
-  src=replace(src,"restart: function () { self.setState({ name: '', phone: '', email: '', runs: '', when: '' }); self.go(-1); },","restart: function () { parent.postMessage({patmosHandoff:'quote-close',finished:true},location.origin); },");
+  src=replace(src,"restart: function () { self.setState({ name: '', phone: '', email: '', runs: '', when: '' }); self.go(-1); },","restart: function () { parent.postMessage({patmosHandoff:'quote-close',finished:true},window.__ptOrigin); },");
   src=src.split("PT_DATES[s.pIdx]").join("(window.__ptData.pickupLabel || 'Flexible pickup')");
   src=src.replace("returnTxt: s.ret ? 'Thu, Dec 17' : 'Optional'","returnTxt: s.ret ? (window.__ptData.returnLabel || 'Return date flexible') : 'Optional'");
   src=src.split("s.phone.length < 7").join("s.phone.replace(/\\D/g,'').length < 7");
@@ -65,7 +65,7 @@ function quotePatch(src,d){
 }
 function trackingPatch(src){
   src=replace(src,"this.state = { p: 0, run: true };","this.state = { p: 0, run: true, from: window.__ptData.from || 'FL', to: window.__ptData.to || 'CA', miles: window.__ptData.miles || 2730 };");
-  src=replace(src,"var self = this; this.iv = setInterval(function () { if (!self.state.run) return; var n = Math.min(1, self.state.p + 0.008); self.setState({ p: n, run: n < 1 }); }, 110);","var self = this; this.onRoute = function(e){if(e.source!==parent||e.origin!==location.origin||e.data?.patmosHandoff!=='track-route')return;var d=e.data.route;if(!PT_C[d.from]||!PT_C[d.to]||d.from===d.to)return;self.setState({from:d.from,to:d.to,miles:d.miles||2730,p:0,run:true});self.endAt=0;};window.addEventListener('message',this.onRoute);this.iv=setInterval(function(){if(self.state.p>=1){if(!self.endAt)self.endAt=Date.now();if(Date.now()-self.endAt>=2500){self.endAt=0;self.setState({p:0,run:true});}return;}self.setState({p:Math.min(1,self.state.p+0.011),run:true});},110);");
+  src=replace(src,"var self = this; this.iv = setInterval(function () { if (!self.state.run) return; var n = Math.min(1, self.state.p + 0.008); self.setState({ p: n, run: n < 1 }); }, 110);","var self = this; this.onRoute = function(e){if(e.source!==parent||e.origin!==window.__ptOrigin||e.data?.patmosHandoff!=='track-route')return;var d=e.data.route;if(!PT_C[d.from]||!PT_C[d.to]||d.from===d.to)return;self.setState({from:d.from,to:d.to,miles:d.miles||2730,p:0,run:true});self.endAt=0;};window.addEventListener('message',this.onRoute);this.iv=setInterval(function(){if(self.state.p>=1){if(!self.endAt)self.endAt=Date.now();if(Date.now()-self.endAt>=2500){self.endAt=0;self.setState({p:0,run:true});}return;}self.setState({p:Math.min(1,self.state.p+0.011),run:true});},110);");
   src=replace(src,"componentWillUnmount() { clearInterval(this.iv); }","componentWillUnmount() { clearInterval(this.iv); window.removeEventListener('message',this.onRoute); }");
   src=replace(src,"var self = this, p = this.state.p, R = ptRoute('FL', 'CA'), pt = R.at(p);","var self = this, p = this.state.p, a=this.state.from,b=this.state.to, fromCity=PT_CITYOF[a],toCity=PT_CITYOF[b],R = ptRoute(a,b), pt = R.at(p);");
   src=replace(src,"var ev = T_EVENTS.filter(function (e) { return p >= e[0]; });","var eventNear=function(f){var q=R.at(f);return PT_RN.reduce(function(best,n){var dist=Math.hypot(n[0]-q[0],n[1]-q[1]);return dist<best[0]?[dist,n]:best;},[Infinity,null])[1];};var ev=T_EVENTS.map(function(e,i){var x=e.slice();if(i===1)x[2]='Picked up in '+fromCity;if(i===2||i===3){var n=eventNear(e[0]);x[2]=(i===2?'GPS update: ':'Passing ')+n[2]+', '+n[3];}if(i===4)x[2]='Delivered in '+toCity;return x;}).filter(function(e){return p>=e[0];});");
@@ -76,7 +76,7 @@ function promoPatch(src){
   src=replace(src,"this.state = { mode: 'none', ph: 0 };","this.state = { mode: window.__ptData.mode, ph: 0 };");
   src=replace(src,"this.t = setTimeout(function () { self.setState({ mode: 'open' }); }, 900);","this.t = null;");
   src=src.replace("this.props.fromState ?? 'FL'","window.__ptData.from || 'FL'").replace("this.props.toState ?? 'CA'","window.__ptData.to || 'CA'").replace("this.props.routeLine ?? 'Florida → California? Easy.'","window.__ptData.routeLine || 'Florida → California? Easy.'");
-  src=src.replace("close: function () { self.setState({ mode: 'none' }); }","close: function () { parent.postMessage({patmosHandoff:'promo-close'},location.origin); }").replace("hideQuack: function () { self.setState({ mode: 'none' }); }","hideQuack: function () { parent.postMessage({patmosHandoff:'promo-close'},location.origin); }");
+  src=src.replace("close: function () { self.setState({ mode: 'none' }); }","close: function () { parent.postMessage({patmosHandoff:'promo-close'},window.__ptOrigin); }").replace("hideQuack: function () { self.setState({ mode: 'none' }); }","hideQuack: function () { parent.postMessage({patmosHandoff:'promo-close'},window.__ptOrigin); }");
   return src;
 }
 async function prepare(name,data){
@@ -116,12 +116,12 @@ async function prepare(name,data){
       Object.assign(phone.style,{left:'60px',top:'698px'});
     }
   }
-  const boot=doc.createElement('script');boot.textContent='window.__resources='+safeJSON(pack.resources)+';window.__ptData='+safeJSON(data)+';';
+  const boot=doc.createElement('script');boot.textContent='window.__resources='+safeJSON(pack.resources)+';window.__ptData='+safeJSON(data)+';window.__ptOrigin='+safeJSON(ORIGIN)+';';
   doc.head.prepend(boot);
   if(kind==='promo'){
-    const cta=doc.createElement('script');cta.textContent="document.addEventListener('click',function(e){if(e.target.closest('[data-pt-cta]')){e.preventDefault();parent.postMessage({patmosHandoff:'promo-quote'},location.origin);}});";doc.body.append(cta);
+    const cta=doc.createElement('script');cta.textContent="document.addEventListener('click',function(e){if(e.target.closest('[data-pt-cta]')){e.preventDefault();parent.postMessage({patmosHandoff:'promo-quote'},window.__ptOrigin);}});";doc.body.append(cta);
   }
-  const esc=doc.createElement('script');esc.textContent="document.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({patmosHandoff:'"+(kind==='quote'?'quote-close':'promo-close')+"'},location.origin);});";doc.body.append(esc);
+  const esc=doc.createElement('script');esc.textContent="document.addEventListener('keydown',function(e){if(e.key==='Escape')parent.postMessage({patmosHandoff:'"+(kind==='quote'?'quote-close':'promo-close')+"'},window.__ptOrigin);});";doc.body.append(esc);
   return '<!DOCTYPE html>'+doc.documentElement.outerHTML;
 }
 let overlay=null, tracking=null, route={from:'FL',to:'CA',miles:2730}, quoteSaved=null,quoteKey='',loading=false,trackingGeneration=0;
@@ -171,7 +171,7 @@ async function visitorRoute(){
 window.patmosStartFlow=async function(d){
   if(overlay?.kind==='nudge')clearOverlay();
   if(overlay||loading)return;
-  const key=[d.from,d.to,d.vehicle,d.pickup,d.returnDate,d.roundTrip].join('|');
+  const key=[d.from,d.to,d.vehicle,d.pickup,d.returnDate,d.roundTrip,d.carrier].join('|');
   if(key!==quoteKey){quoteSaved=null;quoteKey=key;}
   if(d.origin===d.destination){const result=document.querySelector('#patmos-quote .patmos-result');if(result){result.textContent='For an in-state shipment, please request custom pricing.';result.dataset.message=result.textContent;}window.patmosOpenQuote?.(document.querySelector('#patmos-quote button[type=submit]'),true);return;}
   window.patmosSetTrack({from:d.origin,to:d.destination,miles:d.miles});
