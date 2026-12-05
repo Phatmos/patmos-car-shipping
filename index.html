@@ -109,7 +109,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script defer src="assets/marquee.js"></script>
 <script defer src="assets/quote.js?v=touch-selection"></script>
 <meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="1440"><meta name="hz:canvas-height" content="8000"><style>.patmos-hero-carrier button{background:transparent;color:#0A2342}.patmos-hero-carrier button[aria-pressed="true"]{background:#0A3F7A;color:white;box-shadow:0 4px 10px #0a234233}</style>
-<script defer src="assets/handoff-integration.js?v=original-1"></script>
+<script defer src="assets/handoff-integration.js?v=contact-before-price"></script>
 </head>
 <body>
 <x-dc>
@@ -1508,7 +1508,7 @@ class Component extends DCLogic {
         var price = roundTrip ? legPrice * 2 : legPrice;
         if (window.patmosStartFlow) { window.patmosStartFlow({from:originText,to:destinationText,vehicle:PT_VNAME[s.veh],vehKey:s.veh,carrier:self.state.quoteCarrier || 'open',pickup:self.state.pDate || '',returnDate:self.state.rDate || '',roundTrip:roundTrip,miles:ptMiles(origin,destination),price:price,origin:origin,destination:destination,route:ptTrack(origin,destination).poly,states:PT_GEO_LIST.filter(function(g){return g.ab!=='AK'&&g.ab!=='HI'}),roads:PT_ROADS}); return; }
         window.patmosOpenQuote(quoteTrigger,true);
-        self.setState({ quoteResult: PT_NAMES[origin] + (roundTrip ? ' ↔ ' : ' → ') + PT_NAMES[destination] + ': ' + ptMoney(price) + ' approximate ' + (roundTrip ? 'round-trip total' : 'one-way total') + ' for ' + PT_VNAME[s.veh].toLowerCase() + '. Final pricing depends on your exact locations and dates.' });
+        self.setState({ quoteResult: 'The quote form is temporarily unavailable. Please try again.' });
       },
       flcaPrice: ptMoney(flca(1)), inspect: inspIcons.map(function (x) { return { label: x[0], icon: x[1] }; }),
       routeAll: all, routeDone: done, roadsD: PT_ROADS, trkVB: [vx0, vy0, vw, vh2].map(function (v) { return Math.round(v); }).join(' '), trkFrom: fromC, trkTo: toC, trkVeh: PT_VNAME[s.veh].toUpperCase(), trkVehShort: PT_VNAME[s.veh],
