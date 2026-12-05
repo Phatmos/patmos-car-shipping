@@ -1,0 +1,90 @@
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 94px; }
+:focus-visible { outline: 3px solid #147dc9; outline-offset: 4px; }
+.pt-hdr a:hover, .pt-mobile-menu a:hover { text-decoration: underline !important; }
+.pt-mobile-menu { display: none; }
+#quote.patmos-hero { background: #07376d !important; isolation: isolate; }
+.patmos-hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: -2;
+}
+.patmos-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(4, 28, 60, .64), rgba(4, 30, 62, .25) 62%, transparent 88%);
+  pointer-events: none;
+}
+.patmos-hero .pt-herotxt { padding-bottom: clamp(165px, 16vw, 250px) !important; }
+.patmos-result:empty { display: none; }
+.patmos-result { background: #eaf4ff; border-radius: 12px; padding: 12px; font-weight: 650; line-height: 1.5; }
+.patmos-cta-caption { margin: -8px 0 0; color: #ffc28f; font-weight: 800; font-size: 18px; }
+.pt-marq, .pt-marqr { animation-duration: 65s !important; }
+.pt-marq:hover, .pt-marqr:hover { animation-play-state: paused; }
+
+.patmos-vehicle-scene {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-width: 0;
+}
+.patmos-vehicle-scene::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0 0;
+  border-radius: 13px;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 20%, rgba(5,26,46,.22)),
+    url("hero.webp") right bottom / 245% auto no-repeat #a7d3ec;
+}
+.pt-vgrid .patmos-vehicle-scene { height: 82px; }
+.patmos-vehicle-scene img {
+  display: block;
+  position: absolute;
+  inset: auto -6% 0;
+  width: 112%;
+  height: 112%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 5px 4px rgba(4, 22, 41, .43));
+}
+.patmos-vehicle-scene .patmos-photo-framed {
+  inset: 6px 0 0;
+  width: 100%;
+  height: calc(100% - 6px);
+  object-fit: cover;
+  border-radius: 13px;
+  filter: none;
+}
+.patmos-vehicle-detail { height: 205px; margin-top: 15px; }
+.patmos-vehicle-detail::before { border-radius: 22px; background-size: 215% auto; }
+.patmos-vehicle-detail img { height: 120%; bottom: 4%; }
+@media (max-width: 980px) {
+  .pt-mobile-menu { display: block; position: relative; margin-left: auto; }
+  .pt-nav { display: none !important; }
+  .pt-mobile-menu summary { cursor: pointer; font-weight: 800; padding: 9px; }
+  .pt-mobile-menu nav { position: absolute; right: 0; top: 100%; z-index: 45; width: 193px; background: #fff; padding: 8px; border-radius: 13px; box-shadow: 0 15px 45px #08284c44; }
+  .pt-mobile-menu a { display: block; color: #0a2342; padding: 9px; text-decoration: none; font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .patmos-hero-photo { height: 560px; object-position: 29% bottom; }
+  .patmos-hero::before { background: linear-gradient(180deg, #052c58c4, #052c5850 42%, transparent 62%); }
+  .patmos-hero .pt-herotxt { padding-bottom: 115px !important; }
+  .patmos-hero .pt-hero { padding-top: 30px !important; gap: 22px !important; }
+  .pt-hdr { gap: 6px !important; padding: 9px 12px !important; }
+  .pt-hdr > a img { height: 31px !important; }
+  .pt-hdr div a.pt-btn { padding: 10px !important; font-size: 13px; }
+  .pt-vgrid img { max-height: none !important; }
+  .patmos-vehicle-detail { height: 155px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pt-marq, .pt-marqr, .pt-drive, .pt-float, .pt-roadln { animation: none !important; }
+  .pt-car { transition: none !important; }
+}
