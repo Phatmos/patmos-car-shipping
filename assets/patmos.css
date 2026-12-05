@@ -88,3 +88,4 @@ html { scroll-behavior: smooth; }
   .pt-marq, .pt-marqr, .pt-drive, .pt-float, .pt-roadln { animation: none !important; }
   .pt-car { transition: none !important; }
 }
+.patmos-result[data-message=""] { display: none; }
