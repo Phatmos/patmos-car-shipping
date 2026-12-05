@@ -106,7 +106,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="assets/react.js"></script>
 <script src="assets/react-dom.js"></script>
 <script src="assets/runtime.js"></script>
-<script defer src="assets/marquee.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+(() => {
+  function initialize() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return true;
+    const section = document.querySelector('.patmos-brands');
+    if (!section) return false;
+    for (const row of section.querySelectorAll('.pt-marq, .pt-marqr')) {
+      let frame;
+      function ramp(target) {
+        cancelAnimationFrame(frame);
+        const animation = row.getAnimations()[0];
+        if (!animation) return;
+        const startRate = animation.playbackRate;
+        let started;
+        function tick(now) {
+          started ??= now;
+          const elapsed = Math.min(1, (now - started) / 380);
+          animation.updatePlaybackRate(startRate + (target - startRate) * elapsed);
+          if (elapsed < 1) frame = requestAnimationFrame(tick);
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      row.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') ramp(.42); });
+      row.addEventListener('pointerleave', () => ramp(1));
+    }
+    return true;
+  }
+  if (!initialize()) {
+    const observer = new MutationObserver(() => {
+      if (initialize()) observer.disconnect();
+    });
+    observer.observe(document.body, {childList: true, subtree: true});
+  }
+})();
+
+}, { once: true });
+</script>
 <script defer src="assets/quote.js?v=touch-selection"></script>
 <meta name="hz:slide-selector" content="[data-canvas-width]"><meta name="hz:canvas-width" content="1440"><meta name="hz:canvas-height" content="8000"><style>.patmos-hero-carrier button{background:transparent;color:#0A2342}.patmos-hero-carrier button[aria-pressed="true"]{background:#0A3F7A;color:white;box-shadow:0 4px 10px #0a234233}</style>
 <script defer src="assets/handoff-integration.js?v=contact-before-price"></script>
@@ -454,6 +491,23 @@ input,select,button{font:inherit}
 }
 </style>
 <link rel="stylesheet" href="assets/patmos.css?v=photo-estimate">
+<style>
+.pt-route-picker { padding: 16px; border-radius: 18px; background: #12305a; border: 1px solid #365682; width: min(100%, 640px); box-sizing: border-box; }
+.pt-route-picker-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pt-route-picker-header button { min-height: 44px; padding: 6px 12px; border: 1px solid #6381a8; border-radius: 9px; background: transparent; color: #fff; cursor: pointer; }
+.pt-route-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.pt-route-fields label { min-width: 0; display: block; font-weight: 800; }
+.pt-route-fields label span { margin-left: 5px; color: #c3d5eb; font-size: 13px; font-weight: 600; }
+.pt-route-fields select { display: block; box-sizing: border-box; width: 100%; min-height: 46px; margin-top: 6px; padding: 8px 12px; border: 1px solid #dce6f2; border-radius: 10px; color: #0a2342; background: white; font-size: 16px; }
+.pt-route-picker :focus-visible { outline: 2px solid #ffb677; outline-offset: 3px; }
+.patmos-brands .pt-marq .patmos-brand-icon, .patmos-brands .pt-marqr .patmos-brand-icon { width: 64px; height: 28px; object-fit: scale-down; flex: 0 0 64px; }
+@media (max-width: 760px) {
+  .pt-route-fields { grid-template-columns: minmax(0, 1fr); }
+  .patmos-brands .pt-marq, .patmos-brands .pt-marqr { animation-duration: 48s !important; animation-play-state: running; will-change: transform; }
+  .patmos-brands :is(.pt-marq, .pt-marqr) > span { flex-shrink: 0; }
+  #how .patmos-step-progress, #how .patmos-step-truck { transition: none; }
+}
+</style>
 </helmet>
 <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0A2342; background: #FFFFFF; min-width: 0; overflow-x: clip" data-canvas-width="1440" data-canvas-height="8000" data-document-role="page" data-label="Homepage">
 
@@ -564,8 +618,8 @@ input,select,button{font:inherit}
     <p style="margin: 0; font-size: 19px; color: #3F526C; display: flex; align-items: center; gap: 18px"><span style="width: 60px; height: 2px; background: #FB8120"></span>From a family Honda to a Lamborghini — door to door.<span style="width: 60px; height: 2px; background: #FB8120"></span></p>
   </div>
   <div style="margin-top: 26px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)">
-    <div class="pt-marq" style="display: flex; width: max-content; padding: 8px 0 8px"><sc-for list="{{brandsA}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" loading="lazy">{{br.n}}</span></sc-for></div>
-    <div class="pt-marqr" style="display: flex; width: max-content; padding: 8px 0 14px"><sc-for list="{{brandsB}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" loading="lazy">{{br.n}}</span></sc-for></div>
+    <div class="pt-marq" style="display: flex; width: max-content; padding: 8px 0 8px"><sc-for list="{{brandsA}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" decoding="async">{{br.n}}</span></sc-for></div>
+    <div class="pt-marqr" style="display: flex; width: max-content; padding: 8px 0 14px"><sc-for list="{{brandsB}}" as="br" hint-placeholder-count="27"><span style="margin-left: 16px; display: flex; align-items: center; gap: 12px; padding: 12px 22px; border-radius: 18px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(10,35,66,.08); border: 1px solid #EEF2F7; font-size: 20px; font-weight: 800; color: #0A2342; white-space: nowrap"><img class="patmos-brand-icon" src="{{br.img}}" alt="" decoding="async">{{br.n}}</span></sc-for></div>
   </div>
 </section>
 
@@ -635,31 +689,32 @@ input,select,button{font:inherit}
     <div style="display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: flex-end">
       <div style="max-width: 640px; display: flex; flex-direction: column; gap: 14px">
         <h2 style="margin: 0; font-weight: 800; font-size: clamp(36px, 4.2vw, 58px); line-height: 1.02; letter-spacing: -0.03em">How much does it cost to <span style="position: relative; display: inline-block; color: #FB8120; white-space: nowrap">ship a car?<svg sc-camel-view-box="0 0 300 20" sc-camel-preserve-aspect-ratio="none" aria-hidden="true" style="position: absolute; left: 0; bottom: -12px; width: 100%; height: 16px"><path d="M4 13C90 4 210 3 296 9" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"></path></svg></span></h2>
-        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #DCE8F6">Choose where your car is now, then tap where it's going. You'll instantly see the distance, transit time and an estimated price for every type of car.</p>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #DCE8F6">Choose a pickup city and a delivery city to see the estimated shipping cost and transit time.</p>
       </div>
-      <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #12305A; border: 1px solid #24497E; border-radius: 20px; min-width: 300px">
-        <label style="display: flex; flex-direction: column; gap: 8px; font-size: 16px; font-weight: 800; color: #FFFFFF">Where is your car now?
-          <sc-raw-select sc-camel-on-change="{{pickSelect}}" value="{{selVal}}" style="padding: 12px 14px; border-radius: 12px; border: 0; background: #FFFFFF; color: #0A2342; font-size: 15px; font-weight: 700; cursor: pointer">
-            <option value="">Choose any state…</option>
+    </div>
+    <div class="pt-route-picker">
+      <div class="pt-route-picker-header">
+        <strong>Choose your route</strong>
+        <button type="button" sc-camel-on-click="{{resetMap}}">Reset route</button>
+      </div>
+      <div class="pt-route-fields">
+        <label>From <span>Pickup city</span>
+          <sc-raw-select sc-camel-on-change="{{pickSelect}}" value="{{selVal}}">
             <sc-for list="{{stateOptions}}" as="so" hint-placeholder-count="50"><option value="{{so.ab}}">{{so.name}}</option></sc-for>
           </sc-raw-select>
         </label>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <span style="font-size: 14px; color: #DCE8F6; font-weight: 700">Popular:</span>
-          <button sc-camel-on-click="{{qFl}}" style="cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid {{qFlBd}}; background: {{qFlBg}}; color: {{qFlFg}}; font-weight: 800; font-size: 13px">Florida</button>
-          <button sc-camel-on-click="{{qCa}}" style="cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid {{qCaBd}}; background: {{qCaBg}}; color: {{qCaFg}}; font-weight: 800; font-size: 13px">California</button>
-          <sc-if value="{{hasOrigin}}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{resetMap}}" style="margin-left: auto; cursor: pointer; border: 0; background: transparent; color: #FFB677; font-weight: 700; font-size: 13px">Reset</button></sc-if>
-        </div>
+        <label>To <span>Delivery city</span>
+          <sc-raw-select sc-camel-on-change="{{pickDestination}}" value="{{destinationValue}}">
+            <option value="">Choose a delivery city</option>
+            <sc-for list="{{destinationOptions}}" as="so" hint-placeholder-count="49"><option value="{{so.ab}}">{{so.name}}</option></sc-for>
+          </sc-raw-select>
+        </label>
       </div>
     </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 10px">
-      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: {{s1Bg}}; color: {{s1Fg}}; font-weight: 700; font-size: 16px"><span style="width: 24px; height: 24px; border-radius: 50%; background: {{s1Dot}}; color: #0A2342; display: grid; place-items: center; font-size: 12px; font-weight: 800">1</span>{{s1Text}}</span>
-      <span style="display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: {{s2Bg}}; color: {{s2Fg}}; font-weight: 700; font-size: 16px"><span style="width: 24px; height: 24px; border-radius: 50%; background: {{s2Dot}}; color: #0A2342; display: grid; place-items: center; font-size: 12px; font-weight: 800">2</span>Tap where it's going — see the price</span>
-    </div>
     <div style="position: relative">
-      <svg sc-camel-view-box="-60 0 1040 620" role="img" aria-label="Interactive map of U.S. states with estimated car shipping prices" sc-camel-on-mouse-leave="{{leaveMap}}" style="width: 100%; height: auto; display: block">
+      <svg sc-camel-view-box="-60 0 1040 620" role="img" aria-label="Interactive map of U.S. states with estimated car shipping prices" style="width: 100%; height: auto; display: block">
         <g stroke="#0A2342" stroke-width="1.4" stroke-linejoin="round">
-          <sc-for list="{{states}}" as="s" hint-placeholder-count="50"><path class="pt-st" d="{{s.d}}" fill="{{s.fill}}" sc-camel-on-mouse-enter="{{s.enter}}" sc-camel-on-click="{{s.click}}"><title>{{s.name}}</title></path></sc-for>
+          <sc-for list="{{states}}" as="s" hint-placeholder-count="50"><path class="pt-st" d="{{s.d}}" fill="{{s.fill}}" sc-camel-on-click="{{s.click}}"><title>{{s.name}}</title></path></sc-for>
         </g>
         <g font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" style="pointer-events: none">
           <sc-for list="{{labels}}" as="l" hint-placeholder-count="40"><text x="{{l.x}}" y="{{l.y}}" opacity=".75">{{l.ab}}</text></sc-for>
@@ -671,14 +726,8 @@ input,select,button{font:inherit}
         </g>
         <circle cx="{{hx}}" cy="{{hy}}" r="7" fill="#FFFFFF" stroke="#FB8120" stroke-width="3" style="pointer-events: none; opacity: {{dOp}}"></circle>
       </svg>
-      <sc-if value="{{showPick}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; left: {{tipL}}%; top: {{tipT}}%; transform: translate(-50%, -130%); padding: 10px 14px; background: #FFFFFF; color: #0A2342; border-radius: 12px; font-weight: 800; font-size: 14px; white-space: nowrap; box-shadow: 0 14px 30px rgba(0,0,0,.35); pointer-events: none">Click to ship from {{tipName}}</div>
-      </sc-if>
-      <sc-if value="{{showHint}}" hint-placeholder-val="{{ false }}">
-        <div style="position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 12px 18px; background: #FB8120; color: #0A2342; border-radius: 999px; font-weight: 800; font-size: 15px; white-space: nowrap; pointer-events: none">Shipping from {{originName}} — now point at any state</div>
-      </sc-if>
       <sc-if value="{{showCard}}" hint-placeholder-val="{{ false }}">
-        <div class="pt-mapcard" style="position: absolute; left: {{cardL}}%; top: {{cardT}}%; transform: {{cardTf}}; width: 290px; background: #FFFFFF; color: #0A2342; border-radius: 22px; padding: 18px; box-shadow: 0 30px 70px rgba(0,0,0,.4); z-index: 5">
+        <div class="pt-mapcard" style="width: min(100%, 480px); box-sizing: border-box; margin: 16px auto 0; background: #FFFFFF; color: #0A2342; border-radius: 22px; padding: 18px; box-shadow: 0 30px 70px rgba(0,0,0,.4); z-index: 5">
           <div style="display: flex; justify-content: space-between; align-items: center">
             <div style="font-weight: 800; font-size: 22px">{{oAb}} → {{hAb}}</div>
             <sc-if value="{{hPopular}}" hint-placeholder-val="{{ true }}"><span style="padding: 5px 10px; background: #FFE7D1; border-radius: 999px; font-size: 12px; font-weight: 800">Popular</span></sc-if>
@@ -698,12 +747,6 @@ input,select,button{font:inherit}
         </div>
       </sc-if>
     </div>
-    <sc-if value="{{hasOrigin}}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
-        <span style="font-size: 14px; color: #B9CCE3; margin-right: 6px">Popular from {{originName}}:</span>
-        <sc-for list="{{popular}}" as="p" hint-placeholder-count="5"><button sc-camel-on-click="{{p.go}}" style="cursor: pointer; padding: 9px 14px; border-radius: 999px; border: 1px solid {{p.bd}}; background: {{p.bg}}; color: #FFFFFF; font-weight: 700; font-size: 14px">{{p.label}}</button></sc-for>
-      </div>
-    </sc-if>
   </div>
 </section>
 
@@ -1204,7 +1247,6 @@ function ptMiles(a, b) { var p = PT_C[a], q = PT_C[b]; return a === b ? 250 : Ma
 
 function ptISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function ptNice(iso) { var p = iso.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
-function ptMobScroll(sel) { if ((window.innerWidth || 1200) >= 760) return; setTimeout(function () { var el = document.querySelector(sel); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 140); }
 var PT_LOGOS_A = [['Tesla','',32],['BMW','',32],['Mercedes-Benz','',32],['Jeep','',24],['Ram','',32],['Nissan','',32],['Hyundai','',22],['Kia','',18],['Toyota','',26]], PT_LOGOS_B = [['Honda','',32],['Ford','',24],['Chevrolet','',20],['Audi','',22],['Lexus','',32],['Porsche','',32],['Subaru','',24],['Volkswagen','',32],['GMC','',20]];
 function ptBr(list) {
   return Array.from({length: 4}, function () { return list; }).flat().map(function (brand) {
@@ -1212,45 +1254,57 @@ function ptBr(list) {
   });
 }
 var PT_BRANDS = ['Toyota', 'Ford', 'Chevrolet', 'Honda', 'Tesla', 'BMW', 'Mercedes-Benz', 'Jeep', 'Ram', 'Nissan', 'Hyundai', 'Kia', 'Subaru', 'Lexus', 'Audi', 'Volkswagen', 'Porsche', 'Cadillac', 'GMC', 'Mazda', 'Rivian', 'Ferrari', 'Lamborghini', 'Harley-Davidson'];
+var PT_DEFAULT_MAP_ORIGIN = 'FL';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { origin: null, hover: null, pin: null, veh: 'mid', vehOpen: false, trip: 'one-way', faq: 0, faqCat: 0, wp: 0, showVeh: 'mpick', opt: 'open', fdir: 'in', month: 9, rdir: 'FL', exr: 0, ck: {}, hp: 1, snx: 50, sny: 100, dash: 100000, faqQ: '' };
+    this.state = { origin: PT_DEFAULT_MAP_ORIGIN, hover: null, pin: null, veh: 'mid', vehOpen: false, trip: 'one-way', faq: 0, faqCat: 0, wp: 0, showVeh: 'mpick', opt: 'open', fdir: 'in', month: 9, rdir: 'FL', exr: 0, ck: {}, hp: 1, snx: 50, sny: 100, dash: 100000, faqQ: '' };
     var self = this;
     this.howRef = function (el) { self.howEl = el; };
     this.snakeRef = function (el) { self.snakeEl = el; };
     this.onScroll = function () { if (self.raf) return; self.raf = requestAnimationFrame(function () { self.raf = 0; self.measure(); }); };
   }
-  mobileStepProgress(container, top, viewportHeight) {
+  mobileStepProgress(container, viewportHeight) {
     var rail = container.querySelector('.pt-msnake');
-    var railHeight = rail.clientHeight || 1;
-    var target = Math.max(0, Math.min(1, (viewportHeight * .7 - top) / railHeight));
-    var stops = Array.from(container.querySelectorAll('.pt-row3'), function (row) {
-      return (row.getBoundingClientRect().top + 30 - top) / railHeight;
+    if (!rail) return 0;
+    var bounds = rail.getBoundingClientRect(), railHeight = bounds.height || 1;
+    var target = Math.max(0, Math.min(1, (viewportHeight / 2 - bounds.top) / railHeight));
+    var rows = Array.from(container.querySelectorAll('.pt-row3'));
+    var stops = rows.map(function (row) {
+      return (row.getBoundingClientRect().top + 30 - bounds.top) / railHeight;
     });
-    var previous = this.mobileStepTarget ?? 0;
-    this.mobileStepTarget = target;
-    if (target < previous - .003) {
-      clearTimeout(this.mobileStepTimer);
-      this.mobileStepHold = null;
-      this.mobileStepNext = stops.filter(function (stop) { return stop < target; }).length;
+    var now = performance.now();
+    var motion = this.mobileStepMotion || { position: 0, next: 0, lastTarget: 0, time: now, until: 0 };
+    this.mobileStepMotion = motion;
+    if (target < motion.lastTarget - .003) {
+      motion.until = 0;
+      motion.next = stops.filter(function (stop) { return stop < target; }).length;
     }
-    var next = this.mobileStepNext ?? 0;
-    if (this.mobileStepHold == null && next < stops.length && target >= stops[next]) {
-      var self = this;
-      this.mobileStepHold = next;
-      this.mobileStepNext = next + 1;
-      this.mobileStepTimer = setTimeout(function () {
-        self.mobileStepHold = null;
-        self.measure();
-      }, 1400);
+    motion.lastTarget = target;
+    var stop = stops[motion.next];
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var approaching = !reduced && stop !== undefined && target >= stop;
+    var holding = motion.until > now;
+    var goal = holding ? stops[motion.next - 1] : approaching ? stop : target;
+    var easing = reduced ? 1 : 1 - Math.exp(-Math.min(40, now - motion.time || 16) / 95);
+    motion.time = now;
+    motion.position += (goal - motion.position) * easing;
+    if (Math.abs(goal - motion.position) * railHeight < 1) {
+      motion.position = goal;
+      if (approaching && !holding && !reduced) {
+        motion.next++;
+        motion.until = now + 1600;
+        holding = true;
+      }
     }
-    var progress = this.mobileStepHold == null ? target : stops[this.mobileStepHold];
-    container.querySelectorAll('.pt-row3').forEach(function (row, index) {
-      row.toggleAttribute('data-step-reached', progress >= stops[index]);
-      row.toggleAttribute('data-step-stop', index === this.mobileStepHold);
-    }, this);
-    return progress;
+    rows.forEach(function (row, index) {
+      row.toggleAttribute('data-step-reached', motion.position >= stops[index]);
+      row.toggleAttribute('data-step-stop', holding && index === motion.next - 1);
+    });
+    clearTimeout(this.mobileStepTimer);
+    if (holding) this.mobileStepTimer = setTimeout(this.onScroll, motion.until - now + 1);
+    else if (motion.position !== goal) this.onScroll();
+    return motion.position;
   }
   measure() {
     var el = this.howEl, path = this.snakeEl; if (!el) return;
@@ -1261,7 +1315,9 @@ class Component extends DCLogic {
     var mp = Math.max(0, Math.min(1, (vh * 0.7 - r.top) / Math.max(1, r.height)));
     if ((window.innerWidth || 1200) <= 760) {
       p = 1;
-      mp = this.mobileStepProgress(el, r.top, vh);
+      mp = this.mobileStepProgress(el, vh);
+      if (Math.abs(mp - (this.state.mp || 0)) > .0001) this.setState({ hp: 1, mp: mp });
+      return;
     }
     p = Math.max(0, Math.min(1, p));
     var nx = 50, ny = p * 100, dash = p >= 1 ? 100000 : 0;
@@ -1288,7 +1344,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     var s = this.state, self = this, scale = this.props.priceScale ?? 1;
-    var o = s.origin, dest = s.pin || s.hover;
+    var o = s.origin, dest = s.pin;
     var hasO = !!o, showCard = hasO && !!dest && dest !== o;
     var oc = hasO ? PT_C[o] : [0, 0], hc = dest ? PT_C[dest] : [0, 0];
     var miles = showCard ? ptMiles(o, dest) : 0;
@@ -1297,18 +1353,12 @@ class Component extends DCLogic {
     var states = PT_GEO_LIST.map(function (g) {
       var fill = g.ab === o ? '#FB8120' : (showCard && g.ab === dest ? '#5FB0FF' : (PT_POP.indexOf(g.ab) >= 0 ? '#2F86D6' : '#176FB7'));
       return { d: g.d, fill: fill, name: PT_NAMES[g.ab],
-        enter: function () { if (self.state.hover !== g.ab) self.setState({ hover: g.ab }); },
-        click: function () { if (!self.state.origin) self.setState({ origin: g.ab, pin: null, hover: null, rdirManual: false }); else if (g.ab !== self.state.origin) { self.setState({ pin: g.ab }); self.startLoop(); ptMobScroll('.pt-mapcard'); } } };
+        click: function () { if (g.ab !== self.state.origin) { self.setState({ pin: g.ab }); self.startLoop(); } } };
     });
     var small = ['CT','RI','DE','MD','NJ','MA','NH','VT','HI'];
     var labels = PT_GEO_LIST.filter(function (g) { return small.indexOf(g.ab) < 0; }).map(function (g) { var c = PT_C[g.ab]; return { x: c[0], y: c[1] + 4, ab: g.ab }; });
     var mx = (oc[0] + hc[0]) / 2, my = Math.min(oc[1], hc[1]) - Math.max(40, Math.abs(oc[0] - hc[0]) * 0.22);
-    var right = hc[0] > 560;
-    var popMap = { FL: ['CA','NY','TX','GA','IL'], CA: ['FL','TX','AZ','WA','NY'] };
-    var popList = hasO ? (popMap[o] || ['CA','FL','TX','NY','IL'].filter(function (x) { return x !== o; }).slice(0, 5)) : [];
-    var quick = function (ab) { var on = o === ab; return { bd: on ? '#FB8120' : '#3A5D8C', bg: on ? '#FB8120' : 'transparent', fg: on ? '#0A2342' : '#FFFFFF' }; };
-    var qf = quick('FL'), qc = quick('CA');
-    var stateOptions = Object.keys(PT_NAMES).sort(function (a, b) { return PT_NAMES[a] < PT_NAMES[b] ? -1 : 1; }).map(function (ab) { return { ab: ab, name: PT_NAMES[ab] }; });
+    var stateOptions = Object.keys(PT_NAMES).map(function (ab) { return { ab: ab, name: PT_CITYOF[ab] + ', ' + ab }; }).sort(function (a, b) { return a.name.localeCompare(b.name); });
 
     var R = (o && s.pin) ? [o, s.pin] : ['FL', 'CA'];
     var TR = ptTrack(R[0], R[1]), TP = TR.pts;
@@ -1442,24 +1492,18 @@ class Component extends DCLogic {
     var inspIcons = [['Front', PT_ICON.mid], ['Rear', PT_ICON.mid], ['Left', PT_ICON.msuv], ['Right', PT_ICON.msuv], ['Roof', PT_ICON.small], ['Odometer', 'M8 26a24 24 0 0 1 48 0M32 26l10-12']];
 
     return {
-      states: states, labels: labels, stateOptions: stateOptions, selVal: o || '',
-      pickSelect: function (e) { var v = e && e.target ? e.target.value : ''; self.setState({ origin: v || null, pin: null, hover: null, rdirManual: false }); self.startLoop(); },
-      qFl: function () { self.setState({ origin: 'FL', pin: null, hover: null, rdirManual: false }); self.startLoop(); }, qCa: function () { self.setState({ origin: 'CA', pin: null, hover: null, rdirManual: false }); self.startLoop(); },
-      qFlBd: qf.bd, qFlBg: qf.bg, qFlFg: qf.fg, qCaBd: qc.bd, qCaBg: qc.bg, qCaFg: qc.fg,
-      resetMap: function () { self.setState({ origin: null, pin: null, hover: null, rdirManual: false }); self.startLoop(); },
-      leaveMap: function () { if (self.state.hover) self.setState({ hover: null }); },
-      hasOrigin: hasO, showCard: showCard, showPick: !hasO && !!s.hover, showHint: hasO && !dest,
-      tipL: (hc[0] + 60) / 1040 * 100, tipT: hc[1] / 620 * 100, tipName: s.hover ? PT_NAMES[s.hover] : '',
-      s1Text: hasO ? 'Shipping from ' + PT_NAMES[o] : 'Tap the state your car is in now',
-      s1Bg: hasO ? '#12305A' : '#FB8120', s1Fg: hasO ? '#B9CCE3' : '#0A2342', s1Dot: hasO ? '#FB8120' : '#FFFFFF',
-      s2Bg: hasO ? '#FB8120' : '#12305A', s2Fg: hasO ? '#0A2342' : '#8FA6C4', s2Dot: hasO ? '#FFFFFF' : '#3A5D8C',
-      originName: hasO ? PT_NAMES[o] : '', oAb: o || '', hAb: dest || '', hName: dest ? PT_NAMES[dest] : '', hPopular: !!dest && PT_POP.indexOf(dest) >= 0,
+      states: states, labels: labels, stateOptions: stateOptions, selVal: o,
+      destinationOptions: stateOptions.filter(function (option) { return option.ab !== o; }),
+      destinationValue: s.pin || '',
+      pickSelect: function (e) { self.setState({ origin: e.target.value, pin: null, rdirManual: false }); self.startLoop(); },
+      pickDestination: function (e) { self.setState({ pin: e.target.value || null }); self.startLoop(); },
+      resetMap: function () { self.setState({ origin: PT_DEFAULT_MAP_ORIGIN, pin: null, rdirManual: false }); self.startLoop(); },
+      showCard: showCard,
+      originName: hasO ? PT_CITYOF[o] + ', ' + o : '', oAb: o || '', hAb: dest || '', hName: dest ? PT_CITYOF[dest] + ', ' + dest : '', hPopular: !!dest && PT_POP.indexOf(dest) >= 0,
       ox: oc[0], oy: oc[1], hx: hc[0], hy: hc[1], oOp: hasO ? 1 : 0, dOp: showCard ? 1 : 0,
       arcD: showCard ? 'M' + oc[0] + ' ' + oc[1] + ' Q' + mx + ' ' + my + ' ' + hc[0] + ' ' + hc[1] : 'M0 0',
       miles: miles.toLocaleString('en-US'), days: d1 + '–' + d2 + ' days',
       priceRows: [{ label: 'Sedan', price: ptMoney(Math.round(base / 5) * 5) }, { label: 'SUV', price: ptMoney(Math.round(base * 1.08 / 5) * 5) }, { label: 'Midsize pickup', price: ptMoney(Math.round(base * 1.16 / 5) * 5) }, { label: 'Full-size van', price: ptMoney(Math.round(base * 1.4 / 5) * 5) }],
-      cardL: (hc[0] + 60) / 1040 * 100, cardT: Math.min(64, Math.max(34, hc[1] / 620 * 100)), cardTf: right ? 'translate(calc(-100% - 28px), -50%)' : 'translate(28px, -50%)',
-      popular: popList.map(function (ab) { var on = ab === dest; return { label: o + ' → ' + ab, bg: on ? '#FB8120' : 'transparent', bd: on ? '#FB8120' : '#2F4E7A', go: function () { self.setState({ pin: ab }); self.startLoop(); } }; }),
       vehGroups: groups, vehOpen: s.vehOpen, vehName: PT_VNAME[s.veh], vehImg: PT_IMG[s.veh], vehIcon: PT_ICON[s.veh], vehBd: s.vehOpen ? '#0161B0' : '#DCE6F2', chev: s.vehOpen ? 180 : 0,
       toggleVeh: function () { self.setState({ vehOpen: !self.state.vehOpen }); },
       openBg: s.trip === 'one-way' ? '#0B3F7A' : 'transparent', openFg: s.trip === 'one-way' ? '#FFFFFF' : '#0A2342', openSh: s.trip === 'one-way' ? '0 6px 14px rgba(11,63,122,.3)' : 'none',
