@@ -1099,3 +1099,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
 @media (max-width:900px){.dl-hg{grid-template-columns:1fr}.dl-coupon{max-width:420px}}
 @media (max-width:520px){.dl-c1 b{font-size:30px}.dl-c2{width:110px}.dl-c2 img{width:80px}}
 @media (max-width:760px){.cp-stub>span:not(.cp-bar){display:none}.cp-stub{width:118px;padding:10px 40px 10px 14px}.cp-main{justify-content:center}}
+/* cookie banner: attached to the bottom edge */
+.ckb{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;border-radius:20px 20px 0 0!important;padding:16px max(20px,calc((100vw - 1240px)/2 + 24px)) calc(16px + env(safe-area-inset-bottom))!important;display:flex;align-items:center;gap:24px;z-index:80!important;box-shadow:0 -14px 40px rgba(5,20,44,.35)!important;transform:translateY(110%)}
+.ckb.show{transform:none}
+.ckb>b{display:none}
+.ckb .ckb-t{flex:1;min-width:0}
+.ckb .ckb-t b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
+.ckb .ckb-a{margin:0!important;flex:none;width:340px}
+@media (max-width:760px){.ckb{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom))!important}.ckb .ckb-a{width:auto}}

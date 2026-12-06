@@ -19,6 +19,8 @@ def service_page(slug, title, desc, h1, service, hero_html, body, faq, crumb, lc
     full = (hero_html + brands() + options(2730, 'Miami, FL', 'Los Angeles, CA', active=active) + body
             + vehicles(2730, 'from Miami to Los Angeles') + process('Miami, FL', 'Los Angeles, CA', price(2730)) + trust() + deals_strip(picks=('multi-car', 'online', 'military')) + tks + photo_story() + compare())
     mode = {'enclosed-auto-transport': 'enclosed', 'expedited-car-shipping': 'expedited'}.get(slug, 'open')
+    if mode == 'enclosed':  # enclosed page: the quote form starts on "Enclosed carrier"
+        full = full.replace('name="carrier" value="open" checked>', 'name="carrier" value="open">', 1).replace('name="carrier" value="enclosed">', 'name="carrier" value="enclosed" checked>', 1)
     page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=full, faq=faq, offers=(price(500, 'small', mode), price(3080, 'lsuv', mode), 'Estimated starting prices from ~500-mile interstate moves to coast to coast', price(500, mode='enclosed')),
          crumbs=[('', 'Home'), (None, crumb)], lcp=lcp, og=og or 'florida-to-california-interstate', priority='0.8')
 
@@ -77,7 +79,7 @@ def build():
 <p class="lead">Fully covered trailers, soft tie-downs and lift-gate loading for exotic, luxury, classic and low-clearance vehicles. Shielded from weather, sun and road debris from pickup to delivery.</p>
 <div class="hero-actions"><a class="btn btn-o btn-lg" href="#quote">Get an enclosed quote</a><a class="btn btn-g btn-lg" href="tel:{TEL}" style="color:var(--navy)">{PHONE}</a></div>
 <ul class="hero-pills"><li>Hard- and soft-sided trailers</li><li>Lift gates for low cars</li><li>Higher cargo limits</li></ul></div>
-<div class="ph" style="position:relative">{img("open-vs-enclosed-car-transport", "Enclosed car trailer with its rear door open showing a red sports car", eager=True, sizes="(max-width:900px) 100vw, 560px")}
+<div class="ph" style="position:relative">{img("enclosed-gt3rs", "Porsche sports car on the lift-gate ramp of an enclosed trailer", eager=True, sizes="(max-width:900px) 100vw, 560px")}
 <div style="position:absolute;left:16px;bottom:16px;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:var(--shadow)"><span class="fine" style="margin:0">FL → CA, midsize, enclosed</span><div style="font-size:26px;font-weight:800;color:var(--blue)">from {money(e)}</div></div></div></div></div></section>'''
     body = f'''<section class="sec"><div class="wrap split"><div class="prose">
 <h2>What is enclosed auto transport?</h2>
@@ -104,7 +106,7 @@ def build():
 <p>If you have agreed-value insurance on a classic, check whether your policy requires enclosed transport. Our <a href="@/guides/car-shipping-insurance/">insurance guide</a> explains how carrier coverage and your own policy work together.</p></div>
 {aside_cta("Get your enclosed price", "Tell us about your car — we match the right trailer.")}</div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>Enclosed shipping on our main lanes</h2></div>{linkgrid(ROUTE_LINKS)}</div></section>'''
-    hero_html = hero([("", "Home"), (None, "Enclosed auto transport")], "Enclosed", "White-glove protection", 'Enclosed car shipping for cars that <span class="hl">deserve a roof</span>', "Fully covered trailers, soft tie-downs and lift-gate loading for exotic, luxury, classic and low-clearance vehicles — shielded from weather, sun and road debris.", "open-vs-enclosed-car-transport", "Enclosed car trailer with a red sports car inside next to an open carrier")
+    hero_html = hero([("", "Home"), (None, "Enclosed auto transport")], "Enclosed", "White-glove protection", 'Enclosed car shipping for cars that <span class="hl">deserve a roof</span>', "Fully covered trailers, soft tie-downs and lift-gate loading for exotic, luxury, classic and low-clearance vehicles — shielded from weather, sun and road debris.", "enclosed-gt3rs", "Porsche 911 GT3 RS being loaded onto the ramp of an enclosed car trailer")
     service_page('enclosed-auto-transport', 'Enclosed Auto Transport & Enclosed Car Shipping | Patmos',
         'Enclosed car shipping for exotic, luxury and classic vehicles: covered trailers, lift-gate loading and soft tie-downs. See prices and get a quote.',
         'Enclosed car shipping', 'Enclosed auto transport', hero_html, body, [
@@ -112,7 +114,7 @@ def build():
         ('Is enclosed car transport worth it?', '<p>For exotic, classic, restored or very low cars, yes. For a typical daily driver, open transport is usually the better value.</p>'),
         ('What is the difference between hard-sided and soft-sided enclosed trailers?', '<p>Hard-sided trailers have solid metal walls; soft-sided trailers use heavy curtains on a frame. Both protect from weather and debris; hard-sided offers the most protection.</p>'),
         ('Do enclosed carriers take longer?', '<p>Transit time is similar. Pickup can take a little longer to schedule because there are fewer enclosed trucks, so book early.</p>'),
-        ], 'Enclosed auto transport', lcp='open-vs-enclosed-car-transport', og='open-vs-enclosed-car-transport', active='enclosed')
+        ], 'Enclosed auto transport', lcp='enclosed-gt3rs', og='enclosed-gt3rs', active='enclosed')
 
     # ---------------- EXPEDITED ----------------
     _old_hero = f'''<section class="hero h-split on-dark" style="background:linear-gradient(160deg,#0A2342 0%,#08386E 55%,#E86F0C 140%)"><div class="wrap">{crumbs_html([("", "Home"), (None, "Expedited car shipping")])}

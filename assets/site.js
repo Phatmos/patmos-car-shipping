@@ -315,7 +315,7 @@
     if (bar) { bar.classList.add('show'); return; }
     bar = document.createElement('div'); bar.className = 'ckb'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie preferences');
     var home = (document.querySelector('.hdr .logo') || {}).getAttribute ? document.querySelector('.hdr .logo').getAttribute('href') : './';
-    bar.innerHTML = '<b>We value your privacy</b>We use essential cookies to run the site, and — with your OK — analytics and advertising cookies to improve it and show you relevant ads. <a href="' + home + 'privacy-policy/">Privacy policy</a>' +
+    bar.innerHTML = '<div class="ckb-t"><b>We value your privacy</b>We use essential cookies to run the site, and — with your OK — analytics and advertising cookies to improve it and show you relevant ads. <a href="' + home + 'privacy-policy/">Privacy policy</a></div>' +
       '<div class="ckb-a"><button type="button" class="n">Essential only</button><button type="button" class="y">Accept all</button></div>';
     document.body.appendChild(bar);
     bar.querySelector('.y').addEventListener('click', function () { set('all'); loadTags(true); bar.classList.remove('show'); });

@@ -245,7 +245,7 @@ def vehicles(miles_, route_label, quote_href='#quote'):
 
 OPTS = [
  ('open', 'Open', 'Best value', 'open-carrier', 'Open auto transport', 'The most affordable, everyday option for standard vehicles. Your car rides on a multi-car carrier — a reliable, cost-effective way to ship your car anywhere in the U.S.', [('Affordability', 95), ('Protection', 60), ('Pickup speed', 80)], ['Lower cost', 'Trusted & safe', 'Nationwide'], 'open-auto-transport/', 'MOST POPULAR'),
- ('enclosed', 'Enclosed', 'Full protection', 'open-vs-enclosed-car-transport', 'Enclosed auto transport', 'A fully covered trailer shields your car from weather, sun and road debris. Lift-gate loading and soft straps for luxury, classic and low-clearance cars.', [('Affordability', 60), ('Protection', 98), ('Pickup speed', 70)], ['Weather-proof', 'Lift gate', 'Higher coverage'], 'enclosed-auto-transport/', 'PREMIUM'),
+ ('enclosed', 'Enclosed', 'Full protection', 'enclosed-gt3rs', 'Enclosed auto transport', 'A fully covered trailer shields your car from weather, sun and road debris. Lift-gate loading and soft straps for luxury, classic and low-clearance cars.', [('Affordability', 60), ('Protection', 98), ('Pickup speed', 70)], ['Weather-proof', 'Lift gate', 'Higher coverage'], 'enclosed-auto-transport/', 'PREMIUM'),
  ('expedited', 'Expedited', 'Fastest pickup', 'how-long-does-car-shipping-take', 'Expedited car shipping', 'Priority pickup planned around your date — typically within 1–2 days where carriers are available. For closings, job starts and short-notice orders.', [('Affordability', 72), ('Protection', 65), ('Pickup speed', 98)], ['Priority pickup', 'Locked date', 'One coordinator'], 'expedited-car-shipping/', 'FASTEST'),
 ]
 def options(miles_, a_label, b_label, active='open'):
@@ -387,7 +387,7 @@ STORY = [
  ('asset', 'open-carrier.webp', 'Mountain passes', 'Multi-car carriers stay on the interstates that are open all year.', ''),
  ('img', 'how-long-does-car-shipping-take', 'Sunset on I-10', 'About 400–500 miles a day under federal hours-of-service rules.', 'wide'),
  ('img', 'snowbird-car-shipping-florida', 'Into the Sunshine State', 'Snowbird season fills Florida-bound trucks from October to December.', 'wide'),
- ('img', 'prepare-car-for-shipping', 'Dated photos from you', 'Your own photos the day before pickup back up the driver’s report.', 'wide'),
+ ('img', 'enclosed-gt3rs', 'Enclosed for exotics', 'Lift-gate ramps and soft straps for sports, luxury and classic cars.', 'wide'),
 ]
 def photo_story(title='On the road <span class="u">with your car</span>', sub='What the trip looks like, from your driveway to your new address.'):
     tiles = ''
