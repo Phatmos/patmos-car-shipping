@@ -153,7 +153,7 @@ def build():
                          (st_route + '/', st_name, 'The full state-to-state guide', 'florida-to-california-interstate' if A['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Interstate highway', 'Main lane'),
                          (pair_slug(*rev) + '/', f'{B["name"]} to {A["name"]}', 'The return trip', A['img'], A['alt'], 'Reverse route')], 'Keep exploring this route')
         body = (h + mp + vehicles(m, f'from {A["name"]} to {B["name"]}') + prose_layout(prose, aside) + options(m, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'])
-                + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m)) + trust() + photo_story() + tks + cc)
+                + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m)) + trust() + deals_strip() + photo_story() + tks + cc)
         lo, hi, enc = price(m, 'small'), price(m, 'lsuv'), price(m, mode='enclosed')
         pdesc = f'{A["name"]} to {B["name"]} car shipping: typical price {money(lo)}–{money(hi)} (open carrier), ~{m:,} miles, {days(m)}. Enclosed from {money(enc)}. $0 to book.'
         page(slug=pair_slug(a, b), title=X['title'], desc=pdesc, offers=(lo, hi, f'Estimated starting prices, {A["name"]} to {B["name"]}, open carrier', enc), route=(f'{A["name"]}, {A["st"]}', f'{B["name"]}, {B["st"]}'), h1=f'{A["name"]} to {B["name"]} car shipping', body=body, faq=X['faq'],

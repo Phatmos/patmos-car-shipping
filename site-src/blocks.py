@@ -312,7 +312,20 @@ def closing(title='Your car, your door.'):
 <img class="close-duck dax-bob" src="@/assets/dax-mascot.webp" alt="" width="480" height="474" loading="lazy"></div></section>'''
 
 def sticky_ticket(t_html):
-    return f'<div class="stk" hidden><button type="button" class="stk-x" aria-label="Close">×</button><p>Your route</p>{t_html}</div>'
+    """Route coupon that slides in on scroll. Built from a ticket() so every page keeps its own route."""
+    g = lambda pat: (re.search(pat, t_html, re.S) or [None, ''])[1]
+    href = g(r'<a class="tk[^"]*" href="([^"]*)"')
+    a_ab, b_ab = g(r'<div class="tk-c"><b>([^<]*)</b>'), g(r'<b class="to">([^<]*)</b>')
+    cities = re.findall(r'<div class="tk-r tk-n"><span>([^<]*)</span><span>([^<]*)</span>', t_html)
+    a_c, b_c = cities[0] if cities else ('', '')
+    chips = re.findall(r'<div class="tk-chips"><span>([^<]*)</span><span>([^<]*)</span>', t_html)
+    mi, dy = chips[0] if chips else ('', '')
+    pr = g(r'<div class="tk-s"><small>From</small><b>([^<]*)</b>')
+    bars = ''.join(f'<i style="width:{w}px"></i>' for w in (2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2))
+    return f'''<div class="stk" hidden><div class="cp"><a class="cp-main" href="{href}"><span class="cp-k">Your route pass</span>
+<span class="cp-r"><b>{a_ab}</b><em>{ICON["truck"]}</em><b>{b_ab}</b></span><span class="cp-c">{a_c} → {b_c}</span><span class="cp-m">{mi} · {dy}</span></a>
+<a class="cp-stub" href="{href}"><small>From</small><b>{pr}</b><span>Get my quote →</span><span class="cp-bar">{bars}</span></a></div>
+<button type="button" class="stk-x" aria-label="Close route pass">×</button></div>'''
 
 def season_card(base, mult, label, months, dir_label):
     vals = [int(round(base * m / 5) * 5) for m in mult]
@@ -387,3 +400,39 @@ def photo_story(title='On the road <span class="u">with your car</span>', sub='W
 def coverage(A, B):
     col = lambda C, lbl: f'<div class="cov-c"><small>{lbl}</small><b>{esc(C["name"])} area</b><div class="cov-ch">' + ''.join(f'<span>{esc(x)}</span>' for x in C['areas']) + f'</div><p><strong>Main roads:</strong> {C["hwy"]}.</p></div>'
     return f'<div class="cov">{col(A, "Pickup coverage")}{col(B, "Delivery coverage")}</div>'
+
+# ---- deals & discounts --------------------------------------------------------------------
+DEALS = [
+ ('multi-car', 'cars', 'Multi-vehicle discount', 'Save up to 20%', ('asset', 'open-carrier.webp'),
+  'Moving two or more vehicles? Every additional car ships at a lower rate — on the same truck when the route allows.',
+  ['Lower rate for each extra vehicle', 'One coordinator, one schedule', 'For families, dealers and collectors', 'Open or enclosed, mix and match']),
+ ('online', 'bolt', 'Book online & save', 'Save up to 20%', ('img', 'choose-car-shipping-company'),
+  'Get your price and book right here on the site — the online rate is lower than booking by phone.',
+  ['Instant online savings', 'Book any time, 24/7', 'Faster replies for online bookings']),
+ ('guaranteed', 'cal', 'Guaranteed pickup date', 'Date locked in', ('img', 'how-long-does-car-shipping-take'),
+  'Closing on a house or starting a job? We lock your pickup to the date you choose and plan the truck around it.',
+  ['Pickup on the date you pick', 'Priority dispatch', 'No waiting, no rescheduling', 'Plan your move with confidence']),
+ ('military', 'medal', 'Military discount', 'Save up to 20%', ('asset', 'mountain-volvo.webp'),
+  'Thank you for your service. Active duty, reserve, veterans and military families get reduced rates — PCS moves included.',
+  ['Reduced rates for all branches', 'Scheduled around your report date', 'Ship to or from any base in the U.S.']),
+ ('student', 'cap', 'Student discount', 'Save up to 20%', ('img', 'how-to-ship-a-car-to-another-state'),
+  'Heading to college or coming home for summer? Students get special rates timed to the academic calendar.',
+  ['Special student rates', 'Pickups around move-in and move-out', 'Easy online booking']),
+ ('senior', 'user', 'Senior discount', 'Save up to 20%', ('img', 'snowbird-car-shipping-florida'),
+  'For our customers 60 and over — including snowbirds heading south for the winter and back north in spring.',
+  ['Reduced rates for seniors', 'Snowbird season scheduling', 'One person to call, start to finish']),
+]
+def _deal_pic(kind, src, alt):
+    return img(src, alt, sizes='(max-width:700px) 100vw, 420px') if kind == 'img' else f'<img src="@/assets/{src}" alt="{esc(alt)}" loading="lazy" decoding="async" width="1376" height="768">'
+def deal_card(d, full=True):
+    k, ic, t, badge, (kind, src), desc, bullets = d
+    lis = ''.join(f'<li>{esc(b)}</li>' for b in bullets) if full else ''
+    return f'''<article class="deal{"" if full else " sm"}" id="deal-{k}"><div class="deal-ph">{_deal_pic(kind, src, t)}<span class="deal-badge">{badge}</span></div>
+<div class="deal-b"><span class="deal-ic">{di(ic, 24, "di dl")}</span><h3>{t}</h3><p>{desc}</p>{f'<ul class="deal-l">{lis}</ul>' if full else ''}
+<a class="deal-cta" href="#quote" data-deal="{k}">{"Claim this discount" if k != "guaranteed" else "Lock in my date"} →</a></div></article>'''
+def deals_grid():
+    return '<div class="deals-g">' + ''.join(deal_card(d) for d in DEALS) + '</div>'
+def deals_strip(title='Ways to <span class="u">save</span> on your shipment', picks=('multi-car', 'military', 'senior')):
+    cards = ''.join(deal_card(d, full=False) for d in DEALS if d[0] in picks)
+    return f'''<section class="sec dealsec"><div class="wrap"><div class="deals-h">{section_head("Deals & discounts", title, "Discounts for families, dealers, the military, students and seniors.")}<a class="deals-all" href="@/car-shipping-discounts/">See all 6 deals →</a></div>
+<div class="deals-g s3">{cards}</div></div></section>'''

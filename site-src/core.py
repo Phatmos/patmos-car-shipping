@@ -21,7 +21,7 @@ PHONE = '(839) 866-3909'
 TEL = '+18398663909'
 TODAY = datetime.date.today().isoformat()
 PHONE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
-V = '6'  # bump to refresh cached CSS/JS
+V = '7'  # bump to refresh cached CSS/JS
 
 IMG_W, IMG_H = 1344, 752
 
@@ -33,12 +33,14 @@ VEH = {'small': .93, 'mid': 1, 'suv': 1.08, 'pickup': 1.14, 'lsuv': 1.15, 'van':
 def _raw(m):
     rate = 1.25 if m < 400 else .85 if m < 900 else .62 if m < 1600 else .5
     return 190 + m * rate
+PRICE_FACTOR = 0.86  # Patmos prices sit ~14% under typical market rates (same factor as the homepage calculator)
 def price(miles, veh='mid', mode='open'):
     # Homepage formula, made monotonic: a longer route never shows a lower price
     # than a shorter one (the raw formula drops at the 400/900/1600-mile tier edges).
     # Routes over ~2,000 miles are identical to the homepage calculator.
     base = max([_raw(miles)] + [_raw(b - 1) for b in (400, 900, 1600) if miles >= b]) * VEH[veh]
     base *= {'open': 1, 'enclosed': 1.45, 'expedited': 1.25}[mode]
+    base *= PRICE_FACTOR
     return int(round(base / 5) * 5)
 def money(n):
     return '${:,}'.format(n)
@@ -71,6 +73,7 @@ MENU = [
       ('how-it-works/', 'How car shipping works', 'Quote, pickup and delivery, step by step'),
       ('car-shipping-cost/', 'Car shipping cost', 'What moves the price, with route examples'),
       ('car-shipping-quote/', 'Get a free quote', 'Your price, no deposit to book'),
+      ('car-shipping-discounts/', 'Deals & discounts', 'Military, senior, student, multi-car'),
     ]),
     ('Plan your shipment', [
       ('guides/how-to-ship-a-car-to-another-state/', 'Ship a car to another state', 'The complete checklist'),
@@ -164,33 +167,27 @@ def header(slug, home=False):
 {mobile_nav(cta)}'''
 
 def mobile_nav(cta):
-    from icons import di
-    quick = [(cta, 'bolt', 'Free quote', 'Price in 60 sec', ' q'), ('@/how-it-works/', 'route', 'How it works', '3 simple steps', ''),
-             ('@/car-shipping-cost/', 'dollar', 'Prices', 'What it costs', ''), ('@/contact/', 'chat', 'Contact', 'Call or text us', '')]
-    q = ''.join(f'<a class="mq-t{c}" href="{h}">{di(i, 24)}<b>{t}</b><small>{d}</small></a>' for h, i, t, d, c in quick)
-    services = [('open-auto-transport/', 'truck', 'Open transport', 'Best value'), ('enclosed-auto-transport/', 'shield', 'Enclosed transport', 'Full protection'),
-                ('expedited-car-shipping/', 'clock', 'Expedited shipping', 'Priority pickup'), ('door-to-door-car-shipping/', 'home', 'Door to door', 'Your address to theirs'),
-                ('cross-country-car-shipping/', 'pin', 'Cross-country', 'Coast to coast')]
-    sv = ''.join(f'<a href="@/{h}"><span class="mi">{di(i, 22)}</span><span><b>{t}</b><small>{d}</small></span><i>›</i></a>' for h, i, t, d in services)
-    routes = [('florida-to-california-car-shipping/', 'FL → CA', 'Florida to California'), ('california-to-florida-car-shipping/', 'CA → FL', 'California to Florida')]
-    rt = ''.join(f'<a class="mr" href="@/{h}"><b>{a}</b><small>{t}</small></a>' for h, a, t in routes) + '<a class="mr all" href="@/routes/"><b>All routes</b><small>Every lane we publish</small></a>'
-    help_ = [('guides/', 'All guides'), ('guides/open-vs-enclosed-car-transport/', 'Open vs. enclosed'), ('guides/car-shipping-insurance/', 'Insurance'),
-             ('guides/how-long-does-car-shipping-take/', 'Transit times'), ('guides/how-to-prepare-your-car-for-shipping/', 'Prepare your car'), ('about/', 'About Patmos')]
-    hp = ''.join(f'<a href="@/{h}">{t}</a>' for h, t in help_)
-    return f'''<div class="mnav" id="mnav" aria-label="Menu"><div class="mn-in">
-<div class="mn-q">{q}</div>
-<div class="mn-s"><h3>Services</h3><div class="mn-list">{sv}</div></div>
-<div class="mn-s"><h3>Popular routes</h3><div class="mn-routes">{rt}</div></div>
-<div class="mn-s"><h3>Help &amp; guides</h3><div class="mn-help">{hp}</div></div>
-<div class="mn-cta"><a class="hbtn" href="{cta}">Get a free quote</a><a class="hbtn n" href="tel:{TEL}">{PHONE_SVG} Call {PHONE}</a><p>Real people, 7 days a week · $0 to book</p></div>
-</div></div>'''
+    groups = [
+      ('How it works', [('how-it-works/', 'How car shipping works'), ('car-shipping-cost/', 'Car shipping cost'), ('car-shipping-quote/', 'Get a free quote')]),
+      ('Services', [('open-auto-transport/', 'Open auto transport'), ('enclosed-auto-transport/', 'Enclosed auto transport'), ('expedited-car-shipping/', 'Expedited shipping'),
+                    ('door-to-door-car-shipping/', 'Door-to-door shipping'), ('cross-country-car-shipping/', 'Cross-country shipping')]),
+      ('Routes', [('florida-to-california-car-shipping/', 'Florida to California'), ('california-to-florida-car-shipping/', 'California to Florida'), ('routes/', 'All routes')]),
+      ('Guides', [('guides/', 'All car shipping guides'), ('guides/open-vs-enclosed-car-transport/', 'Open vs. enclosed'), ('guides/car-shipping-insurance/', 'Car shipping insurance'), ('guides/how-long-does-car-shipping-take/', 'How long it takes')]),
+      ('Company', [('about/', 'About Patmos'), ('contact/', 'Contact us'), ('privacy-policy/', 'Privacy policy')]),
+    ]
+    acc = ''.join(f'<details class="mn-g"><summary>{g}</summary><ul>' + ''.join(f'<li><a href="@/{h}">{t}</a></li>' for h, t in items) + '</ul></details>' for g, items in groups)
+    return f'''<div class="mnav" id="mnav" aria-label="Menu"><nav class="mn-in">
+<a class="mn-deal" href="@/car-shipping-discounts/"><span>Deals</span>Save on multi-car, military, student &amp; senior moves <i>›</i></a>
+{acc}
+<div class="mn-cta"><a class="hbtn" href="{cta}">Get a free quote</a><a class="hbtn n" href="tel:{TEL}">{PHONE_SVG} Call {PHONE}</a></div>
+</nav></div>'''
 
 def footer():
     cols = [
       ('Popular routes', [('florida-to-california-car-shipping/', 'Florida to California'), ('california-to-florida-car-shipping/', 'California to Florida'), ('miami-to-los-angeles-car-shipping/', 'Miami to Los Angeles'), ('los-angeles-to-miami-car-shipping/', 'Los Angeles to Miami'), ('orlando-to-san-diego-car-shipping/', 'Orlando to San Diego'), ('tampa-to-los-angeles-car-shipping/', 'Tampa to Los Angeles'), ('routes/', 'All routes')]),
       ('Services', [('open-auto-transport/', 'Open auto transport'), ('enclosed-auto-transport/', 'Enclosed car transport'), ('expedited-car-shipping/', 'Expedited car shipping'), ('door-to-door-car-shipping/', 'Door-to-door shipping'), ('cross-country-car-shipping/', 'Cross-country car shipping'), ('car-shipping-cost/', 'Car shipping cost'), ('car-shipping-quote/', 'Car shipping quote')]),
       ('Locations', [('florida-car-shipping/', 'Florida car shipping'), ('miami-car-shipping/', 'Miami'), ('tampa-car-shipping/', 'Tampa'), ('orlando-car-shipping/', 'Orlando'), ('jacksonville-car-shipping/', 'Jacksonville'), ('california-car-shipping/', 'California car shipping'), ('los-angeles-car-shipping/', 'Los Angeles'), ('san-diego-car-shipping/', 'San Diego'), ('san-francisco-car-shipping/', 'San Francisco'), ('sacramento-car-shipping/', 'Sacramento')]),
-      ('Company', [('how-it-works/', 'How it works'), ('about/', 'About Patmos'), ('contact/', 'Contact'), ('guides/', 'Car shipping guides'), ('', 'Homepage')]),
+      ('Company', [('car-shipping-discounts/', 'Deals & discounts'), ('how-it-works/', 'How it works'), ('about/', 'About Patmos'), ('contact/', 'Contact'), ('guides/', 'Car shipping guides'), ('', 'Homepage')]),
     ]
     c = ''.join(f'<div><h3>{h}</h3><ul>' + ''.join(f'<li><a href="@/{s}">{t}</a></li>' for s, t in items) + '</ul></div>' for h, items in cols)
     return f'''<footer class="ftr"><div class="wrap"><div class="ftr-g">
@@ -381,6 +378,8 @@ def patch_home():
                 'service': 'Car shipping across the U.S.', 'offers': (price(500, 'small'), price(3080, 'lsuv'), 'Estimated starting prices from ~500-mile interstate moves to coast to coast, open carrier', price(500, mode='enclosed'))}
         h = h[:m_.start(1)] + ld_for(home) + h[m_.end(1):]
     h = put(h, 'TRUST', '<div class="ptx">' + fix_links(trust(), '') + '</div>', anchor_before='<!-- ROUTES -->')
+    from blocks import deals_strip
+    h = put(h, 'DEALS', '<div class="ptx">' + fix_links(deals_strip(), '') + '</div>', anchor_before='<!-- ROUTES -->')
     h = put(h, 'PHOTOS', '<div class="ptx">' + fix_links(photo_story(), '') + '</div>', anchor_before='<!-- GUIDES -->')
     h = put(h, 'JS', f'<script src="assets/config.js?v={V}"></script><script src="assets/site.js?v={V}" defer></script><script src="assets/mapguide.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
     open(path, 'w').write(h)

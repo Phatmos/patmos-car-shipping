@@ -132,7 +132,7 @@ BODIES['how-to-ship-a-car-to-another-state'] = '''
 '''
 FAQS['how-to-ship-a-car-to-another-state'] = [
  ('How do I ship my car to another state?', '<p>Request a quote with your pickup and delivery ZIP codes, vehicle and date, book a pickup window, prepare the car, sign the bill of lading at pickup, and inspect the car at delivery before signing off.</p>'),
- ('How much does it cost to ship a car to another state?', '<p>Most interstate shipments cost roughly $500–$1,000 for shorter routes and about $1,200–$2,000 for coast-to-coast open transport of a midsize car. See our <a href="@/car-shipping-cost/">cost guide</a> for examples.</p>'),
+ ('How much does it cost to ship a car to another state?', '<p>Most interstate shipments cost roughly $430–$860 for shorter routes and about $1,200–$2,000 for coast-to-coast open transport of a midsize car. See our <a href="@/car-shipping-cost/">cost guide</a> for examples.</p>'),
  ('Can I ship my car with stuff in it?', '<p>Carriers generally ask for an empty car, apart from standard equipment like a spare tire and jack. Personal items are not covered by cargo insurance and add weight, so pack them separately.</p>'),
  ('Do I need to be there for pickup and delivery?', '<p>Someone over 18 must be present to hand over the keys and sign the inspection report. It can be a friend or family member you authorize.</p>'),
 ]

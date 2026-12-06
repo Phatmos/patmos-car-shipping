@@ -133,7 +133,7 @@
   var stk = $('.stk');
   if (stk) {
     var dismissed = false;
-    try { dismissed = sessionStorage.getItem('pt_stk_' + location.pathname) === '1'; } catch (e) {}
+    try { dismissed = sessionStorage.getItem('pt_stk') === '1'; } catch (e) {}
     if (!dismissed) {
       stk.hidden = false;
       var onScroll = function () {
@@ -143,7 +143,7 @@
       window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
       $('.stk-x', stk).addEventListener('click', function () {
         stk.classList.remove('show'); setTimeout(function () { stk.hidden = true; }, 400);
-        try { sessionStorage.setItem('pt_stk_' + location.pathname, '1'); } catch (e) {}
+        try { sessionStorage.setItem('pt_stk', '1'); } catch (e) {}
       });
     }
   }

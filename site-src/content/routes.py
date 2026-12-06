@@ -59,7 +59,7 @@ def route_page(direction):
     gsec = f'<section class="sec sec-s"><div class="wrap">{section_head("Car shipping guides", "Read before you book")}{guide_cards(["how-to-ship-a-car-to-another-state", "how-long-does-car-shipping-take", "snowbird-car-shipping-florida"])}</div></section>'
     body = (h + brands() + tks + mp + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m0)) + trust() + prose_layout(prose, aside)
             + vehicles(m0, f'from {A["name"]} to {B["name"]}') + options(m0, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st']) + compare()
-            + photo_story() + city_cards(cities_items, f'Pickup and delivery cities', f'Local tips for every city on the {name} lane.') + gsec)
+            + deals_strip() + photo_story() + city_cards(cities_items, f'Pickup and delivery cities', f'Local tips for every city on the {name} lane.') + gsec)
     return slug, name, body, sticky_ticket(ticket(A['st'], B['st'], A['name'], B['name'], m0, days(m0), price(m0), '#quote'))
 
 PROSE = {}

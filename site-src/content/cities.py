@@ -215,7 +215,7 @@ def build():
         neighbors = [(n + '-car-shipping/', CITIES[n]['name'] + ' car shipping', ', '.join(CITIES[n]['areas'][1:4]), CITIES[n]['img'], CITIES[n]['alt'], CITIES[n]['state']) for n in (FL if C['st'] == 'FL' else CA) if n != c]
         neighbors.append((state_slug + '/', C['state'] + ' car shipping', 'All ' + C['state'] + ' cities', 'snowbird-car-shipping-florida' if C['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Highway', 'State guide'))
         body = (h + brands() + tks + mp + prose_layout(prose, aside) + vehicles(m, f'from {C["name"]} to {B["name"]}') + process(C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st'], price(m))
-                + trust() + options(m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']) + photo_story() + city_cards(neighbors, f'More {C["state"]} cities'))
+                + trust() + deals_strip(picks=('multi-car', 'student', 'senior')) + options(m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']) + photo_story() + city_cards(neighbors, f'More {C["state"]} cities'))
         lo, hi, enc = price(m, 'small'), price(m, 'lsuv'), price(m, mode='enclosed')
         pdesc = f'{C["name"]} car shipping: {C["name"]} to {B["name"]} from {money(lo)}–{money(hi)} (open), {days(m)}. Door-to-door pickup in {C["areas"][1]}, {C["areas"][2]} and more. $0 to book.'
         if len(pdesc) > 162: pdesc = f'{C["name"]} car shipping: {C["name"]} to {B["name"]} from {money(lo)}–{money(hi)} (open carrier), {days(m)}. Door to door, $0 to book.'
