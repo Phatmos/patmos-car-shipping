@@ -20,7 +20,7 @@ BRAND = 'Patmos Car Shipping'
 PHONE = '(839) 866-3909'
 TEL = '+18398663909'
 TODAY = datetime.date.today().isoformat()
-V = '3'  # bump to refresh cached CSS/JS
+V = '4'  # bump to refresh cached CSS/JS
 
 IMG_W, IMG_H = 1344, 752
 
@@ -174,7 +174,7 @@ def footer():
 <div><a class="flogo" href="@/"><img src="@/assets/patmos-logo.webp" alt="Patmos Car Shipping" width="750" height="217" loading="lazy"></a>
 <p>Door-to-door auto transport across the U.S., with a dedicated Florida ⇄ California lane.</p>
 <a class="ftel" href="tel:{TEL}">{PHONE}</a><p style="font-size:14px">Real people, 7 days a week.</p></div>{c}</div>
-<div class="ftr-b"><span>© {TODAY[:4]} {BRAND}. All rights reserved.</span><span>Prices shown on this site are estimates; your quote confirms the final price.</span></div></div></footer>
+<div class="ftr-b"><span>© {TODAY[:4]} {BRAND}. All rights reserved. · <a href="@/privacy-policy/">Privacy policy</a> · <button type="button" class="linkbtn" data-cookie-settings>Cookie settings</button></span><span>Prices shown on this site are estimates; your quote confirms the final price.</span></div></div></footer>
 <div class="mbar"><a class="btn btn-n" href="tel:{TEL}">Call now</a><a class="btn btn-o" href="@/car-shipping-quote/">Free quote</a></div>'''
 
 # ---- Reusable blocks -----------------------------------------------------
@@ -214,8 +214,15 @@ def guide_cards(slugs):
 
 # ---- Structured data -----------------------------------------------------
 def org_ld():
-    return {'@type': 'Organization', '@id': SITE_URL + '/#org', 'name': BRAND, 'url': SITE_URL + '/',
-            'logo': SITE_URL + '/assets/logo.png',
+    return {'@type': 'Organization', '@id': SITE_URL + '/#org', 'name': BRAND, 'alternateName': 'Patmos', 'url': SITE_URL + '/',
+            'logo': {'@type': 'ImageObject', 'url': SITE_URL + '/assets/logo.png'}, 'image': SITE_URL + '/assets/hero.webp',
+            'description': 'Door-to-door car shipping across the U.S. on open and enclosed carriers. $0 to book, insured carriers, live updates.',
+            'slogan': 'Your car, your door.', 'areaServed': {'@type': 'Country', 'name': 'United States'},
+            'knowsAbout': ['Car shipping', 'Auto transport', 'Open car transport', 'Enclosed car transport', 'Expedited car shipping', 'Cross-country car shipping'],
+            'hasOfferCatalog': {'@type': 'OfferCatalog', 'name': 'Car shipping services', 'itemListElement': [
+                {'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n, 'url': SITE_URL + '/' + u}} for n, u in
+                [('Open auto transport', 'open-auto-transport/'), ('Enclosed auto transport', 'enclosed-auto-transport/'), ('Expedited car shipping', 'expedited-car-shipping/'),
+                 ('Door-to-door car shipping', 'door-to-door-car-shipping/'), ('Cross-country car shipping', 'cross-country-car-shipping/')]]},
             'contactPoint': {'@type': 'ContactPoint', 'telephone': '+1-839-866-3909', 'contactType': 'customer service', 'areaServed': 'US', 'availableLanguage': 'English'}}
 
 def ld_for(p):
@@ -230,8 +237,22 @@ def ld_for(p):
             items.append(it)
         graph.append({'@type': 'BreadcrumbList', 'itemListElement': items})
     if p.get('service'):
-        graph.append({'@type': 'Service', 'name': p['service'], 'serviceType': 'Auto transport', 'provider': {'@id': SITE_URL + '/#org'},
-                      'areaServed': p.get('area', {'@type': 'Country', 'name': 'United States'}), 'url': url(p['slug'])})
+        sv = {'@type': 'Service', '@id': url(p['slug']) + '#service', 'name': p['service'], 'serviceType': 'Car shipping (auto transport)', 'category': 'Vehicle transport',
+              'provider': {'@id': SITE_URL + '/#org'}, 'brand': {'@id': SITE_URL + '/#org'},
+              'areaServed': p.get('area', {'@type': 'Country', 'name': 'United States'}), 'url': url(p['slug']),
+              'description': p['desc'], 'termsOfService': SITE_URL + '/privacy-policy/'}
+        if p.get('route'):
+            a, b = p['route']
+            sv['serviceArea'] = [{'@type': 'City', 'name': a}, {'@type': 'City', 'name': b}]
+        if p.get('offers'):
+            lo, hi, note = p['offers'][:3]
+            sv['offers'] = {'@type': 'AggregateOffer', 'priceCurrency': 'USD', 'lowPrice': lo, 'highPrice': hi, 'offerCount': 2,
+                            'availability': 'https://schema.org/InStock', 'description': note,
+                            'offers': [{'@type': 'Offer', 'name': 'Open carrier', 'priceCurrency': 'USD', 'price': lo,
+                                        'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': lo, 'priceCurrency': 'USD'}},
+                                       {'@type': 'Offer', 'name': 'Enclosed carrier', 'priceCurrency': 'USD', 'price': p['offers'][3] if len(p['offers']) > 3 else hi,
+                                        'priceSpecification': {'@type': 'PriceSpecification', 'minPrice': p['offers'][3] if len(p['offers']) > 3 else hi, 'priceCurrency': 'USD'}}]}
+        graph.append(sv)
     if p.get('article'):
         a = p['article']
         graph.append({'@type': 'Article', 'headline': a['headline'], 'description': p['desc'], 'image': SITE_URL + '/assets/img/' + a['img'] + '.webp',
@@ -285,6 +306,7 @@ def render(p):
 {body}
 </main>
 {p.get("footer_html") or footer()}
+<script src="@/assets/config.js?v={V}"></script>
 <script src="@/assets/quote.js?v={V}" defer></script>
 <script src="@/assets/site.js?v={V}" defer></script>
 </body>
@@ -330,9 +352,14 @@ def patch_home():
     h = put(h, 'HEAD', head, anchor_before='</head>')
     h = put(h, 'HEADER', fix_links(header('', home=True), ''), anchor_after='<body>')
     from blocks import trust, photo_story
+    m_ = re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+    if m_:
+        home = {'slug': '', 'title': 'Car Shipping Across the U.S. | Patmos Car Shipping', 'desc': 'Door-to-door car shipping across the U.S. on open and enclosed carriers. Instant price, $0 to book.',
+                'service': 'Car shipping across the U.S.', 'offers': (price(500, 'small'), price(3080, 'lsuv'), 'Estimated starting prices from ~500-mile interstate moves to coast to coast, open carrier', price(500, mode='enclosed'))}
+        h = h[:m_.start(1)] + ld_for(home) + h[m_.end(1):]
     h = put(h, 'TRUST', '<div class="ptx">' + fix_links(trust(), '') + '</div>', anchor_before='<!-- ROUTES -->')
     h = put(h, 'PHOTOS', '<div class="ptx">' + fix_links(photo_story(), '') + '</div>', anchor_before='<!-- GUIDES -->')
-    h = put(h, 'JS', f'<script src="assets/site.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
+    h = put(h, 'JS', f'<script src="assets/config.js?v={V}"></script><script src="assets/site.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
     open(path, 'w').write(h)
 
 def main():

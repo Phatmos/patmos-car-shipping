@@ -3,8 +3,8 @@ from content.data import *
 from blocks import *
 
 def build():
-    hdr = f'''<header class="hdr lp-hdr"><div class="wrap hdr-in"><a class="logo" href="@/" aria-label="{BRAND} home"><img src="@/assets/patmos-logo.webp" alt="Patmos" width="750" height="217"></a>
-<div class="hdr-r" style="margin-left:0"><span class="fine" style="margin:0;display:none" id="lp-hours">7 days a week</span><a class="btn btn-n" href="tel:{TEL}">📞 {PHONE}</a></div></div></header>'''
+    _old_hdr = f'''<header class="hdr lp-hdr"><div class="wrap hdr-in"><a class="logo" href="@/" aria-label="{BRAND} home"><img src="@/assets/patmos-logo.webp" alt="Patmos" width="750" height="217"></a>
+<div class="hdr-r" style="margin-left:0"><span class="fine" style="margin:0;display:none" id="lp-hours">7 days a week</span><a class="btn btn-n" href="tel:{TEL}">{PHONE}</a></div></div></header>'''
     ftr = f'''<footer class="ftr" style="padding:36px 0 24px"><div class="wrap"><div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center">
 <a class="flogo" href="@/" style="margin:0"><img src="@/assets/patmos-logo.webp" alt="Patmos Car Shipping" width="750" height="217" loading="lazy"></a>
 <a class="ftel" href="tel:{TEL}">{PHONE}</a></div>
@@ -38,4 +38,4 @@ def build():
     page(slug='car-shipping-quote', title='Free Car Shipping Quote: Price in 60 Seconds | Patmos',
          desc='Get a free car shipping quote from Patmos. All-in price, $0 to book, licensed and insured carriers, door-to-door pickup and delivery across the U.S.',
          h1='Ship your car door to door. Get your price in 60 seconds.', body=body, faq=faq, faq_auto=False, cta=False,
-         header_html=hdr, footer_html=ftr, service='Car shipping quote', priority='0.9', og='how-to-ship-a-car-to-another-state')
+          service='Car shipping quote', priority='0.9', og='how-to-ship-a-car-to-another-state')

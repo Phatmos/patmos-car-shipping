@@ -66,7 +66,7 @@ def build():
     h = hero([('', 'Home'), (None, 'Contact')], 'Contact', 'Call, text or request a quote', 'Talk to a <span class="hl">car shipping specialist</span>',
              'Real people, 7 days a week. Call for a price on the phone, ask about an existing shipment or start your quote online — it takes about a minute.',
              'choose-car-shipping-company', 'A person comparing car shipping quotes on a laptop',
-             extra=f'<div class="hh-chips" style="margin-top:22px"><a href="sms:{TEL}">💬 Text {PHONE}</a><a href="@/how-it-works/">How it works</a><a href="@/car-shipping-cost/">Prices</a></div>')
+             extra=f'<div class="hh-chips" style="margin-top:22px"><a href="sms:{TEL}">{di("chat", 18)} Text {PHONE}</a><a href="@/how-it-works/">How it works</a><a href="@/car-shipping-cost/">Prices</a></div>')
     body = h + team('Who you’ll talk to', 'Your coordinator and the team behind your shipment.') + tickets_section(_tickets(), title='Popular routes', kicker='Route tickets')
     page(slug='contact', title='Contact Patmos Car Shipping | Call (839) 866-3909',
          desc='Contact Patmos Car Shipping: call or text (839) 866-3909, 7 days a week, or request a free car shipping quote online in about a minute.',

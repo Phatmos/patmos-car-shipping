@@ -35,8 +35,8 @@
 .hdr-r{margin-left:auto;display:flex;align-items:center;gap:12px}
 .hdr .tel{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#0161B0;text-decoration:none;padding:11px 15px;border:1.5px solid #CFE0F2;border-radius:12px;white-space:nowrap;font-size:15px}
 .hdr .tel svg{flex:none}
-.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;padding:13px 22px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;background:#FB8120;color:#0A2342;box-shadow:0 10px 24px rgba(251,129,32,.35);white-space:nowrap}
-.hbtn:hover{background:#ff9036;color:#0A2342}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;padding:13px 22px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;background:#F26B1D;color:#0A2342;box-shadow:0 10px 24px rgba(242,107,29,.35);white-space:nowrap}
+.hbtn:hover{background:#F57A2C;color:#0A2342}
 .hbtn.n{background:#0A2342;color:#fff;box-shadow:none}
 .burger{display:none;background:#F3F7FC;border:1px solid #DCE6F2;border-radius:12px;width:46px;height:46px;cursor:pointer;align-self:center;padding:0}
 .burger span{display:block;width:20px;height:2px;background:#0A2342;margin:4px auto;border-radius:2px}
@@ -50,7 +50,7 @@
   .mnav details{border-bottom:1px solid #E6EEF7}
   .mnav summary{list-style:none;font-weight:800;font-size:18px;padding:16px 0;cursor:pointer;display:flex;justify-content:space-between}
   .mnav summary::-webkit-details-marker{display:none}
-  .mnav summary:after{content:"+";color:#FB8120;font-size:22px;line-height:1}
+  .mnav summary:after{content:"+";color:#F26B1D;font-size:22px;line-height:1}
   .mnav details[open] summary:after{content:"–"}
   .mnav ul{list-style:none;margin:0 0 14px;padding:0}
   .mnav li a{display:block;padding:9px 0;color:#0A2342;text-decoration:none;font-weight:600}
@@ -68,3 +68,8 @@
 
 .hdr .mega-cta h3{margin-bottom:6px!important}
 .hdr .mega-cta .big{font-size:22px!important}
+
+.hbtn{background:linear-gradient(135deg,#FF8F3F 0%,#F26B1D 48%,#DE4E0E 100%)!important;color:#fff!important;text-shadow:0 1px 1px rgba(120,40,0,.25);box-shadow:0 10px 26px rgba(226,84,14,.32),inset 0 1px 0 rgba(255,255,255,.28)}
+.hbtn:hover{filter:brightness(1.06);color:#fff!important}
+.hbtn.n{background:#0A2342!important;box-shadow:none;text-shadow:none}
+.linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}

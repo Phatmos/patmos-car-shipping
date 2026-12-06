@@ -18,7 +18,8 @@ def service_page(slug, title, desc, h1, service, hero_html, body, faq, crumb, lc
     tks = tickets_section([('Florida → California', fl), ('California → Florida', ca)], title='Popular routes for ' + crumb.lower(), kicker='Route tickets')
     full = (hero_html + brands() + options(2730, 'Miami, FL', 'Los Angeles, CA', active=active) + body
             + vehicles(2730, 'from Miami to Los Angeles') + process('Miami, FL', 'Los Angeles, CA', price(2730)) + trust() + tks + photo_story() + compare())
-    page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=full, faq=faq,
+    mode = {'enclosed-auto-transport': 'enclosed', 'expedited-car-shipping': 'expedited'}.get(slug, 'open')
+    page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=full, faq=faq, offers=(price(500, 'small', mode), price(3080, 'lsuv', mode), 'Estimated starting prices from ~500-mile interstate moves to coast to coast', price(500, mode='enclosed')),
          crumbs=[('', 'Home'), (None, crumb)], lcp=lcp, og=og or 'florida-to-california-interstate', priority='0.8')
 
 def build():
@@ -40,12 +41,12 @@ def build():
 <section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Open auto transport prices</h2><p>Typical starting prices by distance and vehicle size. Larger vehicles take more deck space and weight capacity, so they cost a little more.</p></div>{price_rows("open")}
 <p style="margin-top:20px">Want the details behind these numbers? Read <a href="@/car-shipping-cost/">how car shipping prices are calculated</a>.</p></div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>Who open transport is right for</h2></div><div class="cols" style="--c:3">
-<div class="card"><div class="ic">🚗</div><h3>Daily drivers</h3><p>Sedans, hatchbacks, crossovers and EVs that you would happily park on the street.</p></div>
-<div class="card"><div class="ic">🛻</div><h3>SUVs and pickups</h3><p>Standard and mid-size trucks and SUVs fit open decks easily. Tell us about lift kits or oversized tires.</p></div>
-<div class="card"><div class="ic">🏠</div><h3>Relocations</h3><p>Moving for work, the military or school? Open transport is the budget-friendly way to get your car there.</p></div>
-<div class="card"><div class="ic">🌴</div><h3>Snowbirds</h3><p>Seasonal moves to and from Florida — see <a href="@/guides/snowbird-car-shipping-florida/">snowbird timing tips</a>.</p></div>
-<div class="card"><div class="ic">🛒</div><h3>Online purchases</h3><p>Bought a car from a dealer or private seller in another state? We pick it up and deliver it to you.</p></div>
-<div class="card"><div class="ic">🔑</div><h3>Leases and returns</h3><p>Ship a leased car to your new city or back for turn-in without adding miles.</p></div>
+<div class="card"><div class="ic">{di("car")}</div><h3>Daily drivers</h3><p>Sedans, hatchbacks, crossovers and EVs that you would happily park on the street.</p></div>
+<div class="card"><div class="ic">{di("pickup")}</div><h3>SUVs and pickups</h3><p>Standard and mid-size trucks and SUVs fit open decks easily. Tell us about lift kits or oversized tires.</p></div>
+<div class="card"><div class="ic">{di("home")}</div><h3>Relocations</h3><p>Moving for work, the military or school? Open transport is the budget-friendly way to get your car there.</p></div>
+<div class="card"><div class="ic">{di("palm")}</div><h3>Snowbirds</h3><p>Seasonal moves to and from Florida — see <a href="@/guides/snowbird-car-shipping-florida/">snowbird timing tips</a>.</p></div>
+<div class="card"><div class="ic">{di("cart")}</div><h3>Online purchases</h3><p>Bought a car from a dealer or private seller in another state? We pick it up and deliver it to you.</p></div>
+<div class="card"><div class="ic">{di("key")}</div><h3>Leases and returns</h3><p>Ship a leased car to your new city or back for turn-in without adding miles.</p></div>
 </div></div></section>
 <section class="sec sec-s"><div class="wrap split"><div class="prose">
 <h2>Open vs. enclosed in one minute</h2>
@@ -94,10 +95,10 @@ def build():
 <p style="color:#C9D8EA;margin:14px 0 0;font-size:14px">Enclosed typically costs about 40–60% more. For a high-value car, that difference is often a fraction of one paint repair.</p></div></div></div></section>
 <section class="sec sec-s"><div class="wrap"><div class="sec-head"><h2>Enclosed car transport prices</h2><p>Estimated starting prices for enclosed shipping by distance and vehicle size.</p></div>{price_rows("enclosed")}</div></section>
 <section class="sec"><div class="wrap"><div class="sec-head"><h2>What you get with enclosed shipping</h2></div><div class="cols" style="--c:4">
-<div class="card"><div class="ic">☂</div><h3>Weather-proof</h3><p>No rain, hail, salt spray or sun exposure.</p></div>
-<div class="card"><div class="ic">⬆</div><h3>Lift-gate loading</h3><p>No steep ramps for low splitters and side skirts.</p></div>
-<div class="card"><div class="ic">🛡</div><h3>Higher coverage</h3><p>Enclosed carriers often carry higher cargo insurance limits.</p></div>
-<div class="card"><div class="ic">👁</div><h3>Discreet</h3><p>Your car is out of sight for the whole trip.</p></div></div></div></section>
+<div class="card"><div class="ic">{di("umbrella")}</div><h3>Weather-proof</h3><p>No rain, hail, salt spray or sun exposure.</p></div>
+<div class="card"><div class="ic">{di("lift")}</div><h3>Lift-gate loading</h3><p>No steep ramps for low splitters and side skirts.</p></div>
+<div class="card"><div class="ic">{di("shield")}</div><h3>Higher coverage</h3><p>Enclosed carriers often carry higher cargo insurance limits.</p></div>
+<div class="card"><div class="ic">{di("eye")}</div><h3>Discreet</h3><p>Your car is out of sight for the whole trip.</p></div></div></div></section>
 <section class="sec sec-s"><div class="wrap split"><div class="prose"><h2>Booking tips for enclosed transport</h2>
 <p>Enclosed trucks are fewer than open ones, so book a little earlier — ideally two to three weeks ahead, more during the fall <a href="@/guides/snowbird-car-shipping-florida/">snowbird season</a> when demand for Florida routes peaks. Tell us the car's ground clearance and any aero parts so we match it to a trailer with the right loading equipment.</p>
 <p>If you have agreed-value insurance on a classic, check whether your policy requires enclosed transport. Our <a href="@/guides/car-shipping-insurance/">insurance guide</a> explains how carrier coverage and your own policy work together.</p></div>
@@ -115,7 +116,7 @@ def build():
 
     # ---------------- EXPEDITED ----------------
     _old_hero = f'''<section class="hero h-split on-dark" style="background:linear-gradient(160deg,#0A2342 0%,#08386E 55%,#E86F0C 140%)"><div class="wrap">{crumbs_html([("", "Home"), (None, "Expedited car shipping")])}
-<div class="grid"><div><span class="kicker">⚡ Priority pickup</span>
+<div class="grid"><div><span class="kicker">Priority pickup</span>
 <h1 style="margin-top:16px">Expedited car shipping when <span class="hl">the date can't move</span></h1>
 <p class="lead">Closing on a house, starting a new job or flying out on Friday? Expedited service puts your car at the front of the line with a priority pickup date and a dedicated coordinator.</p>
 <div class="statrow"><div><b>1–2 days</b><span>typical priority pickup*</span></div><div><b>Locked</b><span>first-available date</span></div><div><b>1</b><span>coordinator, start to finish</span></div></div>

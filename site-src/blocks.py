@@ -1,6 +1,7 @@
 """Homepage-style building blocks for the content pages."""
 import json, os, heapq, math, re
 from core import *
+from icons import *
 
 _GEO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'geo.json')))
 RN, RE_ = _GEO['rn'], _GEO['re']
@@ -54,6 +55,7 @@ def hform(title='Get your instant<br>car shipping quote', frm='', to='', duck=Tr
 <div class="seg2"><input type="radio" id="oc{n}" name="carrier" value="open" checked><label for="oc{n}">Open carrier</label><input type="radio" id="ec{n}" name="carrier" value="enclosed"><label for="ec{n}">Enclosed carrier</label></div>
 <button class="qbtn" type="submit">Get My Instant Quote →</button>
 <p class="qtl">✓ No credit card &nbsp; ✓ No spam calls &nbsp; ✓ Free to compare</p>
+<p class="consent-note">By continuing you agree to our <a href="@/privacy-policy/">Privacy policy</a>.</p>
 </form></div>'''
 
 # ---- homepage-style hero ----------------------------------------------------
@@ -63,7 +65,8 @@ def hero(crumbs, pill, pill2, h1, lead, bg, bg_alt, form_html=None, extra='', fe
         bgimg = f'<img class="hh-bg" src="@/assets/{bg}" alt="{esc(bg_alt)}" fetchpriority="high">'
     else:
         bgimg = img(bg, bg_alt, cls='hh-bg', eager=True, sizes='100vw')
-    fe = ''.join(f'<li><span class="fic">{ICON[i]}</span><span><b>{a}</b><small>{b}</small></span></li>' for i, a, b in feats)
+    _m = {'bolt': 'bolt', 'card': 'card', 'shield': 'shield', 'gps': 'pin'}
+    fe = ''.join(f'<li><span class="fic">{di(_m.get(i, i), 22, "di dl")}</span><span><b>{a}</b><small>{b}</small></span></li>' for i, a, b in feats)
     return f'''<section class="hh {tone}">{bgimg}<div class="wrap hh-in">{crumbs_html(crumbs) if crumbs else '<div style="height:22px"></div>'}
 <div class="hh-grid"><div class="hh-copy">
 <div class="hh-pill"><span class="p1">{ICON["pin"]} {pill}</span><span class="p2">{pill2}</span></div>
@@ -256,18 +259,18 @@ def options(miles_, a_label, b_label, active='open'):
         ch = ''.join(f'<span>{c}</span>' for c in chips)
         panels += f'''<div class="opp{on}" data-p="{k}"><div class="opp-img">{pic}</div><div class="opp-b"><div><span class="badge">{badge}</span><h3>{title}</h3><p>{desc}</p><div class="ochips">{ch}</div><a class="olink" href="@/{href}">Learn about {nm.lower()} transport →</a></div>
 <div><div class="bars">{bh}</div><div class="omini"><div class="mr">{ICON["pin"]} {esc(a_label)} → {esc(b_label)}</div><div class="mr2"><span><small>From</small><b>{money(pr)}</b></span><a class="hbtn" href="#quote">Book Now →</a></div></div></div></div></div>'''
-    return f'''<section class="sec opts"><div class="wrap">{section_head("🚚 Transport options", 'Open, <span class="u">enclosed or</span> expedited?', center=True)}
+    return f'''<section class="sec opts"><div class="wrap">{section_head("Transport options", 'Open, <span class="u">enclosed</span> or expedited?', center=True)}
 <div class="opts-g" data-opts><div class="oc-list">{cards}</div><div class="opp-wrap">{panels}</div></div></div></section>'''
 
 def compare():
-    rows = [('$', 'Your price', 'Lowball quote that grows by $200–400 after you book', 'Price in your quote is final — written in your order'),
-            ('▭', 'Deposit', 'Card charged the day you book, truck or not', '$0 until a carrier is confirmed for your car'),
-            ('⛨', 'Who hauls it', 'Load posted to any truck on a load board', 'Carrier with active USDOT/MC and cargo insurance we checked'),
-            ('▦', 'Pickup day', '“Sometime next week” — wait at home', 'A pickup window you approve, driver calls 1 hour ahead'),
-            ('⌖', 'Where is my car?', 'Call and wait on hold to find out', 'GPS on your phone + text at pickup, en route and delivery'),
-            ('◉', 'If there is damage', 'Your word against the driver', 'Dated photos at pickup and delivery, signed by both sides'),
-            ('☺', 'Who you talk to', 'A new agent on every call', 'One named coordinator, 7 days a week')]
-    tr = ''.join(f'<div class="cr"><div class="ck"><span>{i}</span>{k}</div><div class="cb">✕ {b}</div><div class="cg">✓ {g}</div></div>' for i, k, b, g in rows)
+    rows = [('dollar', 'Your price', 'Lowball quote that grows by $200–400 after you book', 'Price in your quote is final — written in your order'),
+            ('card', 'Deposit', 'Card charged the day you book, truck or not', '$0 until a carrier is confirmed for your car'),
+            ('shield', 'Who hauls it', 'Load posted to any truck on a load board', 'Carrier with active USDOT/MC and cargo insurance we checked'),
+            ('cal', 'Pickup day', '“Sometime next week” — wait at home', 'A pickup window you approve, driver calls 1 hour ahead'),
+            ('pin', 'Where is my car?', 'Call and wait on hold to find out', 'GPS on your phone + text at pickup, en route and delivery'),
+            ('camera', 'If there is damage', 'Your word against the driver', 'Dated photos at pickup and delivery, signed by both sides'),
+            ('user', 'Who you talk to', 'A new agent on every call', 'One named coordinator, 7 days a week')]
+    tr = ''.join(f'<div class="cr"><div class="ck"><span>{di(i, 20)}</span>{k}</div><div class="cb">✕ {b}</div><div class="cg">✓ {g}</div></div>' for i, k, b, g in rows)
     return f'''<section class="sec cmp"><div class="wrap"><div class="cmp-h"><h2>Car shipping<br><span class="u">without the guesswork</span></h2><p>Most bad car shipping stories start the same way. Here is what changes when you book with Patmos.</p></div>
 <div class="cmp-g"><div class="ctab"><div class="cr ch"><div>What matters</div><div>The usual way</div><div class="cg"><img src="@/assets/patmos-logo.webp" alt="Patmos" width="750" height="217" loading="lazy"></div></div>{tr}</div>
 <div class="chat"><div class="chat-h"><span class="av">JR</span><span><b>Your coordinator</b><small>● Online now</small></span></div><h3>One person, from quote to keys</h3>
@@ -349,16 +352,19 @@ def team(title='Meet the Patmos team', sub='Real people who answer the phone —
 TRUST = [
  ('card', '$0 to book', 'Nothing is charged when you book. You pay only once a carrier is assigned to your car.'),
  ('shield', 'Carrier checked first', 'Before dispatch we confirm the carrier’s active USDOT/MC authority and cargo insurance.'),
- ('cal', 'Price in writing', 'The price in your quote is the price written into your order — no surprise add-ons.'),
- ('gps', 'Photos at both ends', 'Six-angle photos at pickup and delivery, on a bill of lading you both sign.'),
- ('phone', 'One coordinator', 'A named person from quote to keys — reachable by call or text, 7 days a week.'),
- ('bolt', 'Live updates', 'Texts at pickup, en route and at delivery, plus GPS updates where the carrier offers them.'),
+ ('doc', 'Price in writing', 'The price in your quote is the price written into your order — no surprise add-ons.'),
+ ('camera', 'Photos at both ends', 'Six-angle photos at pickup and delivery, on a bill of lading you both sign.'),
+ ('user', 'One coordinator', 'A named person from quote to keys — reachable by call or text, 7 days a week.'),
+ ('pin', 'Live updates', 'Texts at pickup, en route and at delivery, plus GPS updates where the carrier offers them.'),
 ]
 def trust(title='Why people trust Patmos <span class="u">with their car</span>', sub='Clear rules you can check — before, during and after the trip.'):
-    cards = ''.join(f'<div class="tr-c"><span class="tr-i">{ICON[i]}</span><b>{t}</b><p>{d}</p></div>' for i, t, d in TRUST)
+    cards = ''.join(f'<div class="tr-c"><span class="tr-n">{n + 1:02d}</span><span class="tr-i">{di(i, 26)}</span><b>{t}</b><p>{d}</p></div>' for n, (i, t, d) in enumerate(TRUST))
     return f'''<section class="sec trust"><div class="wrap">{section_head("Trust & safety", title, sub)}
 <div class="tr-g"><div class="tr-cards">{cards}</div>
-<div class="tr-side"><span class="tr-badge">{ICON["shield"]}</span><h3>Check any carrier yourself</h3><ol><li>Ask your coordinator for the carrier’s USDOT number.</li><li>Look it up on the FMCSA <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener" target="_blank">Company Snapshot</a>.</li><li>Confirm the authority is active and insurance is on file.</li></ol>
+<div class="tr-side"><span class="tr-k">How we vet a carrier</span><h3>Every carrier passes the same check</h3>
+<div class="tr-chk" aria-label="Example of the checks we run on a carrier"><div class="tr-chk-h"><span>{di("truck", 22, "di dl")}</span><div><b>Carrier check</b><small>Example of what we verify</small></div></div>
+<ul><li><span>USDOT number</span><em>Verified</em></li><li><span>Operating authority (MC)</span><em>Active</em></li><li><span>Cargo insurance</span><em>On file</em></li><li><span>Safety record</span><em>Reviewed</em></li></ul></div>
+<p class="tr-own">Want to check yourself? Ask your coordinator for the carrier’s USDOT number and look it up on the FMCSA <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener" target="_blank">Company Snapshot</a>.</p>
 <a class="olink" href="@/guides/car-shipping-insurance/">How car shipping insurance works →</a></div></div></div></section>'''
 
 # ---- photo story: real-world look at the trip ---------------------------------------------

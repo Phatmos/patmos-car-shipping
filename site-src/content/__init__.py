@@ -1,6 +1,6 @@
 """Content modules. Each module registers pages via core.page(...)."""
 import importlib
-MODULES = ['services', 'cost', 'routes', 'cities', 'pairs', 'guides', 'company', 'landing']
+MODULES = ['services', 'cost', 'routes', 'cities', 'pairs', 'guides', 'company', 'landing', 'legal']
 
 def load_all():
     for m in MODULES:

@@ -31,6 +31,7 @@ async function load(name){
       let html=template;
       for(const [id,v] of Object.entries(mapped))html=html.split(id).join(v);
       for(const [id,path] of Object.entries(photoAliases))html=html.split(id).join(url(path));
+      html=html.split('#FB8120').join('#F26B1D').split('#fb8120').join('#F26B1D').split('rgba(251,129,32').join('rgba(242,107,29').split('#FF9440').join('#FF8F3F');
       return {html,resources:Object.fromEntries(resources.map(x=>[x.id,mapped[x.uuid]]))};
     })().catch(e=>{cache.delete(name);throw e}));
   }
@@ -98,6 +99,7 @@ async function prepare(name,data){
   if(!root||!script)throw new Error('Invalid original handoff component');
   const kind=name.startsWith('quote')?'quote':name==='tracking'?'tracking':'promo';
   commonStyle(doc,root,kind);
+  root.querySelectorAll('[style]').forEach(el=>{const st=el.getAttribute('style');if(/background:\s*(#F26B1D|linear-gradient\([^)]*#F26B1D)/.test(st)&&/(^|;)\s*color:\s*#0A2342/i.test(st))el.setAttribute('style',st.replace(/(^|;)(\s*)color:\s*#0A2342/i,'$1$2color: #FFFFFF'));});
   if(kind==='quote'){
     Array.from(root.children).filter(el=>el.getAttribute('value')!=='{{showModal}}').forEach(el=>el.remove());
     const carrierStep=root.querySelector('sc-if[value="{{s2}}"]');

@@ -43,3 +43,11 @@ Blog and city images were generated in Higgsfield. They are listed in `site-src/
 - All content-page forms use the custom date picker in `assets/site.js`; every location field has city/ZIP suggestions (`assets/quote.js`).
 - The homepage loads `assets/extras.css` for the trust and photo-story sections injected by the build.
 - Bump `V` in `site-src/core.py` after changing CSS/JS so browsers fetch the new files.
+
+## Privacy, ads and bot protection (v4)
+
+Fill in `assets/config.js` to switch features on:
+- `leadEndpoint` — where quote leads are POSTed (JSON). The receiving server sees the visitor's IP. Call `window.patmosSendLead({...})` to send a lead; it adds consent state, ad click IDs/UTM tags (captured on landing) and a Cloudflare Turnstile token.
+- `turnstileSiteKey` — invisible CAPTCHA. Verify `turnstileToken` server-side with the Turnstile secret.
+- `ga4Id`, `googleAdsId`, `metaPixelId` — loaded only after the visitor clicks "Accept all" (Google Consent Mode v2; Global Privacy Control is honored).
+The privacy policy is at `/privacy-policy/` (`site-src/content/legal.py`) — have it reviewed by a lawyer before launch.

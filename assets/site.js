@@ -267,4 +267,87 @@
     host.addEventListener('click', function (e) { if (!e.target.closest('.pdp')) open(e); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') open(e); });
   });
+
+  /* ---------------- Underlines draw themselves when they scroll into view ---------------- */
+  if ('IntersectionObserver' in window) {
+    var uio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove('u-wait'); uio.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
+    $$('.u').forEach(function (u) { if (u.getBoundingClientRect().top > window.innerHeight) { u.classList.add('u-wait'); uio.observe(u); } });
+  }
+})();
+
+/* ================= Privacy: consent, ad/analytics tags, click IDs, bot protection ================= */
+(function () {
+  'use strict';
+  var C = window.PATMOS_CONFIG || {};
+  var KEY = 'pt_consent';
+  var gpc = navigator.globalPrivacyControl === true;
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  // Remember ad click IDs and UTM tags from the landing URL (sent with the lead, so ads can be attributed).
+  try {
+    var q = new URLSearchParams(location.search), keep = {};
+    ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) { if (q.get(k)) keep[k] = q.get(k); });
+    if (Object.keys(keep).length) { keep.landing = location.pathname; keep.ts = Date.now(); localStorage.setItem('pt_attr', JSON.stringify(keep)); }
+  } catch (e) {}
+
+  // Google consent mode: everything denied until the visitor accepts.
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+
+  var loaded = false;
+  function script(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  function loadTags(all) {
+    gtag('consent', 'update', { analytics_storage: all ? 'granted' : 'denied', ad_storage: all && !gpc ? 'granted' : 'denied', ad_user_data: all && !gpc ? 'granted' : 'denied', ad_personalization: all && !gpc ? 'granted' : 'denied' });
+    if (!all || loaded) return; loaded = true;
+    var gid = C.ga4Id || C.googleAdsId;
+    if (gid) { script('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gid)); gtag('js', new Date()); if (C.ga4Id) gtag('config', C.ga4Id); if (C.googleAdsId && !gpc) gtag('config', C.googleAdsId); }
+    if (C.metaPixelId && !gpc) {
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', C.metaPixelId); window.fbq('track', 'PageView');
+    }
+  }
+
+  var bar;
+  function banner() {
+    if (bar) { bar.classList.add('show'); return; }
+    bar = document.createElement('div'); bar.className = 'ckb'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Cookie preferences');
+    var home = (document.querySelector('.hdr .logo') || {}).getAttribute ? document.querySelector('.hdr .logo').getAttribute('href') : './';
+    bar.innerHTML = '<b>We value your privacy</b>We use essential cookies to run the site, and — with your OK — analytics and advertising cookies to improve it and show you relevant ads. <a href="' + home + 'privacy-policy/">Privacy policy</a>' +
+      '<div class="ckb-a"><button type="button" class="n">Essential only</button><button type="button" class="y">Accept all</button></div>';
+    document.body.appendChild(bar);
+    bar.querySelector('.y').addEventListener('click', function () { set('all'); loadTags(true); bar.classList.remove('show'); });
+    bar.querySelector('.n').addEventListener('click', function () { set('essential'); loadTags(false); bar.classList.remove('show'); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add('show'); }); });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-cookie-settings]')) { e.preventDefault(); banner(); } });
+  var c = get();
+  if (c) loadTags(c === 'all');
+  else if (gpc) { set('essential'); loadTags(false); }
+  else setTimeout(banner, 2500);
+
+  // Bot protection: invisible Cloudflare Turnstile, used when a lead is sent.
+  var tsReady;
+  function turnstileToken() {
+    if (!C.turnstileSiteKey) return Promise.resolve('');
+    tsReady = tsReady || new Promise(function (res) { window.ptTsLoad = res; script('https://challenges.cloudflare.com/turnstile/v0/api.js?onload=ptTsLoad&render=explicit'); });
+    return tsReady.then(function () { return new Promise(function (res) {
+      var box = document.createElement('div'); box.style.display = 'none'; document.body.appendChild(box);
+      window.turnstile.render(box, { sitekey: C.turnstileSiteKey, size: 'invisible', callback: function (t) { res(t); setTimeout(function () { box.remove(); }, 0); }, 'error-callback': function () { res(''); } });
+    }); });
+  }
+  // Send a lead to the configured endpoint with consent, attribution and the CAPTCHA token.
+  window.patmosSendLead = function (lead) {
+    if (!C.leadEndpoint) return Promise.resolve({ ok: false, reason: 'no-endpoint' });
+    var attr = {}; try { attr = JSON.parse(localStorage.getItem('pt_attr') || '{}'); } catch (e) {}
+    return turnstileToken().then(function (token) {
+      var body = Object.assign({}, lead, { attribution: attr, consent: get() || 'none', gpc: gpc, page: location.href, referrer: document.referrer, userAgent: navigator.userAgent, submittedAt: new Date().toISOString(), turnstileToken: token });
+      return fetch(C.leadEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+        if (r.ok) { if (window.gtag) window.gtag('event', 'generate_lead', { value: lead.price || undefined, currency: 'USD' }); if (window.fbq) window.fbq('track', 'Lead'); }
+        return { ok: r.ok };
+      });
+    }).catch(function () { return { ok: false }; });
+  };
 })();

@@ -146,7 +146,7 @@ def build():
 '''
     slug, name, body, stk = route_page('FL')
     page(slug=slug, title='Florida to California Car Shipping | Patmos',
-         desc='Ship your car from Florida to California with Patmos. See route prices, transit times and pickup cities, then get a personalized door-to-door quote.',
+         desc=f'Florida to California car shipping: typical price {money(price(2350))}–{money(price(3080))} for a midsize car (open carrier), 6–9 days. Enclosed available. $0 to book.', offers=(price(2350, "small"), price(3080, "lsuv"), 'Estimated starting prices, Florida to California', price(2350, mode='enclosed')),
          h1='Florida to California car shipping', service='Florida to California car shipping',
          area=[{'@type': 'State', 'name': 'Florida'}, {'@type': 'State', 'name': 'California'}], sticky=stk,
          body=body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'Florida to California')], lcp='florida-to-california-interstate', priority='0.9',
@@ -158,7 +158,7 @@ def build():
               ('Is my car insured from Florida to California?', '<p>Yes — carriers we assign have cargo insurance we have checked. See <a href="@/guides/car-shipping-insurance/">how car shipping insurance works</a>.</p>')])
     slug, name, body, stk = route_page('CA')
     page(slug=slug, title='California to Florida Car Shipping | Patmos',
-         desc='Ship a car from California to Florida door to door. Compare route prices, snowbird-season timing and transit times, and get your personalized quote.',
+         desc=f'California to Florida car shipping: typical price {money(price(2330))}–{money(price(3080))} for a midsize car (open carrier), 6–9 days. Snowbird-season tips. $0 to book.', offers=(price(2330, "small"), price(3080, "lsuv"), 'Estimated starting prices, California to Florida', price(2330, mode='enclosed')),
          h1='California to Florida car shipping, door to door', service='California to Florida car shipping',
          area=[{'@type': 'State', 'name': 'California'}, {'@type': 'State', 'name': 'Florida'}], sticky=stk,
          body=body, crumbs=[('', 'Home'), ('routes/', 'Routes'), (None, 'California to Florida')], lcp='california-to-florida-coastal-highway', og='california-to-florida-coastal-highway', priority='0.9',
