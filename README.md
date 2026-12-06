@@ -35,3 +35,11 @@ Inside content, write internal links as `href="@/slug/"`. The build turns them i
 ## Images
 
 Blog and city images were generated in Higgsfield. They are listed in `site-src/images.json`. The `Fetch site images` GitHub Action downloads them, converts them to WebP (1344px and 800px) and commits them to `assets/img/`. Run it from the Actions tab if the images are missing.
+
+## Quote flow and shared behaviour (v3)
+
+- Every "Get a quote" button continues the visitor's quote: if the page form already has a route, it goes straight into the quote flow; the last route is remembered (`localStorage: pt_last_quote`) and pre-fills forms on other pages.
+- Step 2 of the quote flow asks for the pickup location type (residential, business, street, gated/base) instead of "how soon", because the date is already chosen in the form. The patches live in `assets/handoff-integration.js`.
+- All content-page forms use the custom date picker in `assets/site.js`; every location field has city/ZIP suggestions (`assets/quote.js`).
+- The homepage loads `assets/extras.css` for the trust and photo-story sections injected by the build.
+- Bump `V` in `site-src/core.py` after changing CSS/JS so browsers fetch the new files.

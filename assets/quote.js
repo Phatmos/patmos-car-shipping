@@ -184,6 +184,12 @@
     if (!link || !dialog || !document.getElementById('patmos-quote') || link.getAttribute('aria-label')?.includes('home') || event.defaultPrevented ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    const form = document.getElementById('patmos-quote');
+    // Route already entered: go straight back into the quote flow (it resumes at the saved step).
+    if (form.elements.origin && form.elements.origin.value.trim() && form.elements.destination.value.trim()) {
+      if (form.requestSubmit) form.requestSubmit(); else form.querySelector('button[type=submit]').click();
+      return;
+    }
     openQuote(link);
   });
   document.addEventListener('close', event => {

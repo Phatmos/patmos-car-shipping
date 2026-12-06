@@ -50,14 +50,16 @@ def route_page(direction):
     svg = us_map(routes, hi_states={'FL', 'CA'}, aria=f'{name} car shipping routes across the southern U.S.')
     side = f'''<div class="mstats"><div><b>~{m0:,} mi</b><span>{A["name"]} → {B["name"]}</span></div><div><b>{days(m0)}</b><span>typical transit</span></div><div><b>{money(price(m0))}</b><span>from, open</span></div></div>
 {tracking_card(A["name"] + ", " + A["st"], B["name"] + ", " + B["st"], waypoints(route_path(a0, b0)), m0, days(m0))}'''
-    mp = map_section(f'The {name} route, mile by mile', 'Almost every carrier on this lane runs Interstate 10 — the southern coast-to-coast highway that stays open all winter.', svg, side)
+    from content.pairs import P as _PP
+    _rt = _PP.get((a0, b0), {}).get('route', 'I-10')
+    mp = map_section(f'The {name} route, mile by mile', 'Almost every carrier on this lane runs Interstate 10 — the southern coast-to-coast highway that stays open all winter.', svg, side, below=highway_plan(route_path(a0, b0), _rt, m0, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st']))
     prose = PROSE[direction]
     aside = aside_cta(f'{name} quote') + links_box(f'{name} lanes', [(pair_slug(a, b) + '/', f'{CITIES[a]["name"]} to {CITIES[b]["name"]}') for a, b in PAIRS if CITIES[a]['st'] == direction]) + links_box('Going the other way?', [(other_slug + '/', other_name + ' car shipping')])
     cities_items = [(c + '-car-shipping/', CITIES[c]['name'] + ' car shipping', ', '.join(CITIES[c]['areas'][1:4]), CITIES[c]['img'], CITIES[c]['alt'], ('Pickup · ' if CITIES[c]['st'] == direction else 'Delivery · ') + CITIES[c]['state']) for c in O + D]
     gsec = f'<section class="sec sec-s"><div class="wrap">{section_head("Car shipping guides", "Read before you book")}{guide_cards(["how-to-ship-a-car-to-another-state", "how-long-does-car-shipping-take", "snowbird-car-shipping-florida"])}</div></section>'
-    body = (h + brands() + tks + mp + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m0)) + prose_layout(prose, aside)
+    body = (h + brands() + tks + mp + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m0)) + trust() + prose_layout(prose, aside)
             + vehicles(m0, f'from {A["name"]} to {B["name"]}') + options(m0, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st']) + compare()
-            + city_cards(cities_items, f'Pickup and delivery cities', f'Local tips for every city on the {name} lane.') + gsec)
+            + photo_story() + city_cards(cities_items, f'Pickup and delivery cities', f'Local tips for every city on the {name} lane.') + gsec)
     return slug, name, body, sticky_ticket(ticket(A['st'], B['st'], A['name'], B['name'], m0, days(m0), price(m0), '#quote'))
 
 PROSE = {}

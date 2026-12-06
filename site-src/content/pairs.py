@@ -126,7 +126,7 @@ def build():
         svg = us_map([(path, True)], hi_states={A['st'], B['st']}, aria=f'Car shipping route from {A["name"]} to {B["name"]}')
         side = f'''<div class="mstats"><div><b>~{m:,} mi</b><span>door to door</span></div><div><b>{days(m)}</b><span>in transit</span></div><div><b>{money(price(m))}</b><span>from, open</span></div></div>
 {tracking_card(A["name"] + ", " + A["st"], B["name"] + ", " + B["st"], wps, m, days(m))}'''
-        mp = map_section(f'Your car’s trip from {A["name"]} to {B["name"]}', f'The road our carriers take, with typical GPS checkpoints along the way: {", ".join(w[2] for w in wps)}.', svg, side)
+        mp = map_section(f'Your car’s trip from {A["name"]} to {B["name"]}', f'The road our carriers take, with typical GPS checkpoints along the way: {", ".join(w[2] for w in wps)}.', svg, side, below=highway_plan(path, X['route'], m, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st']))
         veh = [['Small car', 'small'], ['Midsize car', 'mid'], ['SUV / crossover', 'suv'], ['Large SUV', 'lsuv'], ['Pickup truck', 'pickup'], ['Minivan', 'van'], ['Motorcycle', 'moto']]
         rows = [[n, f'<b>{money(price(m, v))}</b>', f'<b>{money(price(m, v, "enclosed"))}</b>' if v != 'moto' else '—'] for n, v in veh]
         prose = f'''<h2>{A["name"]} to {B["name"]} auto transport, step by step</h2>
@@ -139,6 +139,7 @@ def build():
 <h2>Estimated shipping time</h2>
 <p>Plan on <strong>{days(m)}</strong> in transit after pickup, plus a pickup window of about 1–5 business days from your first available date. Truck drivers are limited by federal hours-of-service rules to 11 hours of driving per shift, and they load and unload other cars along the way, so a realistic pace is roughly 400–500 miles per day. Read more about <a href="@/guides/how-long-does-car-shipping-take/">car shipping transit times</a>.</p>
 <h2>Pickup and delivery tips</h2>{X["pickup"]}{X["delivery"]}
+{coverage(A, B)}
 {X["extra"]}
 <h2>Before your pickup</h2>
 <p>Wash the car, take dated photos, leave about a quarter tank, remove toll transponders and personal items, and have one set of keys ready. Our <a href="@/guides/how-to-prepare-your-car-for-shipping/">preparation checklist</a> has the full list, and <a href="@/guides/car-shipping-insurance/">car shipping insurance explained</a> covers what the bill of lading means for you.</p>'''
@@ -152,7 +153,7 @@ def build():
                          (st_route + '/', st_name, 'The full state-to-state guide', 'florida-to-california-interstate' if A['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Interstate highway', 'Main lane'),
                          (pair_slug(*rev) + '/', f'{B["name"]} to {A["name"]}', 'The return trip', A['img'], A['alt'], 'Reverse route')], 'Keep exploring this route')
         body = (h + mp + vehicles(m, f'from {A["name"]} to {B["name"]}') + prose_layout(prose, aside) + options(m, A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'])
-                + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m)) + tks + cc)
+                + process(A['name'] + ', ' + A['st'], B['name'] + ', ' + B['st'], price(m)) + trust() + photo_story() + tks + cc)
         page(slug=pair_slug(a, b), title=X['title'], desc=X['desc'], h1=f'{A["name"]} to {B["name"]} car shipping', body=body, faq=X['faq'],
              service=f'{A["name"]} to {B["name"]} car shipping', area=[{'@type': 'City', 'name': f'{A["name"]}, {A["st"]}'}, {'@type': 'City', 'name': f'{B["name"]}, {B["st"]}'}],
              crumbs=[('', 'Home'), (st_route + '/', st_name), (None, f'{A["name"]} to {B["name"]}')], lcp=B['img'], og=B['img'], priority='0.8',

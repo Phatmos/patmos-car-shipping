@@ -206,14 +206,16 @@ def build():
         svg = us_map(routes, hi_states={C['st'], B['st']}, aria=f'Car shipping routes from {C["name"]}')
         side = f'''<div class="mstats"><div><b>~{m:,} mi</b><span>to {B["name"]}</span></div><div><b>{days(m)}</b><span>in transit</span></div><div><b>{money(price(m))}</b><span>from, open</span></div></div>
 {tracking_card(C["name"] + ", " + C["st"], B["name"] + ", " + B["st"], waypoints(route_path(c, best)), m, days(m))}'''
-        mp = map_section(f'Where cars from {C["name"]} go', f'Routes from {C["name"]} to {other_state}’s four biggest metros.', svg, side)
+        from content.pairs import P as _PP
+        _rt = (_PP.get((c, best)) or _PP.get((best, c)) or {}).get('route', 'I-10')
+        mp = map_section(f'Where cars from {C["name"]} go', f'Routes from {C["name"]} to {other_state}’s four biggest metros.', svg, side, below=highway_plan(route_path(c, best), _rt, m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']))
         t_out = [city_ticket(c, o, dark=i % 2 == 1) for i, o in enumerate(other)]
         t_in = [city_ticket(o, c, dark=i % 2 == 0) for i, o in enumerate(other)]
         tks = tickets_section([(f'From {C["name"]}', t_out), (f'To {C["name"]}', t_in)], title=f'{C["name"]} route tickets', sub='Estimated prices for a midsize car on an open carrier.', kicker='Popular routes')
         neighbors = [(n + '-car-shipping/', CITIES[n]['name'] + ' car shipping', ', '.join(CITIES[n]['areas'][1:4]), CITIES[n]['img'], CITIES[n]['alt'], CITIES[n]['state']) for n in (FL if C['st'] == 'FL' else CA) if n != c]
         neighbors.append((state_slug + '/', C['state'] + ' car shipping', 'All ' + C['state'] + ' cities', 'snowbird-car-shipping-florida' if C['st'] == 'FL' else 'california-to-florida-coastal-highway', 'Highway', 'State guide'))
         body = (h + brands() + tks + mp + prose_layout(prose, aside) + vehicles(m, f'from {C["name"]} to {B["name"]}') + process(C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st'], price(m))
-                + options(m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']) + city_cards(neighbors, f'More {C["state"]} cities'))
+                + trust() + options(m, C['name'] + ', ' + C['st'], B['name'] + ', ' + B['st']) + photo_story() + city_cards(neighbors, f'More {C["state"]} cities'))
         page(slug=f'{c}-car-shipping', title=X['title'], desc=X['desc'], h1=X['h1'], body=body, faq=X['faq'],
              service=f'{C["name"]} car shipping', area={'@type': 'City', 'name': f'{C["name"]}, {C["st"]}'},
              crumbs=[('', 'Home'), (state_slug + '/', C['state']), (None, C['name'])], lcp=C['img'], og=C['img'], priority='0.7',

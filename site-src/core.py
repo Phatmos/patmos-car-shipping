@@ -20,6 +20,7 @@ BRAND = 'Patmos Car Shipping'
 PHONE = '(839) 866-3909'
 TEL = '+18398663909'
 TODAY = datetime.date.today().isoformat()
+V = '3'  # bump to refresh cached CSS/JS
 
 IMG_W, IMG_H = 1344, 752
 
@@ -143,7 +144,7 @@ def header(slug, home=False):
         g_html, m_html = [], []
         for gname, items in groups:
             if gname == 'cta':
-                g_html.append(f'<div class="mega-cta"><h3 style="color:#B7CBE2">Free quote</h3><p class="big">Get your price in 60 seconds</p><p>$0 to book · Insured carriers · Door to door</p><a class="hbtn" href="{cta}">Get a free quote</a><p style="margin:14px 0 0"><a href="tel:{TEL}" style="color:#fff;font-weight:800;text-decoration:none">{PHONE}</a></p><img src="@/assets/dax-mascot.webp" alt="" width="480" height="474" loading="lazy"></div>')
+                g_html.append(f'<div class="mega-cta"><h3 style="color:#B7CBE2">Free quote</h3><p class="big">Get your price in 60 seconds</p><p>$0 to book · Insured carriers · Door to door</p><a class="hbtn" href="{cta}">Get a free quote</a><br><a class="mtel" href="tel:{TEL}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>{PHONE}</a><img src="@/assets/dax-mascot.webp" alt="" width="480" height="474" loading="lazy"></div>')
                 continue
             two = ' class="two"' if len(items) > 6 else ''
             links = ''.join(f'<li><a href="@/{s_}"><b>{esc(t)}</b>{"<span>"+esc(d)+"</span>" if d else ""}</a></li>' for s_, t, d in items)
@@ -195,7 +196,8 @@ def linkgrid(items):
 
 def table(head, rows, note=''):
     th = ''.join(f'<th scope="col">{h}</th>' for h in head)
-    tr = ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows)
+    lbl = [re.sub('<[^>]+>', '', h) for h in head]
+    tr = ''.join('<tr>' + ''.join(f'<td data-l="{esc(lbl[i]) if i < len(lbl) else ""}">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
     return f'<div class="tbl-wrap"><table class="tbl"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>' + (f'<p class="fine">{note}</p>' if note else '')
 
 def crumbs_html(trail):
@@ -273,8 +275,8 @@ def render(p):
 <link rel="icon" href="@/assets/logo.png">
 <link rel="preload" href="@/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 {preload}
-<link rel="stylesheet" href="@/assets/header.css">
-<link rel="stylesheet" href="@/assets/site.css">
+<link rel="stylesheet" href="@/assets/header.css?v={V}">
+<link rel="stylesheet" href="@/assets/site.css?v={V}">
 <script type="application/ld+json">{ld_for(p)}</script>
 </head>
 <body>
@@ -283,8 +285,8 @@ def render(p):
 {body}
 </main>
 {p.get("footer_html") or footer()}
-<script src="@/assets/quote.js" defer></script>
-<script src="@/assets/site.js" defer></script>
+<script src="@/assets/quote.js?v={V}" defer></script>
+<script src="@/assets/site.js?v={V}" defer></script>
 </body>
 </html>
 '''
@@ -292,9 +294,14 @@ def render(p):
 
 # ---- Build ---------------------------------------------------------------
 HOME_HANDOFF = r'''<script>
-/* Quote hand-off: content pages send ?from=&to=&veh=&carrier=&trip= here; fill the hero form and start the quote flow. */
-(function(){var p=new URLSearchParams(location.search);if(!p.get('from')||!p.get('to'))return;
+/* Quote hand-off: content pages send ?from=&to=&veh=&date=&carrier=&trip= here; fill the hero form and start the quote flow.
+   Without parameters, the hero form is pre-filled with the visitor's last route so every "Get a quote" button continues it. */
+(function(){var p=new URLSearchParams(location.search);
 var tries=0;function byText(sel,txt){return Array.prototype.find.call(document.querySelectorAll(sel),function(e){return e.textContent.replace(/\s+/g,' ').trim().indexOf(txt)>=0;});}
+if(!p.get('from')||!p.get('to')){var lq=null;try{lq=JSON.parse(localStorage.getItem('pt_last_quote')||'null')}catch(e){}
+if(!lq||!lq.from||!lq.to)return;(function fill(){var f=document.getElementById('patmos-quote');if(!f||!f.elements.origin){if(tries++<100)setTimeout(fill,120);return;}
+if(!f.elements.origin.value&&!f.elements.destination.value){f.elements.origin.value=lq.from;f.elements.destination.value=lq.to;}})();return;}
+if(p.get('date'))window.__ptPending={date:p.get('date')};
 function go(){var f=document.getElementById('patmos-quote');if(!f||!f.elements.origin||!window.patmosResolvePlace){if(tries++<100)setTimeout(go,100);return;}
 setTimeout(function(){var steps=[];
 if(p.get('carrier')==='enclosed')steps.push(function(){var b=byText('#patmos-quote button','Enclosed carrier');if(b)b.click();});
@@ -318,11 +325,14 @@ def patch_home():
         if anchor_after:
             i = h.index(anchor_after) + len(anchor_after); return h[:i] + block + h[i:]
         i = h.index(anchor_before); return h[:i] + block + h[i:]
-    head = ('<link rel="stylesheet" href="assets/header.css">'
+    head = (f'<link rel="stylesheet" href="assets/header.css?v={V}"><link rel="stylesheet" href="assets/extras.css?v={V}">'
             '<style>header:not(.hdr){display:none!important}[id]{scroll-margin-top:90px}.patmos-mobile-menu,.pt-mobile-menu{display:none!important}</style>')
     h = put(h, 'HEAD', head, anchor_before='</head>')
     h = put(h, 'HEADER', fix_links(header('', home=True), ''), anchor_after='<body>')
-    h = put(h, 'JS', '<script src="assets/site.js" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
+    from blocks import trust, photo_story
+    h = put(h, 'TRUST', '<div class="ptx">' + fix_links(trust(), '') + '</div>', anchor_before='<!-- ROUTES -->')
+    h = put(h, 'PHOTOS', '<div class="ptx">' + fix_links(photo_story(), '') + '</div>', anchor_before='<!-- GUIDES -->')
+    h = put(h, 'JS', f'<script src="assets/site.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
     open(path, 'w').write(h)
 
 def main():

@@ -17,7 +17,7 @@ def service_page(slug, title, desc, h1, service, hero_html, body, faq, crumb, lc
     ca = [city_ticket(a, b, dark=i % 2 == 1) for i, (a, b) in enumerate([(a, b) for a in CA for b in FL][:6])]
     tks = tickets_section([('Florida → California', fl), ('California → Florida', ca)], title='Popular routes for ' + crumb.lower(), kicker='Route tickets')
     full = (hero_html + brands() + options(2730, 'Miami, FL', 'Los Angeles, CA', active=active) + body
-            + vehicles(2730, 'from Miami to Los Angeles') + process('Miami, FL', 'Los Angeles, CA', price(2730)) + tks + compare())
+            + vehicles(2730, 'from Miami to Los Angeles') + process('Miami, FL', 'Los Angeles, CA', price(2730)) + trust() + tks + photo_story() + compare())
     page(slug=slug, title=title, desc=desc, h1=h1, service=service, body=full, faq=faq,
          crumbs=[('', 'Home'), (None, crumb)], lcp=lcp, og=og or 'florida-to-california-interstate', priority='0.8')
 

@@ -112,42 +112,93 @@ def waypoints(path, k=4):
     if len(mids) <= k: return [RN[i] for i in mids]
     return [RN[mids[round(i * (len(mids) - 1) / (k - 1))]] for i in range(k)]
 
-def us_map(routes, hi_states=(), dots=(), aria='Route map', show_roads=True):
+CONTEXT_CITIES = [('Seattle', 'WA'), ('San Francisco', 'CA'), ('Denver', 'CO'), ('Salt Lake City', 'UT'), ('Minneapolis', 'MN'), ('Chicago', 'IL'), ('Dallas', 'TX'),
+                  ('Atlanta', 'GA'), ('Washington', 'DC'), ('New York', 'NY'), ('Boston', 'MA'), ('Kansas City', 'MO'), ('Nashville', 'TN'), ('Las Vegas', 'NV')]
+def us_map(routes, hi_states=(), dots=(), aria='Route map', show_roads=True, checkpoints=True):
     """routes: list of (path_node_indexes, primary_bool)."""
     states = ''.join(f'<path d="{d}" class="{"hi" if ab in hi_states else ""}"><title>{ab}</title></path>' for ab, d in _GEO['geo'] if ab not in ('AK', 'HI'))
     roads = ''
     if show_roads:
         roads = '<g class="roads">' + ''.join(f'<line x1="{RN[i][0]}" y1="{RN[i][1]}" x2="{RN[j][0]}" y2="{RN[j][1]}"/>' for i, j in RE_) + '</g>'
     rt, pins, labels = '', '', ''
-    seen = set()
+    seen = set(); used = set()
     for idx, (path, primary) in enumerate(routes):
         d = 'M' + ' L'.join(f'{RN[i][0]} {RN[i][1]}' for i in path)
         cls = 'rt p' if primary else 'rt s'
         rt += f'<path d="{d}" class="{cls}-c"/><path d="{d}" class="{cls}"/>'
         if primary:
-            rt += f'<g class="truckdot"><circle r="8"/><circle r="3.5" class="in"/><animateMotion dur="9s" repeatCount="indefinite" path="{d}" rotate="0"/></g>'
+            rt += f'<g class="truckdot"><circle r="9"/><path class="in" d="M-5 2.5v-5h5.5v5zM.5 2.5V-1h3l2 1.8v1.7z"/><animateMotion dur="12s" repeatCount="indefinite" path="{d}" rotate="0"/></g>'
+            if checkpoints and len(routes) == 1:
+                for w in waypoints(path):
+                    x, y, name, st = w
+                    used.add(name)
+                    pins += f'<g class="pin w" transform="translate({x} {y})"><circle r="4.5"/></g>'
+                    labels += f'<text class="lbl sm" x="{x}" y="{y + 20}" text-anchor="middle">{name}</text>'
         for end, kind in ((path[0], 'a'), (path[-1], 'b')):
             if (end, kind) in seen: continue
             seen.add((end, kind))
             x, y, name, st = RN[end]
-            pins += f'<g class="pin {kind}" transform="translate({x} {y})"><circle r="{9 if primary else 6}"/><text y="4">{"A" if kind == "a" and primary else "B" if primary else ""}</text></g>'
+            used.add(name)
+            pins += f'<g class="pin {kind}" transform="translate({x} {y})"><circle r="{10 if primary else 6}"/><text y="4">{"A" if kind == "a" and primary else "B" if primary else ""}</text></g>'
             if primary or idx < 8:
-                dx = -10 if x > 480 else 10
+                dx = -13 if x > 480 else 13
                 anchor = 'end' if x > 480 else 'start'
                 labels += f'<text class="lbl" x="{x + dx}" y="{y - 12}" text-anchor="{anchor}">{name}</text>'
     for name, st in dots:
         i = _node(name, st); x, y = RN[i][0], RN[i][1]
+        used.add(name)
         pins += f'<g class="pin c" transform="translate({x} {y})"><circle r="6"/></g>'
         labels += f'<text class="lbl" x="{x + 10}" y="{y + 4}">{name}</text>'
-    return f'<svg class="usmap" viewBox="10 20 940 520" role="img" aria-label="{esc(aria)}"><g class="st">{states}</g>{roads}{rt}{pins}{labels}</svg>'
+    ctx = ''
+    for name, st in CONTEXT_CITIES:
+        if name in used: continue
+        try: i = _node(name, st)
+        except KeyError: continue
+        x, y = RN[i][0], RN[i][1]
+        ctx += f'<g class="ctx"><circle cx="{x}" cy="{y}" r="3"/><text x="{x + 6}" y="{y - 5}">{name}</text></g>'
+    return f'<svg class="usmap" viewBox="10 20 940 575" role="img" aria-label="{esc(aria)}"><g class="st">{states}</g>{roads}<g class="ctxg">{ctx}</g>{rt}{pins}{labels}</svg>'
+
+# ---- highway plan ("трасса"): interstates, checkpoints with mileage, states crossed
+SHIELD = lambda n: (f'<span class="shield{" us" if n.startswith("US") else ""}" title="{n}"><svg viewBox="0 0 40 42" aria-hidden="true"><path d="M3 4c6 2 11 2 17-2 6 4 11 4 17 2 2 10 1 22-3 28-4 5-9 7-14 9-5-2-10-4-14-9C2 26 1 14 3 4z"/></svg><b>{n.split("-")[1]}</b></span>')
+def highway_plan(path, route_html, miles_, a_label, b_label):
+    hw = []
+    for h in re.findall(r'\b((?:I|US)-\d+)\b', route_html):
+        if h not in hw: hw.append(h)
+    hw = hw[:5]
+    sts = []
+    for i in path:
+        if RN[i][3] not in sts: sts.append(RN[i][3])
+    pts = [RN[i] for i in path]
+    seg = [0.0]
+    for p0, p1 in zip(pts, pts[1:]): seg.append(seg[-1] + math.hypot(p1[0] - p0[0], p1[1] - p0[1]))
+    tot = seg[-1] or 1
+    wps = waypoints(path)
+    stops = [(a_label, 0)]
+    for w in wps:
+        k = next(j for j, p in enumerate(pts) if p is w)
+        stops.append((f'{w[2]}, {w[3]}', int(round(seg[k] / tot * miles_ / 10) * 10)))
+    stops.append((b_label, miles_))
+    from content.data import days as _days
+    lo, hi = [int(x) for x in re.findall(r'\d+', _days(miles_))[:2]]
+    lis = ''
+    for n, (name, mi) in enumerate(stops):
+        cls = 'a' if n == 0 else 'b' if n == len(stops) - 1 else ''
+        when = 'Pickup · day 1' if n == 0 else f'Mile {mi:,} · day {lo}–{hi}' if cls == 'b' else f'Mile {mi:,} · day {1 + round(mi / miles_ * (lo - 1))}'
+        lis += f'<li class="{cls}"><i></i><b>{esc(name)}</b><small>{when}</small></li>'
+    shields = ''.join(SHIELD(h) for h in hw)
+    stc = ''.join(f'<span>{s_}</span>' for s_ in sts)
+    return f'''<div class="hwy"><div class="hwy-h"><div><small>Highway plan</small><b>{esc(a_label)} → {esc(b_label)}</b></div><div class="shields">{shields}</div></div>
+<ol class="hwy-line">{lis}</ol><div class="hwy-st"><small>States crossed</small>{stc}<span class="hwy-n">{len(sts)} states · ~{miles_:,} mi</span></div></div>'''
 
 # ---- sections -----------------------------------------------------------------
 BRANDS_A = ['Tesla', 'BMW', 'Mercedes-Benz', 'Jeep', 'Ram', 'Nissan', 'Hyundai', 'Kia', 'Toyota']
 BRANDS_B = ['Honda', 'Ford', 'Chevrolet', 'Audi', 'Lexus', 'Porsche', 'Subaru', 'Volkswagen', 'GMC']
-def brands(title='We ship every make and model', sub='From a family Honda to a Lamborghini — door to door.'):
+def brands(title='We ship <span class="u">every</span> make and model', sub='From a family Honda to a Lamborghini — door to door, on open or enclosed carriers.'):
     row = lambda L: ''.join(f'<span class="br"><img src="@/assets/brand-{b.lower()}.webp" alt="" loading="lazy" width="74" height="29">{b}</span>' for b in L * 2)
-    return f'''<section class="brands"><div class="wrap"><div class="brands-h"><span class="sw"></span><h2>{title}</h2><p>{sub}</p></div></div>
-<div class="mq"><div class="mq-row">{row(BRANDS_A)}</div></div><div class="mq"><div class="mq-row r">{row(BRANDS_B)}</div></div></section>'''
+    kinds = ['Sedans', 'SUVs', 'Pickups', 'EVs', 'Classics', 'Exotics', 'Motorcycles', 'Non-runners']
+    chips = ''.join(f'<span>{k}</span>' for k in kinds)
+    return f'''<section class="brands"><div class="wrap"><div class="brands-h"><span class="kpill">Every make · every model</span><h2>{title}</h2><p>{sub}</p><div class="bkinds">{chips}</div></div></div>
+<div class="mq" data-mq><div class="mq-row">{row(BRANDS_A)}</div></div><div class="mq" data-mq><div class="mq-row r">{row(BRANDS_B)}</div></div></section>'''
 
 def section_head(kicker, title, sub='', center=False, dark=False):
     k = f'<span class="kpill">{kicker}</span>' if kicker else ''
@@ -164,9 +215,9 @@ def process(a='Chicago, IL', b='Phoenix, AZ', p=1120, title='Ship your car in <s
 <span class="pn">3</span><small class="ps">STEP 03</small><h3>Track it to your door</h3><p>Follow the truck with live updates, then check the car together at delivery against the pickup photos, sign off and drive away.</p><div class="tags"><span>Live GPS</span><span>Text alerts</span><span>Door to door</span></div></div>
 </div></div></section>'''
 
-def map_section(title, sub, svg, side_html, kicker='Route map', tone='n'):
+def map_section(title, sub, svg, side_html, kicker='Route map', tone='n', below=''):
     return f'''<section class="sec mapsec {tone}"><div class="wrap">{section_head(kicker, title, sub)}
-<div class="map-g"><div class="map-card">{svg}<div class="legend"><span><i class="l1"></i>Your route</span><span><i class="l2"></i>Interstates</span><span><i class="l3"></i>Pickup / delivery</span></div></div><div class="map-side">{side_html}</div></div></div></section>'''
+<div class="map-g"><div class="map-card">{svg}<div class="legend"><span><i class="l1"></i>Your route</span><span><i class="l2"></i>Interstates</span><span><i class="l3"></i>Pickup / delivery</span><span><i class="l4"></i>GPS checkpoint</span></div></div><div class="map-side">{side_html}</div></div>{below}</div></section>'''
 
 def tracking_card(a_name, b_name, wps, miles_, days_):
     rows = [f'<li class="done"><b>Picked up · {esc(a_name)}</b><span>Day 1 · signed inspection, 6 photos</span></li>']
@@ -187,7 +238,7 @@ def vehicles(miles_, route_label, quote_href='#quote'):
 <small class="vg-name">PICKUP TRUCKS</small><h3 class="v-name">Medium pickup</h3>
 <div class="vp"><div><small>Open carrier</small><b class="v-o">{money(o)}</b></div><div><small>Enclosed carrier</small><b class="v-e">{money(e)}</b></div></div>
 <p class="v-tip">Ships on open or enclosed carriers, door to door. Prices are estimates for this route; your quote confirms the exact price.</p>
-<a class="qbtn sm v-cta" href="{quote_href}">Quote my <span class="v-n2">Medium pickup</span></a></div></div></div></section>'''
+<a class="qbtn sm v-cta" href="{quote_href}" data-quote-veh="Medium pickup">Quote my <span class="v-n2">Medium pickup</span></a></div></div></div></section>'''
 
 OPTS = [
  ('open', 'Open', 'Best value', 'open-carrier', 'Open auto transport', 'The most affordable, everyday option for standard vehicles. Your car rides on a multi-car carrier — a reliable, cost-effective way to ship your car anywhere in the U.S.', [('Affordability', 95), ('Protection', 60), ('Pickup speed', 80)], ['Lower cost', 'Trusted & safe', 'Nationwide'], 'open-auto-transport/', 'MOST POPULAR'),
@@ -293,3 +344,40 @@ TEAM = [
 def team(title='Meet the Patmos team', sub='Real people who answer the phone — 7 days a week.'):
     cards = ''.join(f'''<div class="tm"><div class="tm-ph"><span class="tm-in">{n[0]}</span><img src="@/assets/team/{k}.webp" alt="{n}, {r} at Patmos Car Shipping" loading="lazy" width="400" height="400" onerror="this.remove()"></div><b>{n}</b><small>{r}</small><p>{d}</p></div>''' for k, n, r, d in TEAM)
     return f'<section class="sec team"><div class="wrap">{section_head("Our people", title, sub)}<div class="tm-g">{cards}</div></div></section>'
+
+# ---- trust: verifiable commitments, not invented numbers ------------------------------
+TRUST = [
+ ('card', '$0 to book', 'Nothing is charged when you book. You pay only once a carrier is assigned to your car.'),
+ ('shield', 'Carrier checked first', 'Before dispatch we confirm the carrier’s active USDOT/MC authority and cargo insurance.'),
+ ('cal', 'Price in writing', 'The price in your quote is the price written into your order — no surprise add-ons.'),
+ ('gps', 'Photos at both ends', 'Six-angle photos at pickup and delivery, on a bill of lading you both sign.'),
+ ('phone', 'One coordinator', 'A named person from quote to keys — reachable by call or text, 7 days a week.'),
+ ('bolt', 'Live updates', 'Texts at pickup, en route and at delivery, plus GPS updates where the carrier offers them.'),
+]
+def trust(title='Why people trust Patmos <span class="u">with their car</span>', sub='Clear rules you can check — before, during and after the trip.'):
+    cards = ''.join(f'<div class="tr-c"><span class="tr-i">{ICON[i]}</span><b>{t}</b><p>{d}</p></div>' for i, t, d in TRUST)
+    return f'''<section class="sec trust"><div class="wrap">{section_head("Trust & safety", title, sub)}
+<div class="tr-g"><div class="tr-cards">{cards}</div>
+<div class="tr-side"><span class="tr-badge">{ICON["shield"]}</span><h3>Check any carrier yourself</h3><ol><li>Ask your coordinator for the carrier’s USDOT number.</li><li>Look it up on the FMCSA <a href="https://safer.fmcsa.dot.gov/CompanySnapshot.aspx" rel="noopener" target="_blank">Company Snapshot</a>.</li><li>Confirm the authority is active and insurance is on file.</li></ol>
+<a class="olink" href="@/guides/car-shipping-insurance/">How car shipping insurance works →</a></div></div></div></section>'''
+
+# ---- photo story: real-world look at the trip ---------------------------------------------
+STORY = [
+ ('img', 'how-to-ship-a-car-to-another-state', 'Loading at your door', 'The driver backs the ramp down on your street and loads the car with you there.', 'big'),
+ ('img', 'car-shipping-insurance', 'Inspection & signatures', 'Every panel is checked and photographed before the bill of lading is signed.', ''),
+ ('asset', 'open-carrier.webp', 'Mountain passes', 'Multi-car carriers stay on the interstates that are open all year.', ''),
+ ('img', 'how-long-does-car-shipping-take', 'Sunset on I-10', 'About 400–500 miles a day under federal hours-of-service rules.', 'wide'),
+ ('img', 'snowbird-car-shipping-florida', 'Into the Sunshine State', 'Snowbird season fills Florida-bound trucks from October to December.', 'wide'),
+ ('img', 'prepare-car-for-shipping', 'Dated photos from you', 'Your own photos the day before pickup back up the driver’s report.', 'wide'),
+]
+def photo_story(title='On the road <span class="u">with your car</span>', sub='What the trip looks like, from your driveway to your new address.'):
+    tiles = ''
+    for kind, src, t, d, cls in STORY:
+        pic = img(src, t, sizes='(max-width:700px) 100vw, 600px') if kind == 'img' else f'<img src="@/assets/{src}" alt="{esc(t)}" loading="lazy" decoding="async" width="1376" height="768">'
+        tiles += f'<figure class="pht {cls}">{pic}<figcaption><b>{t}</b><span>{d}</span></figcaption></figure>'
+    return f'<section class="sec pstory"><div class="wrap">{section_head("Photo story", title, sub)}<div class="pht-g">{tiles}</div></div></section>'
+
+# ---- door-to-door coverage chips (unique per city pair) ---------------------------------------
+def coverage(A, B):
+    col = lambda C, lbl: f'<div class="cov-c"><small>{lbl}</small><b>{esc(C["name"])} area</b><div class="cov-ch">' + ''.join(f'<span>{esc(x)}</span>' for x in C['areas']) + f'</div><p><strong>Main roads:</strong> {C["hwy"]}.</p></div>'
+    return f'<div class="cov">{col(A, "Pickup coverage")}{col(B, "Delivery coverage")}</div>'
