@@ -21,7 +21,7 @@ PHONE = '(839) 866-3909'
 TEL = '+18398663909'
 TODAY = datetime.date.today().isoformat()
 PHONE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
-V = '5'  # bump to refresh cached CSS/JS
+V = '6'  # bump to refresh cached CSS/JS
 
 IMG_W, IMG_H = 1344, 752
 
@@ -382,7 +382,7 @@ def patch_home():
         h = h[:m_.start(1)] + ld_for(home) + h[m_.end(1):]
     h = put(h, 'TRUST', '<div class="ptx">' + fix_links(trust(), '') + '</div>', anchor_before='<!-- ROUTES -->')
     h = put(h, 'PHOTOS', '<div class="ptx">' + fix_links(photo_story(), '') + '</div>', anchor_before='<!-- GUIDES -->')
-    h = put(h, 'JS', f'<script src="assets/config.js?v={V}"></script><script src="assets/site.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
+    h = put(h, 'JS', f'<script src="assets/config.js?v={V}"></script><script src="assets/site.js?v={V}" defer></script><script src="assets/mapguide.js?v={V}" defer></script>' + HOME_HANDOFF, anchor_before='</body>')
     open(path, 'w').write(h)
 
 def main():

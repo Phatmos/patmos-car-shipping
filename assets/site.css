@@ -1034,3 +1034,5 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
 .tm b{display:block;font-size:20px;padding:0 6px}
 .tm small{margin-left:6px}
 .tm p{padding:0 6px;margin-top:8px}
+.vt img{mix-blend-mode:multiply}
+@media (hover:none){.vt:hover,.tk:hover,.tr-c:hover,.cols .card:hover,.br:hover{transform:none!important}}
