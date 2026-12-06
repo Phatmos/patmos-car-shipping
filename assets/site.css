@@ -1107,3 +1107,20 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
 .ckb .ckb-t b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
 .ckb .ckb-a{margin:0!important;flex:none;width:340px}
 @media (max-width:760px){.ckb{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom))!important}.ckb .ckb-a{width:auto}}
+/* instant estimate pop-up */
+.qe{position:fixed;inset:0;z-index:2147482000;background:rgba(5,20,44,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:qein .2s ease-out}
+@keyframes qein{from{opacity:0}}
+.qe-card{position:relative;width:min(440px,100%);background:#fff;border-radius:26px;padding:28px;box-shadow:0 40px 90px rgba(3,20,45,.45);animation:qeup .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes qeup{from{transform:translateY(24px) scale(.98)}}
+.qe-x{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:12px;border:1.5px solid #DCE6F2;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:#0A2342}
+.qe-k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#E86F0C}
+.qe-card h2{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}
+.qe-s{color:#3F526C;margin:0 0 16px;font-size:15px}
+.qe-f{display:flex;flex-direction:column;gap:10px}
+.qe-l{display:flex;flex-direction:column;gap:2px;padding:9px 14px;border:1.5px solid #DCE6F2;border-radius:14px;background:#fff}
+.qe-l:focus-within{border-color:#0161B0;box-shadow:0 0 0 3px rgba(1,97,176,.12)}
+.qe-l span{font-size:12.5px;font-weight:700;color:#3F526C}
+.qe-l input,.qe-l select{border:0;outline:none;font:inherit;font-size:16px;color:#0A2342;background:none;padding:0;min-width:0}
+.qe-msg{margin:0;padding:10px 12px;border-radius:12px;background:#FFF4EC;color:#9A4A0B;font-size:14px;font-weight:600}
+.qe .qbtn{margin-top:4px}
+@media (max-width:520px){.qe{align-items:flex-end;padding:0}.qe-card{border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}}

@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const BASE = new URL('.', document.baseURI);
+const BASE = document.currentScript && document.currentScript.src ? new URL('..', document.currentScript.src) : new URL('.', document.baseURI); // site root, from assets/
 const ORIGIN = location.origin;
 const url = p => new URL(p, BASE).href;
 const cache = new Map();
@@ -246,7 +246,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay)clearOverlay(
 const busy=()=>loading||!!overlay||!!document.querySelector('dialog[open]')||!!document.activeElement?.closest('#patmos-quote');
 let nudged=false;
 async function nudge(){
-  if(nudged||innerWidth<1000||busy())return;
+  if(nudged||innerWidth<1000||busy()||!document.getElementById('patmos-quote'))return;
   if(scrollY<700){setTimeout(nudge,15000);return;}
   try{if(sessionStorage.getItem('patmos-nudge'))return;}catch(e){}
   const data=await visitorRoute();if(busy())return;

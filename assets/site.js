@@ -68,6 +68,7 @@
       q.set('src', location.pathname);
       try { var keep = {}; q.forEach(function (v, k) { if (k !== 'src') keep[k] = v; }); localStorage.setItem('pt_last_quote', JSON.stringify(keep)); } catch (err) {}
       if (window.dataLayer) window.dataLayer.push({ event: 'quote_start', quote_page: location.pathname });
+      if (window.patmosEstimate) { var o = {}; q.forEach(function (v, k) { o[k] = v; }); window.patmosEstimate(o); return; }
       location.href = (form.getAttribute('data-home') || './') + '?' + q.toString() + '#quote';
     });
   });
@@ -173,23 +174,24 @@
     if (document.getElementById('patmos-quote')) return; // homepage: handled by quote.js
     var a = e.target.closest('a[href="#quote"], a[href$="car-shipping-quote/"], [data-quote-veh]');
     if (!a || a.closest('.mnav') && !a.classList.contains('hbtn')) return;
-    if (/car-shipping-quote\/?$/.test(location.pathname)) { if (a.getAttribute('href') !== '#quote') return; }
     var f = heroForm(), veh = a.getAttribute('data-quote-veh');
     if (f && veh) pickVehicle(f, veh);
-    if (f && f.elements.from.value.trim() && f.elements.to.value.trim()) {
+    var mn = $('#mnav'), bg_ = $('.burger');
+    if (mn && mn.classList.contains('open')) { mn.classList.remove('open'); if (bg_) bg_.setAttribute('aria-expanded', 'false'); document.documentElement.style.overflow = ''; }
+    // Open the estimate pop-up right here: no scrolling, no page change.
+    if (window.patmosEstimate) {
       e.preventDefault();
-      var mn = $('#mnav'); if (mn) mn.classList.remove('open'); document.documentElement.style.overflow = '';
-      if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+      var q = {};
+      if (f) { ['from', 'to', 'veh', 'date', 'trip', 'carrier'].forEach(function (k) { var el = f.elements[k]; if (el && el.value) q[k] = el.value.trim(); }); }
+      var lq = lastQuote();
+      if ((!q.from || !q.to) && lq && lq.from && lq.to) q = Object.assign({}, lq, q.from && q.to ? q : {});
+      if (veh) q.veh = veh;
+      window.patmosEstimate(q);
       return;
     }
-    var lq = lastQuote();
-    if (!f && lq && lq.from && lq.to) { e.preventDefault(); if (veh) lq.veh = veh; goHomeWith(lq); return; }
-    if (f) {
-      e.preventDefault();
-      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      var empty = !f.elements.from.value.trim() ? f.elements.from : f.elements.to;
-      setTimeout(function () { empty.focus({ preventScroll: true }); }, 450);
-    }
+    if (f && f.elements.from.value.trim() && f.elements.to.value.trim()) { e.preventDefault(); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true })); return; }
+    var lq2 = lastQuote();
+    if (!f && lq2 && lq2.from && lq2.to) { e.preventDefault(); if (veh) lq2.veh = veh; goHomeWith(lq2); return; }
   });
 
   /* ---------------- Marquees: slow down on hover instead of stopping ---------------- */
@@ -350,4 +352,17 @@
       });
     }).catch(function () { return { ok: false }; });
   };
+
+})();
+
+/* Route tickets and the route pass open the estimate for their route right away */
+(function () {
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.patmosEstimate) return;
+    var a = e.target.closest('[data-from][data-to]'); if (!a) return;
+    e.preventDefault();
+    var q = { from: a.getAttribute('data-from'), to: a.getAttribute('data-to') };
+    try { var lq = JSON.parse(localStorage.getItem('pt_last_quote') || 'null'); if (lq && lq.veh) q.veh = lq.veh; } catch (err) {}
+    window.patmosEstimate(q);
+  });
 })();

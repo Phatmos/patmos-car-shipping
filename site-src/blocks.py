@@ -78,7 +78,7 @@ def hero(crumbs, pill, pill2, h1, lead, bg, bg_alt, form_html=None, extra='', fe
 
 # ---- route ticket (homepage "Where are you shipping from?" style) ------------
 def ticket(a_ab, b_ab, a_city, b_city, miles_, days_, price_, href, dark=False, cls=''):
-    return f'''<a class="tk{" dk" if dark else ""} {cls}" href="{href}"><div class="tk-l"><div class="tk-r"><span>From</span><span>To</span></div>
+    return f'''<a class="tk{" dk" if dark else ""} {cls}" href="{href}" data-from="{esc(a_city)}, {a_ab}" data-to="{esc(b_city)}, {b_ab}"><div class="tk-l"><div class="tk-r"><span>From</span><span>To</span></div>
 <div class="tk-c"><b>{a_ab}</b><i><span>{ICON["truck"]}</span></i><b class="to">{b_ab}</b></div>
 <div class="tk-r tk-n"><span>{esc(a_city)}</span><span>{esc(b_city)}</span></div>
 <div class="tk-chips"><span>~{miles_:,} mi</span><span>{days_}</span></div></div>
@@ -315,6 +315,7 @@ def sticky_ticket(t_html):
     """Route coupon that slides in on scroll. Built from a ticket() so every page keeps its own route."""
     g = lambda pat: (re.search(pat, t_html, re.S) or [None, ''])[1]
     href = g(r'<a class="tk[^"]*" href="([^"]*)"')
+    route_attrs = f'data-from="{g(r'data-from="([^"]*)"')}" data-to="{g(r'data-to="([^"]*)"')}"'
     a_ab, b_ab = g(r'<div class="tk-c"><b>([^<]*)</b>'), g(r'<b class="to">([^<]*)</b>')
     cities = re.findall(r'<div class="tk-r tk-n"><span>([^<]*)</span><span>([^<]*)</span>', t_html)
     a_c, b_c = cities[0] if cities else ('', '')
@@ -322,9 +323,9 @@ def sticky_ticket(t_html):
     mi, dy = chips[0] if chips else ('', '')
     pr = g(r'<div class="tk-s"><small>From</small><b>([^<]*)</b>')
     bars = ''.join(f'<i style="width:{w}px"></i>' for w in (2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2))
-    return f'''<div class="stk" hidden><div class="cp"><a class="cp-main" href="{href}"><span class="cp-k">Your route pass</span>
+    return f'''<div class="stk" hidden><div class="cp"><a class="cp-main" href="{href}" {route_attrs}><span class="cp-k">Your route pass</span>
 <span class="cp-r"><b>{a_ab}</b><em>{ICON["truck"]}</em><b>{b_ab}</b></span><span class="cp-c">{a_c} → {b_c}</span><span class="cp-m">{mi} · {dy}</span></a>
-<a class="cp-stub" href="{href}"><small>From</small><b>{pr}</b><span>Get my quote →</span><span class="cp-bar">{bars}</span></a></div>
+<a class="cp-stub" href="{href}" {route_attrs}><small>From</small><b>{pr}</b><span>Get my quote →</span><span class="cp-bar">{bars}</span></a></div>
 <button type="button" class="stk-x" aria-label="Close route pass">×</button></div>'''
 
 def season_card(base, mult, label, months, dir_label):
