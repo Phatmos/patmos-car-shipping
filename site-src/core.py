@@ -20,7 +20,8 @@ BRAND = 'Patmos Car Shipping'
 PHONE = '(839) 866-3909'
 TEL = '+18398663909'
 TODAY = datetime.date.today().isoformat()
-V = '4'  # bump to refresh cached CSS/JS
+PHONE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
+V = '5'  # bump to refresh cached CSS/JS
 
 IMG_W, IMG_H = 1344, 752
 
@@ -160,7 +161,29 @@ def header(slug, home=False):
 <div class="hdr-r"><a class="tel" href="tel:{TEL}">{phone_svg} {PHONE}</a><a class="hbtn" href="{cta}">Get a free quote</a>
 <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button></div>
 </div></header>
-<div class="mnav" id="mnav">{"".join(mob)}<a class="hbtn" href="{cta}">Get a free quote</a><a class="hbtn n" href="tel:{TEL}">Call {PHONE}</a></div>'''
+{mobile_nav(cta)}'''
+
+def mobile_nav(cta):
+    from icons import di
+    quick = [(cta, 'bolt', 'Free quote', 'Price in 60 sec', ' q'), ('@/how-it-works/', 'route', 'How it works', '3 simple steps', ''),
+             ('@/car-shipping-cost/', 'dollar', 'Prices', 'What it costs', ''), ('@/contact/', 'chat', 'Contact', 'Call or text us', '')]
+    q = ''.join(f'<a class="mq-t{c}" href="{h}">{di(i, 24)}<b>{t}</b><small>{d}</small></a>' for h, i, t, d, c in quick)
+    services = [('open-auto-transport/', 'truck', 'Open transport', 'Best value'), ('enclosed-auto-transport/', 'shield', 'Enclosed transport', 'Full protection'),
+                ('expedited-car-shipping/', 'clock', 'Expedited shipping', 'Priority pickup'), ('door-to-door-car-shipping/', 'home', 'Door to door', 'Your address to theirs'),
+                ('cross-country-car-shipping/', 'pin', 'Cross-country', 'Coast to coast')]
+    sv = ''.join(f'<a href="@/{h}"><span class="mi">{di(i, 22)}</span><span><b>{t}</b><small>{d}</small></span><i>›</i></a>' for h, i, t, d in services)
+    routes = [('florida-to-california-car-shipping/', 'FL → CA', 'Florida to California'), ('california-to-florida-car-shipping/', 'CA → FL', 'California to Florida')]
+    rt = ''.join(f'<a class="mr" href="@/{h}"><b>{a}</b><small>{t}</small></a>' for h, a, t in routes) + '<a class="mr all" href="@/routes/"><b>All routes</b><small>Every lane we publish</small></a>'
+    help_ = [('guides/', 'All guides'), ('guides/open-vs-enclosed-car-transport/', 'Open vs. enclosed'), ('guides/car-shipping-insurance/', 'Insurance'),
+             ('guides/how-long-does-car-shipping-take/', 'Transit times'), ('guides/how-to-prepare-your-car-for-shipping/', 'Prepare your car'), ('about/', 'About Patmos')]
+    hp = ''.join(f'<a href="@/{h}">{t}</a>' for h, t in help_)
+    return f'''<div class="mnav" id="mnav" aria-label="Menu"><div class="mn-in">
+<div class="mn-q">{q}</div>
+<div class="mn-s"><h3>Services</h3><div class="mn-list">{sv}</div></div>
+<div class="mn-s"><h3>Popular routes</h3><div class="mn-routes">{rt}</div></div>
+<div class="mn-s"><h3>Help &amp; guides</h3><div class="mn-help">{hp}</div></div>
+<div class="mn-cta"><a class="hbtn" href="{cta}">Get a free quote</a><a class="hbtn n" href="tel:{TEL}">{PHONE_SVG} Call {PHONE}</a><p>Real people, 7 days a week · $0 to book</p></div>
+</div></div>'''
 
 def footer():
     cols = [
@@ -293,7 +316,7 @@ def render(p):
 <meta property="og:image" content="{SITE_URL}/assets/img/{og}.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A2342">
-<link rel="icon" href="@/assets/logo.png">
+<link rel="icon" href="@/favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="32x32" href="@/assets/favicon-32.png">\n<link rel="icon" type="image/png" sizes="192x192" href="@/assets/favicon-192.png">\n<link rel="apple-touch-icon" href="@/assets/apple-touch-icon.png">
 <link rel="preload" href="@/assets/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 {preload}
 <link rel="stylesheet" href="@/assets/header.css?v={V}">

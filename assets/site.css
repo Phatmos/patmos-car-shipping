@@ -1022,3 +1022,15 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
 .tr-c:before{transform:none!important;opacity:0;transition:opacity .25s}
 .tr-c:hover:before{opacity:1}
 @media (max-width:760px){.ckb{font-size:13px;padding:14px}.ckb b{font-size:14.5px}.ckb button{padding:10px}}
+/* team v2: portrait cards; real photos drop into assets/team/<name>.webp */
+.tm{text-align:left!important;padding:14px 14px 20px!important;border-radius:24px!important}
+.tm-ph{width:100%!important;height:auto!important;aspect-ratio:4/3;border-radius:18px!important;margin:0 0 16px!important;box-shadow:none!important;background:radial-gradient(120% 90% at 20% 0,#2B7BD0 0,#0B4A8C 55%,#0A2342 100%)!important}
+.tm:nth-child(3n+2) .tm-ph{background:radial-gradient(120% 90% at 20% 0,#FF9A4D 0,#E8590F 55%,#9C3A08 100%)!important}
+.tm:nth-child(3n) .tm-ph{background:radial-gradient(120% 90% at 20% 0,#3FA7A0 0,#17716E 55%,#0B3F44 100%)!important}
+.tm-ph:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 2px,transparent 2px 14px)}
+.tm-ph:after{content:"";position:absolute;left:50%;bottom:-18%;width:62%;aspect-ratio:1;transform:translateX(-50%);border-radius:50% 50% 0 0;background:rgba(255,255,255,.14)}
+.tm-in{font-size:72px!important;letter-spacing:-.04em;z-index:1;text-shadow:0 6px 24px rgba(0,0,0,.25);padding-bottom:12%}
+.tm-ph img{z-index:2}
+.tm b{display:block;font-size:20px;padding:0 6px}
+.tm small{margin-left:6px}
+.tm p{padding:0 6px;margin-top:8px}
