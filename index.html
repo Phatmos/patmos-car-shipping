@@ -436,7 +436,7 @@ a{color:#0161B0}a:hover{color:#0A2342}
 .pt-pulse{animation:ptPulse 1.6s ease-out infinite}.pt-float{animation:ptFloat 5s ease-in-out infinite}.pt-dash{animation:ptDash 1s linear infinite}
 input,select,button{font:inherit}
 @keyframes ptMarq{to{transform:translateX(-50%)}}
-.pt-marq{animation:ptMarq 40s linear infinite}
+.pt-marq{animation:ptMarq 60s linear infinite}
 .pt-tile{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}.pt-tile:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(10,35,66,.14)}
 .pt-tile img{transition:transform .3s ease}.pt-tile:hover img{transform:scale(1.07)}
 .pt-guide{transition:transform .2s ease,box-shadow .2s ease}.pt-guide:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(10,35,66,.14)}
@@ -445,7 +445,7 @@ input,select,button{font:inherit}
 @keyframes ptDrive{0%{transform:translateX(90px)}100%{transform:translateX(0)}}
 @keyframes ptRoad{to{background-position:-48px 0}}
 @keyframes ptMarqR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.pt-marqr{animation:ptMarqR 46s linear infinite}
+.pt-marqr{animation:ptMarqR 69s linear infinite}
 .pt-cal button.pt-day:not([aria-disabled="true"]):hover{background:#E8F1FB!important}
 @keyframes ptPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes ptScan{0%{top:0}100%{top:100%}}
@@ -520,7 +520,7 @@ input,select,button{font:inherit}
 .patmos-brands .pt-marq .patmos-brand-icon, .patmos-brands .pt-marqr .patmos-brand-icon { width: 64px; height: 28px; object-fit: scale-down; flex: 0 0 64px; }
 @media (max-width: 760px) {
   .pt-route-fields { grid-template-columns: minmax(0, 1fr); }
-  .patmos-brands .pt-marq, .patmos-brands .pt-marqr { animation-duration: 48s !important; animation-play-state: running; will-change: transform; }
+  .patmos-brands .pt-marq, .patmos-brands .pt-marqr { animation-duration: 72s !important; animation-play-state: running; will-change: transform; }
   .patmos-brands :is(.pt-marq, .pt-marqr) > span { flex-shrink: 0; }
   #how .patmos-step-progress, #how .patmos-step-truck { transition: none; }
 }
@@ -1282,7 +1282,7 @@ function ptISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padS
 function ptNice(iso) { var p = iso.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
 var PT_LOGOS_A = [['Tesla','',32],['BMW','',32],['Mercedes-Benz','',32],['Jeep','',24],['Ram','',32],['Nissan','',32],['Hyundai','',22],['Kia','',18],['Toyota','',26]], PT_LOGOS_B = [['Honda','',32],['Ford','',24],['Chevrolet','',20],['Audi','',22],['Lexus','',32],['Porsche','',32],['Subaru','',24],['Volkswagen','',32],['GMC','',20]];
 function ptBr(list) {
-  return Array.from({length: 4}, function () { return list; }).flat().map(function (brand) {
+  return Array.from({length: 6}, function () { return list; }).flat().map(function (brand) {
     return { n: brand[0], img: 'assets/brand-' + brand[0].toLowerCase() + '.webp' };
   });
 }

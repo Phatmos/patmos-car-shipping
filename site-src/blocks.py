@@ -197,7 +197,7 @@ def highway_plan(path, route_html, miles_, a_label, b_label):
 BRANDS_A = ['Tesla', 'BMW', 'Mercedes-Benz', 'Jeep', 'Ram', 'Nissan', 'Hyundai', 'Kia', 'Toyota']
 BRANDS_B = ['Honda', 'Ford', 'Chevrolet', 'Audi', 'Lexus', 'Porsche', 'Subaru', 'Volkswagen', 'GMC']
 def brands(title='We ship <span class="u">every</span> make and model', sub='From a family Honda to a Lamborghini — door to door, on open or enclosed carriers.'):
-    row = lambda L: ''.join(f'<span class="br"><img src="@/assets/brand-{b.lower()}.webp" alt="" loading="lazy" width="74" height="29">{b}</span>' for b in L * 2)
+    row = lambda L: ''.join(f'<span class="br"><img src="@/assets/brand-{b.lower()}.webp" alt="" loading="lazy" width="74" height="29">{b}</span>' for b in L * 6)  # 3 copies per half: no gap even on very wide screens
     kinds = ['Sedans', 'SUVs', 'Pickups', 'EVs', 'Classics', 'Exotics', 'Motorcycles', 'Non-runners']
     chips = ''.join(f'<span>{k}</span>' for k in kinds)
     return f'''<section class="brands"><div class="wrap"><div class="brands-h"><span class="kpill">Every make · every model</span><h2>{title}</h2><p>{sub}</p><div class="bkinds">{chips}</div></div></div>

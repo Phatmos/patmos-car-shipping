@@ -379,7 +379,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
 .brands-h h2{font-size:clamp(28px,3vw,40px);margin:0}
 .brands-h p{color:var(--muted);margin:10px 0 0}
 .mq{overflow:hidden;padding:7px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.mq-row{display:flex;gap:12px;width:max-content;animation:mq 50s linear infinite}
+.mq-row{display:flex;gap:12px;width:max-content;animation:mq 150s linear infinite}
 .mq-row.r{animation-direction:reverse}
 
 @keyframes mq{to{transform:translateX(-50%)}}
